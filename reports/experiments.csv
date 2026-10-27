@@ -1,0 +1,1 @@
+run_id,git_commit,config_path,seed,data_manifest_sha256,local_recall_at_10,kaggle_recall_at_10,submission_file,artifact_location,notes

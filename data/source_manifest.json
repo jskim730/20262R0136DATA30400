@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "description": "Hashes of the seven supplied originals, preserved during workspace organization",
+  "files": [
+    {
+      "path": "data/raw/catalog.json",
+      "bytes": 71779612,
+      "sha256": "8862de3da0ad211eae04beff4dfeecabbc4ba68a346e014b63670bb9362f440d"
+    },
+    {
+      "path": "data/raw/train_gold.json",
+      "bytes": 60287769,
+      "sha256": "8802f520f524f430ab796fc15ab14bb6acc6f6d0c414573faf5258798df4c80c"
+    },
+    {
+      "path": "data/raw/test_queries.json",
+      "bytes": 59264458,
+      "sha256": "3f175c4a9517df20b15547b04f5ac556ccee56c51862d0ebc0705477429d87a8"
+    },
+    {
+      "path": "data/raw/category_taxonomy.txt",
+      "bytes": 39858,
+      "sha256": "aeb6d7ed977ca6dc7525460e7ba9a5187d1c74f2b6ad0e201bfcbf5cc9db872f"
+    },
+    {
+      "path": "reference/final_project.pdf",
+      "bytes": 1314682,
+      "sha256": "c25b30f6e0567d225a3d1c4201490a43a1b07705eb3a9a35aa4fbebd8a5971f7"
+    },
+    {
+      "path": "reference/final_project_tutorial class.pdf",
+      "bytes": 1430682,
+      "sha256": "8471878fbcb1aaab79350aecdd05c29f658486206ec40b89aec9865b156f545a"
+    },
+    {
+      "path": "reference/dummy_baseline.ipynb",
+      "bytes": 4320,
+      "sha256": "380db160e99a391459328405138a8ca004360faf21122925bf1e34dce1d312db"
+    }
+  ]
+}

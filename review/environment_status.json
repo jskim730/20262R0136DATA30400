@@ -1,0 +1,23 @@
+{
+  "inspection_date_kst": "2026-10-28",
+  "workspace": "C:\\Users\\carpe\\Final project",
+  "python_executable": "C:\\Users\\carpe\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe",
+  "python_version": "3.12.14",
+  "installed_in_inspected_python": {"numpy": "2.3.5", "pandas": "3.0.1", "pypdf": "6.10.0"},
+  "not_installed_in_inspected_python": ["torch", "transformers", "sentence-transformers", "scikit-learn"],
+  "system_python_path": "C:\\Users\\carpe\\AppData\\Local\\Microsoft\\WindowsApps\\python.exe",
+  "system_python_executability": "Not tested; audit used the explicit bundled executable",
+  "physical_ram_gib": 15.68,
+  "available_ram_gib_at_inspection": 4.70,
+  "workspace_volume_free_gib_at_inspection": 119.08,
+  "display_driver_names_from_registry": ["Intel(R) Iris(R) Xe Graphics"],
+  "nvidia_smi": "Not found on PATH or at C:\\Program Files\\NVIDIA Corporation\\NVSMI\\nvidia-smi.exe",
+  "cuda_runtime_verified": false,
+  "hardware_check_limitations": "CIM was unavailable. Memory was read via GlobalMemoryStatusEx; display name via the Windows registry. This is not a complete inventory of every device or Python environment.",
+  "existing_training_pipeline_in_workspace": false,
+  "existing_environment_specification_in_workspace": false,
+  "existing_git_directory_in_workspace": false,
+  "research_environment_installed_this_turn": false,
+  "models_downloaded_this_turn": false,
+  "audit_runtime_verified_by_execution": true
+}

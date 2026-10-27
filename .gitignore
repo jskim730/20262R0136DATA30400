@@ -1,0 +1,59 @@
+# Supplied originals and generated data stay outside Git.
+/reference/*
+!/reference/README.md
+/data/raw/*
+!/data/raw/README.md
+/data/processed/*
+!/data/processed/README.md
+/runs/*
+!/runs/README.md
+/cache/
+/.cache/
+/tmp/
+
+# Local environment snapshots, environment-specific paths and private logs.
+/environment/*.local.json
+/environment/*.local.txt
+/configs/*.local.*
+/review/private/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+build/
+dist/
+
+# Secrets and local authentication state.
+.env
+.env.*
+!.env.example
+.aws/
+*.pem
+*.key
+
+# Model artifacts should be stored in runs/ or cache/.
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+
+# Editor and operating-system state.
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# LaTeX intermediates; final reports/PDFs remain eligible for Git.
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.out
+*.synctex.gz
+*.toc
