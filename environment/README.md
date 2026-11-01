@@ -1,7 +1,10 @@
 # Runtime environment
 
 Local workspace utilities require Python 3.11+ and use the standard library.
-No research dependencies have been selected or installed by this setup.
+Encoder experiments use `requirements-encoder.txt` (Transformers and NumPy),
+with PyTorch >=2.6 supplied by the chosen GPU kernel. The setup notebook checks
+PyTorch/CUDA before installing and does not replace the kernel's PyTorch.
+Local CPU validation uses a project-only `.venv`; this is not an AWS validation.
 
 On SageMaker, run `notebooks/00_environment_check.ipynb` in the intended kernel
 before choosing Python/PyTorch/CUDA-compatible dependency versions. Package

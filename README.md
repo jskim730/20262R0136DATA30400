@@ -2,9 +2,14 @@
 
 GitHub: <https://github.com/jskim730/20262R0136DATA30400>
 
-현재 상태는 **작업 폴더 구성 및 데이터 검사 완료**다. 검색·학습 방법, 검증 분할,
-모델, 하이퍼파라미터는 아직 정하지 않았다. `scripts/run_final.sh`는 미구현 상태를
-알리고 종료하며, 실제 예측 파일을 생성하지 않는다.
+현재 상태는 **데이터 검사와 인코더 실행 코드 구현**이다. E5/BGE 후보 adapter와
+리뷰별/concat 입력 비교를 지원한다. 최종 모델 선택, 검색·학습·Kaggle 제출 생성은 아직 없다.
+`scripts/run_final.sh`는 미구현 상태를 알리고 종료한다.
+
+처음 AWS에서 시작할 때는 **[AWS 작업 시작하기](docs/AWS_작업_시작하기.md)**를 따른다.
+코드 ZIP 또는 Git clone → 원본 데이터 4개 배치 → notebook 00, 01, 02, 03 순서다.
+[인코더 구현 범위와 미확정 사항](docs/인코더_구현범위.md)도 함께 확인한다.
+[로컬 검증 기록](docs/인코더_검증기록.md)은 실제 모델의 검색 성능 검증과 구분한다.
 
 ## 구조
 
@@ -15,7 +20,7 @@ data/processed/            앞으로 생성할 가공 데이터 (Git 제외)
 data/source_manifest.json  원본 7개 파일의 크기·SHA-256
 review/                    요구사항·데이터 감사 기록과 스크립트
 review/archive/            정리 전 검사 결과 보존
-src/review_matching/       공통 경로 유틸리티; 실제 방법은 추후 구현
+src/review_matching/       공통 경로·입력 검증·인코더·실행 기록
 configs/                   공통 seed·경로, 이후 실험 설정
 notebooks/                 환경 검사·데이터 검사·실험 실행 노트북
 scripts/                   환경 점검과 추후 최종 재현 진입점
@@ -52,13 +57,15 @@ python scripts/check_environment.py --output environment/runtime.local.json
 감사 도구는 `--data-dir`도 지원한다. `reference/`의 자료가 없는 AWS에서는
 해당 자료 검사만 생략했다고 표시한다. 데이터 4개는 반드시 필요하다.
 
-AWS에는 `/home/ec2-user/SageMaker/20262R0136DATA30400/`에 clone하고 원본 데이터를
-별도로 배치한다. 사용할 kernel에서 `00_environment_check.ipynb`와
-`01_data_check.ipynb`를 실행한 뒤 의존성 버전을 정한다. 패키지는 아직 설치하지 않았다.
-`setup_environment.sh`도 현재는 점검만 한다. notebook subprocess는 `sys.executable`을
+AWS Notebook instance에서는 `/home/ec2-user/SageMaker/20262R0136DATA30400/`에,
+Studio JupyterLab에서는 해당 space의 보존 홈에 프로젝트를 둔다. 원본 데이터는 별도로 배치한다.
+사용할 kernel에서 notebook 00과 01을 실행한 뒤, 02에서 GPU/PyTorch를 확인하고
+`environment/requirements-encoder.txt`를 설치한다. 03에서 인코더를 실행한다.
+로컬 CPU 검증과 AWS 실행 검증은 별개이며, AWS kernel은 아직 확인하지 않았다.
+`setup_environment.sh`는 점검만 한다. notebook subprocess는 `sys.executable`을
 사용해 kernel과 실행 interpreter를 맞춘다.
 
-SageMaker 중지·재시작 간 보존 경로는 `/home/ec2-user/SageMaker`다. 중요한 결과는
+Notebook instance의 중지·재시작 간 보존 경로는 `/home/ec2-user/SageMaker`다. 중요한 결과는
 인스턴스 수명과 별도로 백업한다.
 [AWS 저장소 설명](https://docs.aws.amazon.com/sagemaker/latest/dg/encryption-at-rest-nbi.html)
 
@@ -124,7 +131,7 @@ GitHub 인증은 Git이 안내하는 로그인 흐름에서 직접 완료한다.
 
 실험은 `runs/<run_id>/`마다 config·seed·Git commit·데이터 해시·환경·결과를 남기고,
 작은 요약만 `reports/experiments.csv`에 기록하도록 추후 구현한다.
-현재 실험 logger와 학습 코드는 없다.
+인코더 실행은 독립적인 runs 폴더에 기록한다. 성능 register 자동 갱신과 학습 코드는 아직 없다.
 
 과제 규칙은 [검토 문서](review/과제_요구사항과_데이터_검토.md)에 있다.
 리뷰 원문·요약·재작성본은 외부 LLM에 보내지 않는다.
