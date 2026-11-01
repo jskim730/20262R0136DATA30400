@@ -1,1 +1,1 @@
-"""Workspace utilities; no retrieval or training method is implemented yet."""
+"""Review matching utilities and encoder experiments; retrieval/training are pending."""

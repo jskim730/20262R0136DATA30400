@@ -1,0 +1,4 @@
+# Install into the selected GPU kernel. Keep its existing CUDA PyTorch.
+# PyTorch >=2.6 is required separately; do not install a CPU wheel on AWS.
+transformers==4.57.1
+numpy>=1.26,<3
