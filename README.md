@@ -2,14 +2,22 @@
 
 GitHub: <https://github.com/jskim730/20262R0136DATA30400>
 
-현재 상태는 **데이터 검사와 인코더 실행 코드 구현**이다. E5/BGE 후보 adapter와
-리뷰별/concat 입력 비교를 지원한다. 최종 모델 선택, 검색·학습·Kaggle 제출 생성은 아직 없다.
+현재 상태는 **데이터 검사, 인코더 실행 코드, 독립적인 BM25 검색 기준선**이다. E5/BGE 후보 adapter와
+리뷰별/concat 입력 비교를 지원한다. BM25는 CPU 검색·로컬 평가·테스트 CSV 생성을 지원한다.
+최종 모델 선택, dense 검색, 학습, 하이브리드·reranker는 아직 없다.
 `scripts/run_final.sh`는 미구현 상태를 알리고 종료한다.
 
 처음 AWS에서 시작할 때는 **[AWS 작업 시작하기](docs/AWS_작업_시작하기.md)**를 따른다.
 코드 ZIP 또는 Git clone → 원본 데이터 4개 배치 → notebook 00, 01, 02, 03 순서다.
 [인코더 구현 범위와 미확정 사항](docs/인코더_구현범위.md)도 함께 확인한다.
 [로컬 검증 기록](docs/인코더_검증기록.md)은 실제 모델의 검색 성능 검증과 구분한다.
+
+BM25는 encoder/AWS 실험 없이 실행할 수 있다. [BM25 기준선 설명](docs/BM25_기준선.md)을
+참고해 `python scripts/bm25.py --full`로 전체 카탈로그 검색·정답 데이터 평가·테스트 CSV를
+생성한다. 의존성은 `environment/requirements-bm25.txt`, 노트북은
+`notebooks/04_bm25_baseline.ipynb`다. 테스트의 실제 Recall@10은 Kaggle 제출 후 확인한다.
+[2026-11-02 실제 실행 기록](reports/bm25_baseline_20261102.md): 정답 데이터 20,000개에서
+BM25 Recall@10 0.17415, 테스트 19,858개 CSV 생성·검증 완료. Kaggle 점수는 미확인이다.
 
 ## 구조
 
@@ -129,9 +137,9 @@ GitHub 인증은 Git이 안내하는 로그인 흐름에서 직접 완료한다.
 - 최종 재현에 필요한 큰 모델·중간 파일은 외부 저장 위치와 다운로드 링크·해시를
   README에 추가해야 한다. 아직 그런 결과 파일은 없다.
 
-실험은 `runs/<run_id>/`마다 config·seed·Git commit·데이터 해시·환경·결과를 남기고,
-작은 요약만 `reports/experiments.csv`에 기록하도록 추후 구현한다.
-인코더 실행은 독립적인 runs 폴더에 기록한다. 성능 register 자동 갱신과 학습 코드는 아직 없다.
+실험은 `runs/<run_id>/`마다 config·seed·Git commit·코드/데이터 해시·환경·결과를 남긴다.
+BM25의 첫 전체 실행은 작은 요약을 `reports/experiments.csv`에 수동으로 기록했다.
+인코더 실행도 독립적인 runs 폴더에 기록한다. 성능 register 자동 갱신과 학습 코드는 아직 없다.
 
 과제 규칙은 [검토 문서](review/과제_요구사항과_데이터_검토.md)에 있다.
 리뷰 원문·요약·재작성본은 외부 LLM에 보내지 않는다.

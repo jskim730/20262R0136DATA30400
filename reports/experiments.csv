@@ -1,1 +1,2 @@
 run_id,git_commit,config_path,seed,data_manifest_sha256,local_recall_at_10,kaggle_recall_at_10,submission_file,artifact_location,notes
+bm25_20261102T144216Z_77435279,4404b4b2ebe877e3f8ec2d1135429123cb8a7096,configs/bm25_baseline.json,42,ed057f0086d39b4547c48a8539d7773b381ee8c7b6f1657c4f98ed74565a5a69,0.17415,,runs/bm25_20261102T144216Z_77435279/bm25_submission.csv,runs/bm25_20261102T144216Z_77435279,Untuned BM25; all 20000 labeled queries; no held-out split; current code hashes in runtime.json include uncommitted files; Kaggle not submitted

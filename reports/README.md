@@ -1,8 +1,10 @@
 # Reports and experiment summaries
 
-`experiments.csv` is an empty register for actual experiment results. No score is
-reported yet. Keep local validation and Kaggle scores in their separate columns;
-record how local validation was defined once that design is made.
+`experiments.csv` records actual experiment results. Keep local evaluation and
+Kaggle scores in their separate columns, with the evaluation population stated.
+The first BM25 run evaluates all 20,000 labeled queries without label-based fitting
+or tuning; it is not a held-out protocol for future tuned methods. Its Kaggle
+score is still unknown. See [BM25 execution record](bm25_baseline_20261102.md).
 
 - `figures/`: selected figures used in analysis/reporting.
 - `tables/`: small, reviewed result tables.
