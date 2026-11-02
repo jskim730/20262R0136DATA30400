@@ -14,3 +14,6 @@ No script commits or pushes to GitHub.
   `--query-mode concat` selects the comparison input. No retrieval/submission yet.
 - `package_for_aws.py`: code-only upload ZIP under `dist/`, with no original data,
   models, credentials, execution logs, or notebook outputs.
+- `bm25.py --limit 32`: CPU BM25 smoke retrieval against the complete catalog.
+  `--full` evaluates all labeled queries and generates the full test CSV. Uses
+  only NumPy and does not depend on encoder outputs or GPU setup.

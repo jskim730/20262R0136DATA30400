@@ -1,0 +1,2 @@
+# Independent CPU baseline. No torch, transformer, tokenizer download, or GPU.
+numpy>=1.26,<3
