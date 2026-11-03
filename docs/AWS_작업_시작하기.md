@@ -76,6 +76,9 @@ category_taxonomy.txt
 
 00에서 CUDA가 없으면 GPU를 사용할 수 있는 PyTorch kernel을 선택한 뒤 다시 실행한다.
 GPU 하드웨어가 있다는 것과 현재 kernel의 CUDA PyTorch가 동작한다는 것은 별개다.
+Python 3.10 이상을 지원한다. 사용자가 확인한 conda_pytorch의 Python 3.10.20과
+PyTorch 2.10.0+cu128/L4 환경은 버전·CUDA 검사 조건을 충족한다. 이 지원을 추가하기
+전 코드를 clone했다면 로컬 변경을 push한 뒤 AWS에서 최신 코드를 pull한다.
 02는 기존 PyTorch를 교체하지 않는다. PyTorch가 없거나 2.6보다 오래되면 실행을 중단하며,
 00의 결과를 보고 해당 AWS 이미지에 맞춰 환경을 조정해야 한다.
 

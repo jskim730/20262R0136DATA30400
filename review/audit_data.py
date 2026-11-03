@@ -26,8 +26,12 @@ REFERENCE_FILES = ("final_project.pdf", "final_project_tutorial class.pdf", "dum
 
 
 def digest_file(path):
+    # Match the manifest hash without requiring Python 3.11's file_digest.
+    digest = hashlib.sha256()
     with path.open("rb") as stream:
-        return hashlib.file_digest(stream, "sha256").hexdigest()
+        for block in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest()
 
 
 def content_digest(value):
