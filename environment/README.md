@@ -1,6 +1,6 @@
 # Runtime environment
 
-Local workspace utilities require Python 3.11+ and use the standard library.
+Local workspace utilities require Python 3.10+ and use the standard library.
 Encoder experiments use `requirements-encoder.txt` (Transformers and NumPy),
 with PyTorch >=2.6 supplied by the chosen GPU kernel. The setup notebook checks
 PyTorch/CUDA before installing and does not replace the kernel's PyTorch.
@@ -19,3 +19,9 @@ permissions. Do not assume administrator access or replace the system environmen
 by Git because they can contain machine paths. After verification, record the
 portable dependency versions here for reproduction. A local inspection does not
 verify the AWS environment.
+
+The user's 2026-11-03 notebook 00 output reports Python 3.10.20,
+PyTorch 2.10.0+cu128 and an NVIDIA L4 with CUDA available. Transformers was
+not installed at that point. File hashing and the setup version check support
+this Python 3.10 kernel; keep its existing CUDA PyTorch. Dependency installation
+and actual encoder inference still require verification in notebooks 02 and 03.

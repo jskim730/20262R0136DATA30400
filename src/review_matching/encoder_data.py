@@ -8,8 +8,12 @@ from .paths import PROJECT_ROOT, project_path
 
 
 def file_sha256(path):
+    # Streaming SHA-256 also works in the SageMaker Python 3.10 GPU kernel.
+    digest = hashlib.sha256()
     with Path(path).open("rb") as stream:
-        return hashlib.file_digest(stream, "sha256").hexdigest()
+        for block in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest()
 
 
 def load_source(name):

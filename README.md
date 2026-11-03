@@ -64,7 +64,7 @@ reports/                   실험 요약표·그림·최종 보고서
 또는 보유한 원본을 사용하며, 다운로드 권한은 별도로 필요할 수 있다.
 파일을 편집하지 않고 `data/source_manifest.json`의 해시로 검증한다.
 
-Python 3.11+로 루트에서 실행한다. 현재 감사·환경 도구는 표준 라이브러리만 필요하다.
+Python 3.10+로 루트에서 실행한다. 현재 감사·환경 도구는 표준 라이브러리만 필요하다.
 
 ```bash
 python review/audit_data.py --summary
