@@ -19,6 +19,22 @@ BM25는 encoder/AWS 실험 없이 실행할 수 있다. [BM25 기준선 설명](
 [2026-11-02 실제 실행 기록](reports/bm25_baseline_20261102.md): 정답 데이터 20,000개에서
 BM25 Recall@10 0.17415, 테스트 19,858개 CSV 생성·검증 완료. Kaggle 점수는 미확인이다.
 
+[2026-11-03 BM25 단독 개선](reports/bm25_improvement_20261103.md)에서 쿼리 가중치,
+상품 필드, k1/b, 카탈로그 기반 고빈도 단어 필터를 비교했다. 정답 데이터 20,000개에서
+선택된 조건의 **로컬 개발 Recall@10은 0.39410**, Recall@100은 0.75845다.
+옵션 선택에 사용한 데이터의 점수이며 독립 holdout이나 Kaggle 점수가 아니다.
+2026-11-03 사용자가 보고한 해당 조건의 **Kaggle Recall@10은 0.41957**이다.
+제출 파일 해시와 보고 출처는 [Kaggle 결과 기록](reports/bm25_kaggle_20261103.md)에 보존했다.
+최종 선택 config만 재현하려면 다음 명령을 실행한다(GPU/모델 다운로드 불필요).
+
+```bash
+python scripts/bm25.py --config configs/bm25_best_local_20261103.json --full
+```
+
+모든 실험을 재개하거나 조건을 비교하는 방법은 [BM25 개선 실행 방법](docs/BM25_개선_실행방법.md)을 따른다.
+최종 전처리를 고정한 k1/b 조합 및 k1=8의 b 추가 비교는
+[k1/b 통제 비교](reports/bm25_kb_interaction_20261103.md)에 별도로 기록한다.
+
 ## 구조
 
 ```text
@@ -28,7 +44,7 @@ data/processed/            앞으로 생성할 가공 데이터 (Git 제외)
 data/source_manifest.json  원본 7개 파일의 크기·SHA-256
 review/                    요구사항·데이터 감사 기록과 스크립트
 review/archive/            정리 전 검사 결과 보존
-src/review_matching/       공통 경로·입력 검증·인코더·실행 기록
+src/review_matching/       공통 경로·입력 검증·인코더·BM25·실행 기록
 configs/                   공통 seed·경로, 이후 실험 설정
 notebooks/                 환경 검사·데이터 검사·실험 실행 노트북
 scripts/                   환경 점검과 추후 최종 재현 진입점
