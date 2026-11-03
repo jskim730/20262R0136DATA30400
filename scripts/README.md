@@ -17,3 +17,14 @@ No script commits or pushes to GitHub.
 - `bm25.py --limit 32`: CPU BM25 smoke retrieval against the complete catalog.
   `--full` evaluates all labeled queries and generates the full test CSV. Uses
   only NumPy and does not depend on encoder outputs or GPU setup.
+- `bm25.py --datasets train_gold --query-ids <IDs.json>`: evaluate a fixed development
+  subset in original order while searching the complete catalog. This cannot be
+  combined with `--limit` or `--full`.
+- `tune_bm25.py --suite-id <ID> --workers 1 --through P5 --finalize`: staged BM25
+  comparisons with hash-checked resume, deterministic selection and final test CSVs.
+  Search values come from `--search-config configs/bm25_tuning_search.json`.
+  See `docs/BM25_개선_실행방법.md`. It never submits to Kaggle or modifies Git state.
+- `check_bm25_interaction.py --plan configs/bm25_kb_interaction_20261103.json`:
+  controlled k1/b comparison under fixed final preprocessing, with verified reuse,
+  full-data confirmation and aggregate length/term-density diagnostics. Requires
+  the referenced historical runs and retains all original baseline artifacts.
