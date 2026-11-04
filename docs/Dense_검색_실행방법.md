@@ -1,17 +1,29 @@
 # Frozen E5 검색 방식 비교
 
-기존 `e5-base-v2` 임베딩을 사용해 평균 벡터, 리뷰별 Max, 리뷰별 Top-2 평균,
+현재 기본 입력은 `data/processed/`의 확정 전처리 데이터다. 먼저
+`python scripts/preprocess.py`로 생성·검증한다. 원본 E5 벡터와 기존 raw 후보 캐시·학습
+결과는 과거 기록으로 보존하며 새 입력과 섞어 쓰지 않는다. 새 전체 인코딩은 다음과 같다.
+
+```bash
+python scripts/encode.py --config configs/encoder_e5_large_v2.json --gpu-config configs/encoder_gpu.json --full --run-id encoder_e5_large_processed
+```
+
+현재 config는 이 run의 `encoder_artifacts.json`을 사용한다. 아래 과거 run 경로나 성능은
+당시 입력 조건의 기록이며 새 전처리 데이터의 결과가 아니다. 후보 캐시와 학습 결과도
+새 run으로 재생성해야 한다. 원본·이전 결과는 덮어쓰지 않는다.
+
+새 기본 config는 전처리 E5-large 임베딩을 사용한다. 아래 검색기는 평균 벡터, 리뷰별 Max, 리뷰별 Top-2 평균,
 대표 리뷰(medoid)를 비교한다. CPU float32 exact search로 전체 50,000개 상품을
 검색한다. ANN, 새 인코딩, 학습, 테스트 예측 생성은 이 실행의 범위에 없다.
 
 ## 입력과 재현
 
-현재 `configs/dense_four_methods.json`은 보존된 다음 산출물을 참조한다.
+현재 `configs/dense_four_methods.json`은 다음 산출물을 참조한다. E5-large run은 먼저 생성해야 한다.
 
-- `runs/encoder_20261103T083317Z_a925aef7/`: 상품 `[50000,768]`,
-  리뷰 `[20000,5,768]`, 정규화 평균 쿼리 `[20000,768]` 및 원본 순서의 ID.
-- `runs/encoder_20261103T083317Z_a925aef7.local_import.json`: 가져온 벡터의 SHA-256.
-- `runs/bm25_tune_20261103_v1_P5_k80_full/`: 동일 쿼리·상품 순서의 기존 BM25 결과.
+- `runs/encoder_e5_large_processed/`: 상품 `[50000,1024]`,
+  리뷰 `[20000,5,1024]`, 보조 정규화 평균 쿼리 `[20000,1024]` 및 원본 순서의 ID.
+- `runs/encoder_e5_large_processed/encoder_artifacts.json`: 새 전처리 벡터의 SHA-256.
+- `runs/bm25_v3_fixed_20261104_full/`: 현재 전처리 JSON과 내용/순서가 동일한 BM25 결과.
 - `runs/bm25_tune_20261103_v1/screen_query_ids.json`: 기존 seed 42의 4,000개 쿼리.
 
 현재 실행은 이 산출물과 제공 원본 7개가 있어야 한다. 새 clone만으로 임베딩을

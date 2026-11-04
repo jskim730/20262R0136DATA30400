@@ -1,0 +1,191 @@
+{
+  "schema_version": 1,
+  "policy_name": "review_matching_clean",
+  "raw_manifest_sha256": "ed057f0086d39b4547c48a8539d7773b381ee8c7b6f1657c4f98ed74565a5a69",
+  "output_dir": "data/processed",
+  "report_stem": "reports/preprocessing",
+  "expected_output_sha256": {
+    "catalog.json": "9b0d4f28286c4402c7728e95ce6368dd28bdbb823bb7ba6d5b48b6694848f62c",
+    "train_gold.json": "3a28fcd0ce92de31edac2c4f542e24cd9a4024b2c01e762ead5f8aae90ca8a03",
+    "test_queries.json": "f84351cf432b1d7923a236a609c481d842cc34ea26504ebae0d6f180bd13e60f"
+  },
+  "expected_runtime": {
+    "unicode_version": "15.0.0",
+    "packages": {
+      "regex": "2026.9.29",
+      "tokenizers": "0.22.2",
+      "transformers": "4.57.1"
+    }
+  },
+  "basic_cleaning": {
+    "decode_entities": true,
+    "block_tags": [
+      "br",
+      "p",
+      "div",
+      "ul",
+      "ol",
+      "li"
+    ],
+    "inline_tags": [
+      "b",
+      "strong",
+      "i",
+      "em",
+      "span"
+    ],
+    "replace_zero_width_space": true,
+    "strip_leading_bom": true,
+    "replace_ascii_controls": true,
+    "normalize_whitespace": true
+  },
+  "catalog_cleaning": {
+    "minimum_duplicate_characters": 12,
+    "minimum_duplicate_words": 2,
+    "abbreviations": [
+      "e.g.",
+      "i.e.",
+      "etc.",
+      "vs.",
+      "approx.",
+      "mr.",
+      "mrs.",
+      "ms.",
+      "dr.",
+      "prof.",
+      "inc.",
+      "ltd.",
+      "co.",
+      "no.",
+      "fig.",
+      "st.",
+      "oz.",
+      "in.",
+      "ft.",
+      "lbs."
+    ],
+    "bullet_codepoints": [
+      "2705",
+      "2714",
+      "2713",
+      "2611"
+    ],
+    "standalone_ornament_codepoints": [
+      "2728",
+      "1F389",
+      "1F38A"
+    ],
+    "minimum_standalone_ornaments": 2
+  },
+  "tokenizer_cleaning": {
+    "tokenizer_dir": "cache/tokenizers/e5-base-v2",
+    "model_id": "intfloat/e5-base-v2",
+    "revision": "f52bf8ec8c7124536f0efb74aca902b2995e5bcd",
+    "batch_size": 256,
+    "unit_replacements": {
+      "2103": "°C",
+      "2109": "°F",
+      "339C": "mm",
+      "339D": "cm",
+      "339E": "km",
+      "339F": "mm²",
+      "33A0": "cm²",
+      "33A1": "m²",
+      "33A2": "km²",
+      "33A3": "mm³",
+      "33A4": "cm³",
+      "33A5": "m³",
+      "33A6": "km³",
+      "338D": "μg",
+      "338E": "mg",
+      "338F": "kg",
+      "3390": "Hz",
+      "3391": "kHz",
+      "3392": "MHz",
+      "3393": "GHz",
+      "3395": "μL",
+      "3396": "mL",
+      "3397": "dL",
+      "3398": "kL",
+      "33A7": "m/s",
+      "33A8": "m/s²",
+      "33C4": "cc",
+      "33C8": "dB"
+    },
+    "ascii_compatibility_ranges": [
+      [
+        65281,
+        65374
+      ],
+      [
+        119808,
+        120831
+      ]
+    ],
+    "punctuation_replacements": {
+      "3010": "[",
+      "3011": "]",
+      "3014": "[",
+      "3015": "]",
+      "3016": "[",
+      "3017": "]",
+      "3018": "[",
+      "3019": "]",
+      "301A": "[",
+      "301B": "]"
+    },
+    "fraction_codepoints": [
+      "2150",
+      "2151",
+      "2152",
+      "2153",
+      "2154",
+      "2155",
+      "2156",
+      "2157",
+      "2158",
+      "2159",
+      "215A",
+      "215B",
+      "215C",
+      "215D",
+      "215E"
+    ],
+    "decorative_heading_codepoints": [
+      "2705",
+      "2714",
+      "2713",
+      "2611",
+      "2728"
+    ],
+    "isolate_only_if_unk_contains_alphanumeric": true,
+    "coalesce_adjacent_symbol_edits": true,
+    "isolate_unknown_symbol_categories": [
+      "So",
+      "Sm",
+      "Sk"
+    ],
+    "tokenizer_files": {
+      "tokenizer.json": {
+        "bytes": 711396,
+        "sha256": "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66"
+      },
+      "tokenizer_config.json": {
+        "bytes": 314,
+        "sha256": "ae83fa6ca0333117ff12606020af925d648667ef70d92ff7f27d781ba0ca4544"
+      },
+      "special_tokens_map.json": {
+        "bytes": 125,
+        "sha256": "b6d346be366a7d1d48332dbc9fdf3bf8960b5d879522b7799ddba59e76237ee3"
+      },
+      "vocab.txt": {
+        "bytes": 231508,
+        "sha256": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
+      },
+      "config.json": {
+        "bytes": 650,
+        "sha256": "01cc39aa39538a8179aa131c8a16adc03b506c92009f091502e4eb0c702f5f78"
+      }
+    }
+  }
+}

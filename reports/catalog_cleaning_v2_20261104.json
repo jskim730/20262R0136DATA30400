@@ -1,0 +1,142 @@
+{
+  "status": "complete",
+  "created_at_utc": "2026-11-04T12:07:12.783393+00:00",
+  "policy_version": "catalog_exact_dedup_v2",
+  "config": {
+    "policy_version": "catalog_exact_dedup_v2",
+    "parent_dir": "data/processed/cleaning_conservative_v1_20261104",
+    "parent_manifest_sha256": "5d1324a4f283736aaf5b356ec9684fbdf18319d3dbb62a777fa1a505986887cf",
+    "output_dir": "data/processed/cleaning_catalog_v2_20261104",
+    "report_stem": "reports/catalog_cleaning_v2_20261104",
+    "minimum_duplicate_characters": 12,
+    "minimum_duplicate_words": 2,
+    "abbreviations": [
+      "e.g.",
+      "i.e.",
+      "etc.",
+      "vs.",
+      "approx.",
+      "mr.",
+      "mrs.",
+      "ms.",
+      "dr.",
+      "prof.",
+      "inc.",
+      "ltd.",
+      "co.",
+      "no.",
+      "fig.",
+      "st.",
+      "oz.",
+      "in.",
+      "ft.",
+      "lbs."
+    ],
+    "bullet_codepoints": [
+      "2705",
+      "2714",
+      "2713",
+      "2611"
+    ],
+    "standalone_ornament_codepoints": [
+      "2728",
+      "1F389",
+      "1F38A"
+    ],
+    "minimum_standalone_ornaments": 2,
+    "length_diagnostics": {
+      "tokenizer_dir": "tmp/e5_tokenizer_pinned",
+      "tokenizer_manifest_sha256": "f6b2828aa8c68ac1e7cb31e8aade4e299c7d4b5fa689b351fea15d7a43e53522",
+      "model_id": "intfloat/e5-base-v2",
+      "revision": "f52bf8ec8c7124536f0efb74aca902b2995e5bcd",
+      "passage_prefix": "passage: ",
+      "product_fields": [
+        "title",
+        "store",
+        "features",
+        "description"
+      ],
+      "max_length": 512,
+      "batch_size": 256
+    }
+  },
+  "catalog_products": 50000,
+  "output_dir": "data/processed/cleaning_catalog_v2_20261104",
+  "counts": {
+    "duplicate_units_removed": 5870,
+    "duplicate_span_characters_removed": 548875,
+    "changed_products": 3513,
+    "marker_changed_products": 1309,
+    "duplicate_changed_products": 2269,
+    "new_blank_descriptions": 406,
+    "marker_stage_characters_saved": 10669,
+    "dedup_stage_characters_saved": 553730,
+    "marker_groups_removed": 6458,
+    "marker_codepoints_removed": 6478,
+    "variation_selectors_removed": 891,
+    "removed_U+2705": 3056,
+    "removed_U+2714": 2950,
+    "removed_U+2713": 310,
+    "removed_U+2611": 162
+  },
+  "fields": {
+    "title": {
+      "texts": 50000,
+      "changed_texts": 0,
+      "characters_before": 6012451,
+      "characters_after": 6012451
+    },
+    "store": {
+      "texts": 50000,
+      "changed_texts": 0,
+      "characters_before": 465931,
+      "characters_after": 465931
+    },
+    "features": {
+      "texts": 50000,
+      "changed_texts": 1128,
+      "characters_before": 38875443,
+      "characters_after": 38867085
+    },
+    "description": {
+      "texts": 50000,
+      "changed_texts": 2491,
+      "characters_before": 20490351,
+      "characters_after": 19934310
+    }
+  },
+  "token_lengths": {
+    "model_id": "intfloat/e5-base-v2",
+    "revision": "f52bf8ec8c7124536f0efb74aca902b2995e5bcd",
+    "limit": 512,
+    "includes_passage_prefix_and_special_tokens": true,
+    "tokens_before": 15251197,
+    "tokens_after": 15123572,
+    "over_limit_before": 5618,
+    "over_limit_after": 5440,
+    "became_within_limit": 178,
+    "became_over_limit": 0,
+    "overflow_tokens_before": 863575,
+    "overflow_tokens_after": 829671
+  },
+  "code_sha256": {
+    "src/review_matching/catalog_cleaning_v2.py": "dc7c475e330f0117b56141b93f5f39c183d4718f4f0edd0517e535a7e2451f8d",
+    "scripts/clean_catalog_v2.py": "a53232de43d22836ed833a05e7e6b79ef79b0889c4b2b4d022fbe34c644e78bd",
+    "src/review_matching/processed_data.py": "ae34a11e06ffe3efac6a9e68c9e83739e214feaeb9f6167cc4a3709e1f8940bb",
+    "src/review_matching/preprocessing.py": "d08daa2422afd53a8256c400504f7fda2ec61b409635fe4d0318ad84098d9339",
+    "src/review_matching/encoder_data.py": "54d52250d667480f303d9bb32892fd5d2efcf840476546d8ecb09bdcf30fe3a6",
+    "src/review_matching/paths.py": "e51960ee06b225e8f84d5ec7a46fd9a9d0f389d50e59651833654bae0d63f626"
+  },
+  "parent_catalog_sha256": "32c905385af62ef6037ee51c92739b72abf91a6d99ca49836502216861b8a804",
+  "validation": {
+    "originals_verified_before": 7,
+    "originals_verified_after": 7,
+    "v1_files_unchanged": true,
+    "queries_byte_identical_to_v1": true,
+    "schema_ids_order_preserved": true,
+    "title_store_unchanged": true,
+    "all_products_idempotent": true,
+    "every_duplicate_has_exact_retained_feature_evidence": true,
+    "encoding_retrieval_training_external_api": false
+  }
+}

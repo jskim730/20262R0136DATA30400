@@ -359,7 +359,7 @@ class BM25Tuning:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--baseline", default="runs/bm25_20261102T144216Z_77435279")
+    parser.add_argument("--baseline", required=True, help="Complete BM25 run on the current processed dataset")
     parser.add_argument("--suite-id")
     parser.add_argument("--screen-size", type=int)
     parser.add_argument("--search-config", default="configs/bm25_tuning_search.json")

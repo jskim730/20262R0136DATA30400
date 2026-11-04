@@ -1,0 +1,42 @@
+{
+  "method": "BM25 with conservative_v1 cleaning",
+  "metric": "Recall@10",
+  "train_run_id": "bm25_cleaned_20261104_full",
+  "test_run_id": "bm25_cleaned_20261104_test_full",
+  "config_path": "configs/bm25_best_local_20261103.json",
+  "config": {
+    "k1": 8.0,
+    "b": 1.0,
+    "lowercase": true,
+    "token_pattern": "\\b\\w+\\b",
+    "product_fields": [
+      "title",
+      "store",
+      "features",
+      "description"
+    ],
+    "review_separator": "\n\n",
+    "top_k": 100,
+    "query_weighting": "log",
+    "high_df_threshold": 0.5
+  },
+  "processed_dataset": "data/processed/cleaning_conservative_v1_20261104",
+  "processed_manifest_sha256": "5d1324a4f283736aaf5b356ec9684fbdf18319d3dbb62a777fa1a505986887cf",
+  "local_recall_at_10": 0.3953,
+  "local_evaluation_queries": 20000,
+  "kaggle_recall_at_10": 0.42088,
+  "reported_on_kst": "2026-11-04",
+  "evidence_source": "User-reported score in this project chat: 0.42088",
+  "verification": "user_reported; not independently checked online",
+  "leaderboard_split": null,
+  "kaggle_submission_id": null,
+  "submission_file": "runs/bm25_cleaned_20261104_test_full/bm25_submission.csv",
+  "submission_sha256": "f56071ad3ac84469e0d222ad41e76f7f21fff0b7ef193423c462dd39bbf42be5",
+  "previous_raw_bm25_kaggle_recall_at_10": 0.41957,
+  "previous_score_verification": "user_reported; not independently checked online",
+  "difference_vs_raw_bm25": 0.00131,
+  "difference_percentage_points": 0.131,
+  "development_summary_sha256": "6b568befc3896b18cf09e61698dd205531fe7813a0c13599abcc7adf2e0a9808",
+  "test_summary_sha256": "4b6c1984c3f2bd592e56ddbd71439b617a1d5fb6941a84dfdc39189cd0999af9",
+  "source_manifest_sha256": "ed057f0086d39b4547c48a8539d7773b381ee8c7b6f1657c4f98ed74565a5a69"
+}

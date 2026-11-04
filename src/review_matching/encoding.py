@@ -29,6 +29,7 @@ class EncoderConfig:
     query_mode: str = "per_review"
     review_separator: str = "\n\n"
     product_fields: tuple = ("title", "store", "features", "description")
+    attention_implementation: str | None = None
 
     def __post_init__(self):
         if not isinstance(self.model_id, str) or not self.model_id:
@@ -39,6 +40,8 @@ class EncoderConfig:
             raise ValueError("Unsupported query_mode")
         if self.dtype not in {"float32", "float16", "bfloat16"}:
             raise ValueError("Unsupported dtype")
+        if self.attention_implementation not in {None, "sdpa", "eager"}:
+            raise ValueError("Unsupported attention implementation")
         if self.max_length < 3 or self.batch_size < 1:
             raise ValueError("max_length and batch_size must be positive")
         if not self.product_fields or len(set(self.product_fields)) != len(self.product_fields):
@@ -100,7 +103,9 @@ class TextEncoder(nn.Module):
         backbone = AutoModel.from_pretrained(
             config.model_id, config=model_config, revision=revision, cache_dir=str(cache_dir),
             trust_remote_code=False, use_safetensors=True,
-            dtype=getattr(torch, config.dtype))
+            dtype=getattr(torch, config.dtype),
+            **({"attn_implementation": config.attention_implementation}
+               if config.attention_implementation is not None else {}))
         return cls(backbone, tokenizer, config, revision).to(config.device)
 
     def forward(self, features):

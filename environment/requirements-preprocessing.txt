@@ -1,0 +1,5 @@
+# Exact raw-to-processed reproduction: Python 3.12, Unicode 15.0.0.
+# Retrieval/training can use their own supported Python after data generation.
+transformers==4.57.1
+tokenizers==0.22.2
+regex==2026.9.29

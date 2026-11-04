@@ -1,6 +1,6 @@
 {
   "model_id": "intfloat/e5-base-v2",
-  "revision": "main",
+  "revision": "f52bf8ec8c7124536f0efb74aca902b2995e5bcd",
   "pooling": "mean",
   "query_prefix": "query: ",
   "passage_prefix": "passage: ",
@@ -11,5 +11,10 @@
   "batch_size": 16,
   "query_mode": "per_review",
   "review_separator": "\n\n",
-  "product_fields": ["title", "store", "features", "description"]
+  "product_fields": [
+    "title",
+    "store",
+    "features",
+    "description"
+  ]
 }

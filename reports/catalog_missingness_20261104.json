@@ -1,0 +1,363 @@
+{
+  "status": "complete",
+  "created_at_utc": "2026-11-04T10:51:24.842784+00:00",
+  "config": {
+    "dense_run": "runs/dense_four_20261104_full",
+    "dense_summary_sha256": "3b0cc0e744bb0cedc1b7fc8ca518c3de7c03a0385dcaf906b2d878e91c50e70d",
+    "bm25_run": "runs/bm25_tune_20261103_v1_P5_k80_full",
+    "bm25_summary_sha256": "685e680dba78037563813d062bd7962587ee74c4cea9ba1838ad40486f2f8df2",
+    "cleaned_dir": "data/processed/cleaning_conservative_v1_20261104",
+    "length_bin_edges": [
+      0,
+      100,
+      300,
+      600,
+      1200,
+      2400,
+      4800
+    ],
+    "minimum_per_group_per_stratum": 10,
+    "report_stem": "reports/catalog_missingness_20261104"
+  },
+  "scope": "Descriptive development diagnostics of saved RAW-input rankings; no new retrieval or cleaned-data evaluation",
+  "catalog_products": 50000,
+  "queries": 20000,
+  "unique_gold_products": 20000,
+  "source_sha256": {
+    "catalog": "8862de3da0ad211eae04beff4dfeecabbc4ba68a346e014b63670bb9362f440d",
+    "train_gold": "8802f520f524f430ab796fc15ab14bb6acc6f6d0c414573faf5258798df4c80c"
+  },
+  "verified_artifact_sha256": {
+    "runs\\dense_four_20261104_full\\summary.json": "3b0cc0e744bb0cedc1b7fc8ca518c3de7c03a0385dcaf906b2d878e91c50e70d",
+    "runs\\bm25_tune_20261103_v1_P5_k80_full\\summary.json": "685e680dba78037563813d062bd7962587ee74c4cea9ba1838ad40486f2f8df2",
+    "runs/dense_four_20261104_full/catalog_ids.json": "429dc1a3acd39203dfd2dedf4d69f506839822ee74decbfc1dec64b36c6ab7b7",
+    "runs/dense_four_20261104_full/query_ids.json": "6c3732710c4b02d5b47c53e09e9e8fc41b709307f6fe48f69a6f2c2a30a7530a",
+    "runs/bm25_tune_20261103_v1_P5_k80_full/catalog_ids.json": "429dc1a3acd39203dfd2dedf4d69f506839822ee74decbfc1dec64b36c6ab7b7",
+    "runs/bm25_tune_20261103_v1_P5_k80_full/train_gold/query_ids.json": "6c3732710c4b02d5b47c53e09e9e8fc41b709307f6fe48f69a6f2c2a30a7530a",
+    "runs/dense_four_20261104_full/gold_indices.npy": "6aeb5bd67474e0f3d845bbc6f7228efa39637cab0990cdec3073f5e3a23f64de",
+    "runs/dense_four_20261104_full/top2/gold_ranks.npy": "26a0bbc1ebd4eeb4ca77f2814302e76a2bbe35179e940adf1608f2257febb2e2",
+    "runs/bm25_tune_20261103_v1_P5_k80_full/train_gold/top_indices.npy": "afb536a6ee2b59f0fe95a6e15206d4704f3d0bafccd99c87bf48640e8289a2f5",
+    "data/processed/cleaning_conservative_v1_20261104/catalog.json": "32c905385af62ef6037ee51c92739b72abf91a6d99ca49836502216861b8a804"
+  },
+  "all_metrics": {
+    "bm25": {
+      "queries": 20000,
+      "recall@10": 0.3941,
+      "recall@100": 0.75845
+    },
+    "dense_top2": {
+      "queries": 20000,
+      "recall@10": 0.47495,
+      "recall@100": 0.82435,
+      "recall@1000": 0.97675
+    }
+  },
+  "fields": {
+    "title": {
+      "catalog_blank": 0,
+      "catalog_exact_empty": 0,
+      "gold_blank_queries": 0,
+      "gold_blank_unique_products": 0,
+      "blank": {
+        "bm25": {
+          "queries": 0,
+          "recall@10": null,
+          "recall@100": null
+        },
+        "dense_top2": {
+          "queries": 0,
+          "recall@10": null,
+          "recall@100": null,
+          "recall@1000": null
+        }
+      },
+      "present": {
+        "bm25": {
+          "queries": 20000,
+          "recall@10": 0.3941,
+          "recall@100": 0.75845
+        },
+        "dense_top2": {
+          "queries": 20000,
+          "recall@10": 0.47495,
+          "recall@100": 0.82435,
+          "recall@1000": 0.97675
+        }
+      }
+    },
+    "store": {
+      "catalog_blank": 28,
+      "catalog_exact_empty": 28,
+      "gold_blank_queries": 12,
+      "gold_blank_unique_products": 12,
+      "blank": {
+        "bm25": {
+          "queries": 12,
+          "recall@10": 0.4166666666666667,
+          "recall@100": 0.9166666666666666
+        },
+        "dense_top2": {
+          "queries": 12,
+          "recall@10": 0.4166666666666667,
+          "recall@100": 0.75,
+          "recall@1000": 1.0
+        }
+      },
+      "present": {
+        "bm25": {
+          "queries": 19988,
+          "recall@10": 0.3940864518711227,
+          "recall@100": 0.7583550130078047
+        },
+        "dense_top2": {
+          "queries": 19988,
+          "recall@10": 0.47498499099459673,
+          "recall@100": 0.8243946367820693,
+          "recall@1000": 0.976736041624975
+        }
+      }
+    },
+    "features": {
+      "catalog_blank": 1229,
+      "catalog_exact_empty": 1229,
+      "gold_blank_queries": 401,
+      "gold_blank_unique_products": 401,
+      "blank": {
+        "bm25": {
+          "queries": 401,
+          "recall@10": 0.44139650872817954,
+          "recall@100": 0.7306733167082294
+        },
+        "dense_top2": {
+          "queries": 401,
+          "recall@10": 0.4488778054862843,
+          "recall@100": 0.7805486284289277,
+          "recall@1000": 0.9501246882793017
+        }
+      },
+      "present": {
+        "bm25": {
+          "queries": 19599,
+          "recall@10": 0.3931323026685035,
+          "recall@100": 0.7590183172610847
+        },
+        "dense_top2": {
+          "queries": 19599,
+          "recall@10": 0.4754834430328078,
+          "recall@100": 0.8252461860298995,
+          "recall@1000": 0.9772947599367314
+        }
+      }
+    },
+    "description": {
+      "catalog_blank": 19837,
+      "catalog_exact_empty": 19837,
+      "gold_blank_queries": 8467,
+      "gold_blank_unique_products": 8467,
+      "blank": {
+        "bm25": {
+          "queries": 8467,
+          "recall@10": 0.383134522262903,
+          "recall@100": 0.7856383606944608
+        },
+        "dense_top2": {
+          "queries": 8467,
+          "recall@10": 0.47230423999055154,
+          "recall@100": 0.8445730483051849,
+          "recall@1000": 0.9828746899728357
+        }
+      },
+      "present": {
+        "bm25": {
+          "queries": 11533,
+          "recall@10": 0.40215035116621867,
+          "recall@100": 0.738489551721148
+        },
+        "dense_top2": {
+          "queries": 11533,
+          "recall@10": 0.47689239573398073,
+          "recall@100": 0.8095031648313535,
+          "recall@1000": 0.9722535333391138
+        }
+      }
+    }
+  },
+  "features_description_combinations": {
+    "features_blank_description_blank": {
+      "catalog_products": 0,
+      "bm25": {
+        "queries": 0,
+        "recall@10": null,
+        "recall@100": null
+      },
+      "dense_top2": {
+        "queries": 0,
+        "recall@10": null,
+        "recall@100": null,
+        "recall@1000": null
+      }
+    },
+    "features_blank_description_present": {
+      "catalog_products": 1229,
+      "bm25": {
+        "queries": 401,
+        "recall@10": 0.44139650872817954,
+        "recall@100": 0.7306733167082294
+      },
+      "dense_top2": {
+        "queries": 401,
+        "recall@10": 0.4488778054862843,
+        "recall@100": 0.7805486284289277,
+        "recall@1000": 0.9501246882793017
+      }
+    },
+    "features_present_description_blank": {
+      "catalog_products": 19837,
+      "bm25": {
+        "queries": 8467,
+        "recall@10": 0.383134522262903,
+        "recall@100": 0.7856383606944608
+      },
+      "dense_top2": {
+        "queries": 8467,
+        "recall@10": 0.47230423999055154,
+        "recall@100": 0.8445730483051849,
+        "recall@1000": 0.9828746899728357
+      }
+    },
+    "features_present_description_present": {
+      "catalog_products": 28934,
+      "bm25": {
+        "queries": 11132,
+        "recall@10": 0.4007366151634926,
+        "recall@100": 0.7387711103126123
+      },
+      "dense_top2": {
+        "queries": 11132,
+        "recall@10": 0.477901545095221,
+        "recall@100": 0.8105461731943946,
+        "recall@1000": 0.9730506647502695
+      }
+    }
+  },
+  "description_standardized": {
+    "exact_category": {
+      "eligible_strata": 167,
+      "total_strata": 500,
+      "covered_queries": 13130,
+      "coverage": 0.6565,
+      "minimum_per_group_per_stratum": 10,
+      "methods": {
+        "bm25": {
+          "present_recall@10": 0.37671733543876545,
+          "blank_recall@10": 0.3875431356595773,
+          "present_minus_blank": -0.010825800220811865
+        },
+        "dense_top2": {
+          "present_recall@10": 0.4611094513407349,
+          "blank_recall@10": 0.4853930706241307,
+          "present_minus_blank": -0.024283619283395785
+        }
+      }
+    },
+    "non_description_character_length": {
+      "eligible_strata": 6,
+      "total_strata": 7,
+      "covered_queries": 19998,
+      "coverage": 0.9999,
+      "minimum_per_group_per_stratum": 10,
+      "methods": {
+        "bm25": {
+          "present_recall@10": 0.38473865234404303,
+          "blank_recall@10": 0.39186713431621006,
+          "present_minus_blank": -0.007128481972167033
+        },
+        "dense_top2": {
+          "present_recall@10": 0.47657749358283147,
+          "blank_recall@10": 0.47267305739035087,
+          "present_minus_blank": 0.003904436192480598
+        }
+      }
+    },
+    "category_and_non_description_length": {
+      "eligible_strata": 111,
+      "total_strata": 2251,
+      "covered_queries": 6403,
+      "coverage": 0.32015,
+      "minimum_per_group_per_stratum": 10,
+      "methods": {
+        "bm25": {
+          "present_recall@10": 0.3224799717374569,
+          "blank_recall@10": 0.36562131830455974,
+          "present_minus_blank": -0.043141346567102834
+        },
+        "dense_top2": {
+          "present_recall@10": 0.445818191444858,
+          "blank_recall@10": 0.46733381640117067,
+          "present_minus_blank": -0.02151562495631265
+        }
+      }
+    }
+  },
+  "catalog_missing_patterns": [
+    {
+      "missing_fields": [
+        "store",
+        "features"
+      ],
+      "products": 10
+    },
+    {
+      "missing_fields": [
+        "store",
+        "description"
+      ],
+      "products": 11
+    },
+    {
+      "missing_fields": [
+        "store"
+      ],
+      "products": 7
+    },
+    {
+      "missing_fields": [
+        "features"
+      ],
+      "products": 1219
+    },
+    {
+      "missing_fields": [
+        "description"
+      ],
+      "products": 19826
+    },
+    {
+      "missing_fields": [],
+      "products": 28927
+    }
+  ],
+  "description_group_context": {
+    "blank": {
+      "queries": 8467,
+      "mean_non_description_characters": 1244.4230542104642,
+      "median_non_description_characters": 1256.0
+    },
+    "present": {
+      "queries": 11533,
+      "mean_non_description_characters": 680.0256654816613,
+      "median_non_description_characters": 524.0
+    }
+  },
+  "validation": {
+    "raw_cleaned_missingness_identical": true,
+    "ids_and_source_order_verified": true,
+    "historical_metrics_recomputed": true,
+    "bm25_saved_cutoff": 100,
+    "bm25_rank_above_100_censored": true,
+    "new_index_encoding_retrieval_training": false
+  },
+  "code_sha256": {
+    "src/review_matching/catalog_diagnostics.py": "9b082e554f27a0ddd36d828d86aaed594a59475b6f6e8c3318f4cced8059bce6"
+  }
+}

@@ -1,0 +1,1676 @@
+{
+  "status": "complete",
+  "created_at_utc": "2026-11-04T15:17:50.388479+00:00",
+  "policy_name": "review_matching_clean",
+  "config": {
+    "schema_version": 1,
+    "policy_name": "review_matching_clean",
+    "raw_manifest_sha256": "ed057f0086d39b4547c48a8539d7773b381ee8c7b6f1657c4f98ed74565a5a69",
+    "output_dir": "data/processed",
+    "report_stem": "reports/preprocessing",
+    "expected_output_sha256": {
+      "catalog.json": "9b0d4f28286c4402c7728e95ce6368dd28bdbb823bb7ba6d5b48b6694848f62c",
+      "train_gold.json": "3a28fcd0ce92de31edac2c4f542e24cd9a4024b2c01e762ead5f8aae90ca8a03",
+      "test_queries.json": "f84351cf432b1d7923a236a609c481d842cc34ea26504ebae0d6f180bd13e60f"
+    },
+    "expected_runtime": {
+      "unicode_version": "15.0.0",
+      "packages": {
+        "regex": "2026.9.29",
+        "tokenizers": "0.22.2",
+        "transformers": "4.57.1"
+      }
+    },
+    "basic_cleaning": {
+      "decode_entities": true,
+      "block_tags": [
+        "br",
+        "p",
+        "div",
+        "ul",
+        "ol",
+        "li"
+      ],
+      "inline_tags": [
+        "b",
+        "strong",
+        "i",
+        "em",
+        "span"
+      ],
+      "replace_zero_width_space": true,
+      "strip_leading_bom": true,
+      "replace_ascii_controls": true,
+      "normalize_whitespace": true
+    },
+    "catalog_cleaning": {
+      "minimum_duplicate_characters": 12,
+      "minimum_duplicate_words": 2,
+      "abbreviations": [
+        "e.g.",
+        "i.e.",
+        "etc.",
+        "vs.",
+        "approx.",
+        "mr.",
+        "mrs.",
+        "ms.",
+        "dr.",
+        "prof.",
+        "inc.",
+        "ltd.",
+        "co.",
+        "no.",
+        "fig.",
+        "st.",
+        "oz.",
+        "in.",
+        "ft.",
+        "lbs."
+      ],
+      "bullet_codepoints": [
+        "2705",
+        "2714",
+        "2713",
+        "2611"
+      ],
+      "standalone_ornament_codepoints": [
+        "2728",
+        "1F389",
+        "1F38A"
+      ],
+      "minimum_standalone_ornaments": 2
+    },
+    "tokenizer_cleaning": {
+      "tokenizer_dir": "cache/tokenizers/e5-base-v2",
+      "model_id": "intfloat/e5-base-v2",
+      "revision": "f52bf8ec8c7124536f0efb74aca902b2995e5bcd",
+      "batch_size": 256,
+      "unit_replacements": {
+        "2103": "°C",
+        "2109": "°F",
+        "339C": "mm",
+        "339D": "cm",
+        "339E": "km",
+        "339F": "mm²",
+        "33A0": "cm²",
+        "33A1": "m²",
+        "33A2": "km²",
+        "33A3": "mm³",
+        "33A4": "cm³",
+        "33A5": "m³",
+        "33A6": "km³",
+        "338D": "μg",
+        "338E": "mg",
+        "338F": "kg",
+        "3390": "Hz",
+        "3391": "kHz",
+        "3392": "MHz",
+        "3393": "GHz",
+        "3395": "μL",
+        "3396": "mL",
+        "3397": "dL",
+        "3398": "kL",
+        "33A7": "m/s",
+        "33A8": "m/s²",
+        "33C4": "cc",
+        "33C8": "dB"
+      },
+      "ascii_compatibility_ranges": [
+        [
+          65281,
+          65374
+        ],
+        [
+          119808,
+          120831
+        ]
+      ],
+      "punctuation_replacements": {
+        "3010": "[",
+        "3011": "]",
+        "3014": "[",
+        "3015": "]",
+        "3016": "[",
+        "3017": "]",
+        "3018": "[",
+        "3019": "]",
+        "301A": "[",
+        "301B": "]"
+      },
+      "fraction_codepoints": [
+        "2150",
+        "2151",
+        "2152",
+        "2153",
+        "2154",
+        "2155",
+        "2156",
+        "2157",
+        "2158",
+        "2159",
+        "215A",
+        "215B",
+        "215C",
+        "215D",
+        "215E"
+      ],
+      "decorative_heading_codepoints": [
+        "2705",
+        "2714",
+        "2713",
+        "2611",
+        "2728"
+      ],
+      "isolate_only_if_unk_contains_alphanumeric": true,
+      "coalesce_adjacent_symbol_edits": true,
+      "isolate_unknown_symbol_categories": [
+        "So",
+        "Sm",
+        "Sk"
+      ],
+      "tokenizer_files": {
+        "tokenizer.json": {
+          "bytes": 711396,
+          "sha256": "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66"
+        },
+        "tokenizer_config.json": {
+          "bytes": 314,
+          "sha256": "ae83fa6ca0333117ff12606020af925d648667ef70d92ff7f27d781ba0ca4544"
+        },
+        "special_tokens_map.json": {
+          "bytes": 125,
+          "sha256": "b6d346be366a7d1d48332dbc9fdf3bf8960b5d879522b7799ddba59e76237ee3"
+        },
+        "vocab.txt": {
+          "bytes": 231508,
+          "sha256": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
+        },
+        "config.json": {
+          "bytes": 650,
+          "sha256": "01cc39aa39538a8179aa131c8a16adc03b506c92009f091502e4eb0c702f5f78"
+        }
+      }
+    }
+  },
+  "runtime": {
+    "unicode_version": "15.0.0",
+    "packages": {
+      "regex": "2026.9.29",
+      "tokenizers": "0.22.2",
+      "transformers": "4.57.1"
+    }
+  },
+  "output_dir": "data/processed",
+  "datasets": {
+    "catalog": {
+      "rows": 50000,
+      "changed_rows_raw_to_final": 10635,
+      "changed_texts_raw_to_final": 11332,
+      "characters_before": 65853724,
+      "characters_after": 65291941,
+      "basic": {
+        "rows": 50000,
+        "changed_rows": 344,
+        "changed_reviews": 0,
+        "fields": {
+          "title": {
+            "leading_bom_removed": 0,
+            "zero_width_spaces_replaced": 73,
+            "ascii_controls_replaced": 0,
+            "whitespace_normalized_texts": 16,
+            "texts": 50000,
+            "changed_texts": 18,
+            "characters_before": 6012507,
+            "characters_after": 6012451,
+            "nonempty_to_empty": 0,
+            "entity_references_decoded": 1
+          },
+          "store": {
+            "leading_bom_removed": 0,
+            "zero_width_spaces_replaced": 1,
+            "ascii_controls_replaced": 0,
+            "whitespace_normalized_texts": 1,
+            "texts": 50000,
+            "changed_texts": 1,
+            "characters_before": 465932,
+            "characters_after": 465931,
+            "nonempty_to_empty": 0
+          },
+          "features": {
+            "leading_bom_removed": 0,
+            "zero_width_spaces_replaced": 594,
+            "ascii_controls_replaced": 0,
+            "whitespace_normalized_texts": 234,
+            "texts": 50000,
+            "changed_texts": 298,
+            "characters_before": 38884063,
+            "characters_after": 38875443,
+            "nonempty_to_empty": 0,
+            "html_tags_removed": 2104,
+            "block_boundaries_inserted": 1170,
+            "entity_references_decoded": 29
+          },
+          "description": {
+            "leading_bom_removed": 0,
+            "zero_width_spaces_replaced": 205,
+            "ascii_controls_replaced": 0,
+            "whitespace_normalized_texts": 27,
+            "texts": 50000,
+            "changed_texts": 35,
+            "characters_before": 20491222,
+            "characters_after": 20490351,
+            "nonempty_to_empty": 0,
+            "entity_references_decoded": 96,
+            "html_tags_removed": 75,
+            "block_boundaries_inserted": 69
+          }
+        }
+      },
+      "catalog_stage": {
+        "duplicate_units_removed": 5870,
+        "duplicate_span_characters_removed": 548875,
+        "changed_rows": 3513,
+        "marker_groups_removed": 6458,
+        "marker_codepoints_removed": 6478,
+        "variation_selectors_removed": 891,
+        "removed_U+2705": 3056,
+        "removed_U+2714": 2950,
+        "removed_U+2713": 310,
+        "removed_U+2611": 162
+      },
+      "normalized": {
+        "title": {
+          "counts": {
+            "texts": 50000,
+            "changed_texts": 69,
+            "characters_before": 6012451,
+            "characters_after": 6012519
+          },
+          "before": {
+            "tokens": 1402942,
+            "unk_tokens": 146,
+            "texts_with_unk": 87,
+            "alphanumeric_characters_under_unk": 255,
+            "ascii_only_unk_spans": 0,
+            "over_100_character_unk_spans": 0
+          },
+          "after": {
+            "tokens": 1403003,
+            "unk_tokens": 27,
+            "texts_with_unk": 21,
+            "alphanumeric_characters_under_unk": 46,
+            "ascii_only_unk_spans": 0,
+            "over_100_character_unk_spans": 0
+          },
+          "edits_by_rule": {
+            "fraction_notation": 4,
+            "punctuation_notation": 59,
+            "ascii_compatibility": 140,
+            "unit_notation": 22,
+            "symbol_word_boundary": 2
+          },
+          "residual_unk_non_ascii_codepoints": [
+            {
+              "codepoint": "3003",
+              "name": "DITTO MARK",
+              "occurrences": 3
+            },
+            {
+              "codepoint": "00D7",
+              "name": "MULTIPLICATION SIGN",
+              "occurrences": 3
+            },
+            {
+              "codepoint": "6D0B",
+              "name": "CJK UNIFIED IDEOGRAPH-6D0B",
+              "occurrences": 2
+            },
+            {
+              "codepoint": "3005",
+              "name": "IDEOGRAPHIC ITERATION MARK",
+              "occurrences": 2
+            },
+            {
+              "codepoint": "1D3C",
+              "name": "MODIFIER LETTER CAPITAL O",
+              "occurrences": 2
+            },
+            {
+              "codepoint": "30A4",
+              "name": "KATAKANA LETTER I",
+              "occurrences": 2
+            },
+            {
+              "codepoint": "732B",
+              "name": "CJK UNIFIED IDEOGRAPH-732B",
+              "occurrences": 2
+            },
+            {
+              "codepoint": "9175",
+              "name": "CJK UNIFIED IDEOGRAPH-9175",
+              "occurrences": 1
+            },
+            {
+              "codepoint": "8305",
+              "name": "CJK UNIFIED IDEOGRAPH-8305",
+              "occurrences": 1
+            },
+            {
+              "codepoint": "7D50",
+              "name": "CJK UNIFIED IDEOGRAPH-7D50",
+              "occurrences": 1
+            },
+            {
+              "codepoint": "24C2",
+              "name": "CIRCLED LATIN CAPITAL LETTER M",
+              "occurrences": 1
+            },
+            {
+              "codepoint": "24BE",
+              "name": "CIRCLED LATIN CAPITAL LETTER I",
+              "occurrences": 1
+            },
+            {
+              "codepoint": "24C1",
+              "name": "CIRCLED LATIN CAPITAL LETTER L",
+              "occurrences": 1
+            },
+            {
+              "codepoint": "676F",
+              "name": "CJK UNIFIED IDEOGRAPH-676F",
+              "occurrences": 1
+            },
+            {
+              "codepoint": "02DA",
+              "name": "RING ABOVE",
+              "occurrences": 1
+            },
+            {
+              "codepoint": "7709",
+              "name": "CJK UNIFIED IDEOGRAPH-7709",
+              "occurrences": 1
+            },
+            {
+              "codepoint": "30C8",
+              "name": "KATAKANA LETTER TO",
+              "occurrences": 1
+            },
+            {
+              "codepoint": "30EB",
+              "name": "KATAKANA LETTER RU",
+              "occurrences": 1
+            },
+            {
+              "codepoint": "30CD",
+              "name": "KATAKANA LETTER NE",
+              "occurrences": 1
+            },
+            {
+              "codepoint": "7D04",
+              "name": "CJK UNIFIED IDEOGRAPH-7D04",
+              "occurrences": 1
+            },
+            {
+              "codepoint": "02DC",
+              "name": "SMALL TILDE",
+              "occurrences": 1
+            },
+            {
+              "codepoint": "2122",
+              "name": "TRADE MARK SIGN",
+              "occurrences": 1
+            },
+            {
+              "codepoint": "9676",
+              "name": "CJK UNIFIED IDEOGRAPH-9676",
+              "occurrences": 1
+            },
+            {
+              "codepoint": "30E4",
+              "name": "KATAKANA LETTER YA",
+              "occurrences": 1
+            },
+            {
+              "codepoint": "30DE",
+              "name": "KATAKANA LETTER MA",
+              "occurrences": 1
+            },
+            {
+              "codepoint": "30AD",
+              "name": "KATAKANA LETTER KI",
+              "occurrences": 1
+            },
+            {
+              "codepoint": "30AB",
+              "name": "KATAKANA LETTER KA",
+              "occurrences": 1
+            },
+            {
+              "codepoint": "4E28",
+              "name": "CJK UNIFIED IDEOGRAPH-4E28",
+              "occurrences": 1
+            },
+            {
+              "codepoint": "94F6",
+              "name": "CJK UNIFIED IDEOGRAPH-94F6",
+              "occurrences": 1
+            },
+            {
+              "codepoint": "8272",
+              "name": "CJK UNIFIED IDEOGRAPH-8272",
+              "occurrences": 1
+            },
+            {
+              "codepoint": "00EF",
+              "name": "LATIN SMALL LETTER I WITH DIAERESIS",
+              "occurrences": 1
+            },
+            {
+              "codepoint": "00BC",
+              "name": "VULGAR FRACTION ONE QUARTER",
+              "occurrences": 1
+            },
+            {
+              "codepoint": "02C6",
+              "name": "MODIFIER LETTER CIRCUMFLEX ACCENT",
+              "occurrences": 1
+            }
+          ]
+        },
+        "store": {
+          "counts": {
+            "texts": 50000,
+            "changed_texts": 1,
+            "characters_before": 465931,
+            "characters_after": 465931
+          },
+          "before": {
+            "tokens": 143291,
+            "unk_tokens": 43,
+            "texts_with_unk": 27,
+            "alphanumeric_characters_under_unk": 62,
+            "ascii_only_unk_spans": 0,
+            "over_100_character_unk_spans": 0
+          },
+          "after": {
+            "tokens": 143294,
+            "unk_tokens": 40,
+            "texts_with_unk": 26,
+            "alphanumeric_characters_under_unk": 52,
+            "ascii_only_unk_spans": 0,
+            "over_100_character_unk_spans": 0
+          },
+          "edits_by_rule": {
+            "ascii_compatibility": 11
+          },
+          "residual_unk_non_ascii_codepoints": [
+            {
+              "codepoint": "901A",
+              "name": "CJK UNIFIED IDEOGRAPH-901A",
+              "occurrences": 5
+            },
+            {
+              "codepoint": "65E0",
+              "name": "CJK UNIFIED IDEOGRAPH-65E0",
+              "occurrences": 4
+            },
+            {
+              "codepoint": "5370",
+              "name": "CJK UNIFIED IDEOGRAPH-5370",
+              "occurrences": 4
+            },
+            {
+              "codepoint": "7528",
+              "name": "CJK UNIFIED IDEOGRAPH-7528",
+              "occurrences": 4
+            },
+            {
+              "codepoint": "30A4",
+              "name": "KATAKANA LETTER I",
+              "occurrences": 4
+            },
+            {
+              "codepoint": "5C5E",
+              "name": "CJK UNIFIED IDEOGRAPH-5C5E",
+              "occurrences": 3
+            },
+            {
+              "codepoint": "6D0B",
+              "name": "CJK UNIFIED IDEOGRAPH-6D0B",
+              "occurrences": 2
+            },
+            {
+              "codepoint": "3005",
+              "name": "IDEOGRAPHIC ITERATION MARK",
+              "occurrences": 2
+            },
+            {
+              "codepoint": "5546",
+              "name": "CJK UNIFIED IDEOGRAPH-5546",
+              "occurrences": 2
+            },
+            {
+              "codepoint": "30E4",
+              "name": "KATAKANA LETTER YA",
+              "occurrences": 2
+            },
+            {
+              "codepoint": "30DE",
+              "name": "KATAKANA LETTER MA",
+              "occurrences": 2
+            },
+            {
+              "codepoint": "30AD",
+              "name": "KATAKANA LETTER KI",
+              "occurrences": 2
+            },
+            {
+              "codepoint": "30AB",
+              "name": "KATAKANA LETTER KA",
+              "occurrences": 2
+            },
+            {
+              "codepoint": "7269",
+              "name": "CJK UNIFIED IDEOGRAPH-7269",
+              "occurrences": 1
+            },
+            {
+              "codepoint": "81FB",
+              "name": "CJK UNIFIED IDEOGRAPH-81FB",
+              "occurrences": 1
+            },
+            {
+              "codepoint": "73AF",
+              "name": "CJK UNIFIED IDEOGRAPH-73AF",
+              "occurrences": 1
+            },
+            {
+              "codepoint": "54C1",
+              "name": "CJK UNIFIED IDEOGRAPH-54C1",
+              "occurrences": 1
+            },
+            {
+              "codepoint": "724C",
+              "name": "CJK UNIFIED IDEOGRAPH-724C",
+              "occurrences": 1
+            },
+            {
+              "codepoint": "9060",
+              "name": "CJK UNIFIED IDEOGRAPH-9060",
+              "occurrences": 1
+            },
+            {
+              "codepoint": "8208",
+              "name": "CJK UNIFIED IDEOGRAPH-8208",
+              "occurrences": 1
+            },
+            {
+              "codepoint": "696D",
+              "name": "CJK UNIFIED IDEOGRAPH-696D",
+              "occurrences": 1
+            },
+            {
+              "codepoint": "30C8",
+              "name": "KATAKANA LETTER TO",
+              "occurrences": 1
+            },
+            {
+              "codepoint": "30EB",
+              "name": "KATAKANA LETTER RU",
+              "occurrences": 1
+            },
+            {
+              "codepoint": "30CD",
+              "name": "KATAKANA LETTER NE",
+              "occurrences": 1
+            },
+            {
+              "codepoint": "9676",
+              "name": "CJK UNIFIED IDEOGRAPH-9676",
+              "occurrences": 1
+            },
+            {
+              "codepoint": "4F01",
+              "name": "CJK UNIFIED IDEOGRAPH-4F01",
+              "occurrences": 1
+            },
+            {
+              "codepoint": "8CA9",
+              "name": "CJK UNIFIED IDEOGRAPH-8CA9",
+              "occurrences": 1
+            }
+          ]
+        },
+        "features": {
+          "counts": {
+            "texts": 50000,
+            "changed_texts": 7201,
+            "characters_before": 38867085,
+            "characters_after": 38876672
+          },
+          "before": {
+            "tokens": 8577565,
+            "unk_tokens": 74306,
+            "texts_with_unk": 8346,
+            "alphanumeric_characters_under_unk": 53438,
+            "ascii_only_unk_spans": 4,
+            "over_100_character_unk_spans": 4
+          },
+          "after": {
+            "tokens": 8586352,
+            "unk_tokens": 18269,
+            "texts_with_unk": 3762,
+            "alphanumeric_characters_under_unk": 2268,
+            "ascii_only_unk_spans": 4,
+            "over_100_character_unk_spans": 4
+          },
+          "edits_by_rule": {
+            "symbol_word_boundary": 6098,
+            "punctuation_notation": 51868,
+            "unit_notation": 1300,
+            "decorative_heading": 453,
+            "ascii_compatibility": 12720,
+            "fraction_notation": 43
+          },
+          "residual_unk_non_ascii_codepoints": [
+            {
+              "codepoint": "2764",
+              "name": "HEAVY BLACK HEART",
+              "occurrences": 1473
+            },
+            {
+              "codepoint": "2615",
+              "name": "HOT BEVERAGE",
+              "occurrences": 567
+            },
+            {
+              "codepoint": "1F381",
+              "name": "WRAPPED PRESENT",
+              "occurrences": 526
+            },
+            {
+              "codepoint": "1F525",
+              "name": "FIRE",
+              "occurrences": 419
+            },
+            {
+              "codepoint": "2B50",
+              "name": "WHITE MEDIUM STAR",
+              "occurrences": 414
+            },
+            {
+              "codepoint": "1F44D",
+              "name": "THUMBS UP SIGN",
+              "occurrences": 377
+            },
+            {
+              "codepoint": "27A4",
+              "name": "BLACK RIGHTWARDS ARROWHEAD",
+              "occurrences": 333
+            },
+            {
+              "codepoint": "273F",
+              "name": "BLACK FLORETTE",
+              "occurrences": 333
+            },
+            {
+              "codepoint": "2714",
+              "name": "HEAVY CHECK MARK",
+              "occurrences": 331
+            },
+            {
+              "codepoint": "25B6",
+              "name": "BLACK RIGHT-POINTING TRIANGLE",
+              "occurrences": 225
+            },
+            {
+              "codepoint": "2705",
+              "name": "WHITE HEAVY CHECK MARK",
+              "occurrences": 221
+            },
+            {
+              "codepoint": "25BA",
+              "name": "BLACK RIGHT-POINTING POINTER",
+              "occurrences": 218
+            },
+            {
+              "codepoint": "1F373",
+              "name": "COOKING",
+              "occurrences": 215
+            },
+            {
+              "codepoint": "1F377",
+              "name": "WINE GLASS",
+              "occurrences": 214
+            },
+            {
+              "codepoint": "1F383",
+              "name": "JACK-O-LANTERN",
+              "occurrences": 185
+            },
+            {
+              "codepoint": "1F370",
+              "name": "SHORTCAKE",
+              "occurrences": 176
+            },
+            {
+              "codepoint": "1F384",
+              "name": "CHRISTMAS TREE",
+              "occurrences": 169
+            },
+            {
+              "codepoint": "1F31F",
+              "name": "GLOWING STAR",
+              "occurrences": 163
+            },
+            {
+              "codepoint": "1F496",
+              "name": "SPARKLING HEART",
+              "occurrences": 162
+            },
+            {
+              "codepoint": "1F9C1",
+              "name": "CUPCAKE",
+              "occurrences": 160
+            },
+            {
+              "codepoint": "1F48E",
+              "name": "GEM STONE",
+              "occurrences": 147
+            },
+            {
+              "codepoint": "25C6",
+              "name": "BLACK DIAMOND",
+              "occurrences": 145
+            },
+            {
+              "codepoint": "1F369",
+              "name": "DOUGHNUT",
+              "occurrences": 142
+            },
+            {
+              "codepoint": "2765",
+              "name": "ROTATED HEAVY BLACK HEART BULLET",
+              "occurrences": 127
+            },
+            {
+              "codepoint": "1F35E",
+              "name": "BREAD",
+              "occurrences": 124
+            },
+            {
+              "codepoint": "1F379",
+              "name": "TROPICAL DRINK",
+              "occurrences": 122
+            },
+            {
+              "codepoint": "1F943",
+              "name": "TUMBLER GLASS",
+              "occurrences": 119
+            },
+            {
+              "codepoint": "2600",
+              "name": "BLACK SUN WITH RAYS",
+              "occurrences": 117
+            },
+            {
+              "codepoint": "2740",
+              "name": "WHITE FLORETTE",
+              "occurrences": 115
+            },
+            {
+              "codepoint": "1F355",
+              "name": "SLICE OF PIZZA",
+              "occurrences": 114
+            },
+            {
+              "codepoint": "1F495",
+              "name": "TWO HEARTS",
+              "occurrences": 113
+            },
+            {
+              "codepoint": "1F6C0",
+              "name": "BATH",
+              "occurrences": 110
+            },
+            {
+              "codepoint": "1F497",
+              "name": "GROWING HEART",
+              "occurrences": 110
+            },
+            {
+              "codepoint": "1F52A",
+              "name": "HOCHO",
+              "occurrences": 108
+            },
+            {
+              "codepoint": "1F382",
+              "name": "BIRTHDAY CAKE",
+              "occurrences": 106
+            },
+            {
+              "codepoint": "261E",
+              "name": "WHITE RIGHT POINTING INDEX",
+              "occurrences": 103
+            },
+            {
+              "codepoint": "1F36D",
+              "name": "LOLLIPOP",
+              "occurrences": 102
+            },
+            {
+              "codepoint": "1F340",
+              "name": "FOUR LEAF CLOVER",
+              "occurrences": 102
+            },
+            {
+              "codepoint": "1F33F",
+              "name": "HERB",
+              "occurrences": 96
+            },
+            {
+              "codepoint": "200D",
+              "name": "ZERO WIDTH JOINER",
+              "occurrences": 93
+            }
+          ]
+        },
+        "description": {
+          "counts": {
+            "texts": 50000,
+            "changed_texts": 695,
+            "characters_before": 19934310,
+            "characters_after": 19936819
+          },
+          "before": {
+            "tokens": 4442774,
+            "unk_tokens": 5296,
+            "texts_with_unk": 947,
+            "alphanumeric_characters_under_unk": 12370,
+            "ascii_only_unk_spans": 0,
+            "over_100_character_unk_spans": 0
+          },
+          "after": {
+            "tokens": 4445131,
+            "unk_tokens": 3816,
+            "texts_with_unk": 663,
+            "alphanumeric_characters_under_unk": 1201,
+            "ascii_only_unk_spans": 0,
+            "over_100_character_unk_spans": 0
+          },
+          "edits_by_rule": {
+            "punctuation_notation": 660,
+            "symbol_word_boundary": 1768,
+            "unit_notation": 385,
+            "decorative_heading": 293,
+            "fraction_notation": 12,
+            "ascii_compatibility": 632
+          },
+          "residual_unk_non_ascii_codepoints": [
+            {
+              "codepoint": "2764",
+              "name": "HEAVY BLACK HEART",
+              "occurrences": 266
+            },
+            {
+              "codepoint": "27A4",
+              "name": "BLACK RIGHTWARDS ARROWHEAD",
+              "occurrences": 205
+            },
+            {
+              "codepoint": "25B6",
+              "name": "BLACK RIGHT-POINTING TRIANGLE",
+              "occurrences": 196
+            },
+            {
+              "codepoint": "25C6",
+              "name": "BLACK DIAMOND",
+              "occurrences": 125
+            },
+            {
+              "codepoint": "2B50",
+              "name": "WHITE MEDIUM STAR",
+              "occurrences": 114
+            },
+            {
+              "codepoint": "273F",
+              "name": "BLACK FLORETTE",
+              "occurrences": 111
+            },
+            {
+              "codepoint": "25BA",
+              "name": "BLACK RIGHT-POINTING POINTER",
+              "occurrences": 111
+            },
+            {
+              "codepoint": "2714",
+              "name": "HEAVY CHECK MARK",
+              "occurrences": 98
+            },
+            {
+              "codepoint": "261E",
+              "name": "WHITE RIGHT POINTING INDEX",
+              "occurrences": 73
+            },
+            {
+              "codepoint": "1F538",
+              "name": "SMALL ORANGE DIAMOND",
+              "occurrences": 71
+            },
+            {
+              "codepoint": "2615",
+              "name": "HOT BEVERAGE",
+              "occurrences": 68
+            },
+            {
+              "codepoint": "25B2",
+              "name": "BLACK UP-POINTING TRIANGLE",
+              "occurrences": 64
+            },
+            {
+              "codepoint": "1F44D",
+              "name": "THUMBS UP SIGN",
+              "occurrences": 54
+            },
+            {
+              "codepoint": "2731",
+              "name": "HEAVY ASTERISK",
+              "occurrences": 51
+            },
+            {
+              "codepoint": "261B",
+              "name": "BLACK RIGHT POINTING INDEX",
+              "occurrences": 50
+            },
+            {
+              "codepoint": "1F381",
+              "name": "WRAPPED PRESENT",
+              "occurrences": 46
+            },
+            {
+              "codepoint": "2740",
+              "name": "WHITE FLORETTE",
+              "occurrences": 42
+            },
+            {
+              "codepoint": "273D",
+              "name": "HEAVY TEARDROP-SPOKED ASTERISK",
+              "occurrences": 41
+            },
+            {
+              "codepoint": "1F48E",
+              "name": "GEM STONE",
+              "occurrences": 40
+            },
+            {
+              "codepoint": "1F389",
+              "name": "PARTY POPPER",
+              "occurrences": 40
+            },
+            {
+              "codepoint": "2726",
+              "name": "BLACK FOUR POINTED STAR",
+              "occurrences": 39
+            },
+            {
+              "codepoint": "203B",
+              "name": "REFERENCE MARK",
+              "occurrences": 38
+            },
+            {
+              "codepoint": "2460",
+              "name": "CIRCLED DIGIT ONE",
+              "occurrences": 37
+            },
+            {
+              "codepoint": "2705",
+              "name": "WHITE HEAVY CHECK MARK",
+              "occurrences": 37
+            },
+            {
+              "codepoint": "2461",
+              "name": "CIRCLED DIGIT TWO",
+              "occurrences": 36
+            },
+            {
+              "codepoint": "2462",
+              "name": "CIRCLED DIGIT THREE",
+              "occurrences": 34
+            },
+            {
+              "codepoint": "02DA",
+              "name": "RING ABOVE",
+              "occurrences": 33
+            },
+            {
+              "codepoint": "2765",
+              "name": "ROTATED HEAVY BLACK HEART BULLET",
+              "occurrences": 31
+            },
+            {
+              "codepoint": "26A1",
+              "name": "HIGH VOLTAGE SIGN",
+              "occurrences": 30
+            },
+            {
+              "codepoint": "1F4CC",
+              "name": "PUSHPIN",
+              "occurrences": 29
+            },
+            {
+              "codepoint": "2600",
+              "name": "BLACK SUN WITH RAYS",
+              "occurrences": 28
+            },
+            {
+              "codepoint": "1F49C",
+              "name": "PURPLE HEART",
+              "occurrences": 28
+            },
+            {
+              "codepoint": "26A0",
+              "name": "WARNING SIGN",
+              "occurrences": 27
+            },
+            {
+              "codepoint": "2749",
+              "name": "BALLOON-SPOKED ASTERISK",
+              "occurrences": 26
+            },
+            {
+              "codepoint": "1F449",
+              "name": "WHITE RIGHT POINTING BACKHAND INDEX",
+              "occurrences": 26
+            },
+            {
+              "codepoint": "1F340",
+              "name": "FOUR LEAF CLOVER",
+              "occurrences": 25
+            },
+            {
+              "codepoint": "1F353",
+              "name": "STRAWBERRY",
+              "occurrences": 24
+            },
+            {
+              "codepoint": "1F493",
+              "name": "BEATING HEART",
+              "occurrences": 24
+            },
+            {
+              "codepoint": "25CA",
+              "name": "LOZENGE",
+              "occurrences": 24
+            },
+            {
+              "codepoint": "1F495",
+              "name": "TWO HEARTS",
+              "occurrences": 23
+            }
+          ]
+        }
+      },
+      "output_sha256": "9b0d4f28286c4402c7728e95ce6368dd28bdbb823bb7ba6d5b48b6694848f62c",
+      "reference_sha256": "9b0d4f28286c4402c7728e95ce6368dd28bdbb823bb7ba6d5b48b6694848f62c",
+      "matches_frozen_processed_hash": true
+    },
+    "train_gold": {
+      "rows": 20000,
+      "changed_rows_raw_to_final": 11652,
+      "changed_texts_raw_to_final": 20039,
+      "characters_before": 40728268,
+      "characters_after": 40275948,
+      "basic": {
+        "rows": 20000,
+        "changed_rows": 11527,
+        "changed_reviews": 19820,
+        "fields": {
+          "review_text": {
+            "leading_bom_removed": 0,
+            "zero_width_spaces_replaced": 7,
+            "ascii_controls_replaced": 0,
+            "whitespace_normalized_texts": 641,
+            "texts": 100000,
+            "changed_texts": 19820,
+            "characters_before": 40728268,
+            "characters_after": 40275522,
+            "nonempty_to_empty": 0,
+            "html_tags_removed": 84452,
+            "block_boundaries_inserted": 84436,
+            "entity_references_decoded": 7226
+          }
+        }
+      },
+      "catalog_stage": {},
+      "normalized": {
+        "review_text": {
+          "counts": {
+            "texts": 100000,
+            "changed_texts": 298,
+            "characters_before": 40275522,
+            "characters_after": 40275948
+          },
+          "before": {
+            "tokens": 9294571,
+            "unk_tokens": 2641,
+            "texts_with_unk": 1832,
+            "alphanumeric_characters_under_unk": 2565,
+            "ascii_only_unk_spans": 2,
+            "over_100_character_unk_spans": 2
+          },
+          "after": {
+            "tokens": 9295022,
+            "unk_tokens": 2583,
+            "texts_with_unk": 1819,
+            "alphanumeric_characters_under_unk": 597,
+            "ascii_only_unk_spans": 2,
+            "over_100_character_unk_spans": 2
+          },
+          "edits_by_rule": {
+            "symbol_word_boundary": 370,
+            "unit_notation": 9,
+            "decorative_heading": 25,
+            "fraction_notation": 3,
+            "punctuation_notation": 22,
+            "ascii_compatibility": 96
+          },
+          "residual_unk_non_ascii_codepoints": [
+            {
+              "codepoint": "1F44D",
+              "name": "THUMBS UP SIGN",
+              "occurrences": 297
+            },
+            {
+              "codepoint": "2764",
+              "name": "HEAVY BLACK HEART",
+              "occurrences": 230
+            },
+            {
+              "codepoint": "2B50",
+              "name": "WHITE MEDIUM STAR",
+              "occurrences": 203
+            },
+            {
+              "codepoint": "FE0F",
+              "name": "VARIATION SELECTOR-16",
+              "occurrences": 199
+            },
+            {
+              "codepoint": "1F60A",
+              "name": "SMILING FACE WITH SMILING EYES",
+              "occurrences": 143
+            },
+            {
+              "codepoint": "1F60D",
+              "name": "SMILING FACE WITH HEART-SHAPED EYES",
+              "occurrences": 116
+            },
+            {
+              "codepoint": "1F602",
+              "name": "FACE WITH TEARS OF JOY",
+              "occurrences": 98
+            },
+            {
+              "codepoint": "1F3FB",
+              "name": "EMOJI MODIFIER FITZPATRICK TYPE-1-2",
+              "occurrences": 89
+            },
+            {
+              "codepoint": "200D",
+              "name": "ZERO WIDTH JOINER",
+              "occurrences": 82
+            },
+            {
+              "codepoint": "1F3FC",
+              "name": "EMOJI MODIFIER FITZPATRICK TYPE-3",
+              "occurrences": 81
+            },
+            {
+              "codepoint": "2640",
+              "name": "FEMALE SIGN",
+              "occurrences": 69
+            },
+            {
+              "codepoint": "1F601",
+              "name": "GRINNING FACE WITH SMILING EYES",
+              "occurrences": 68
+            },
+            {
+              "codepoint": "1F44E",
+              "name": "THUMBS DOWN SIGN",
+              "occurrences": 68
+            },
+            {
+              "codepoint": "1F970",
+              "name": "SMILING FACE WITH SMILING EYES AND THREE HEARTS",
+              "occurrences": 66
+            },
+            {
+              "codepoint": "1F609",
+              "name": "WINKING FACE",
+              "occurrences": 55
+            },
+            {
+              "codepoint": "1F937",
+              "name": "SHRUG",
+              "occurrences": 49
+            },
+            {
+              "codepoint": "1F44C",
+              "name": "OK HAND SIGN",
+              "occurrences": 46
+            },
+            {
+              "codepoint": "1F923",
+              "name": "ROLLING ON THE FLOOR LAUGHING",
+              "occurrences": 43
+            },
+            {
+              "codepoint": "1F3FD",
+              "name": "EMOJI MODIFIER FITZPATRICK TYPE-4",
+              "occurrences": 43
+            },
+            {
+              "codepoint": "2763",
+              "name": "HEAVY HEART EXCLAMATION MARK ORNAMENT",
+              "occurrences": 41
+            },
+            {
+              "codepoint": "1F3FE",
+              "name": "EMOJI MODIFIER FITZPATRICK TYPE-5",
+              "occurrences": 40
+            },
+            {
+              "codepoint": "1F621",
+              "name": "POUTING FACE",
+              "occurrences": 37
+            },
+            {
+              "codepoint": "1F917",
+              "name": "HUGGING FACE",
+              "occurrences": 34
+            },
+            {
+              "codepoint": "2639",
+              "name": "WHITE FROWNING FACE",
+              "occurrences": 33
+            },
+            {
+              "codepoint": "1F495",
+              "name": "TWO HEARTS",
+              "occurrences": 32
+            },
+            {
+              "codepoint": "1F615",
+              "name": "CONFUSED FACE",
+              "occurrences": 32
+            },
+            {
+              "codepoint": "1F61E",
+              "name": "DISAPPOINTED FACE",
+              "occurrences": 32
+            },
+            {
+              "codepoint": "1F642",
+              "name": "SLIGHTLY SMILING FACE",
+              "occurrences": 31
+            },
+            {
+              "codepoint": "1F62D",
+              "name": "LOUDLY CRYING FACE",
+              "occurrences": 31
+            },
+            {
+              "codepoint": "1F606",
+              "name": "SMILING FACE WITH OPEN MOUTH AND TIGHTLY-CLOSED EYES",
+              "occurrences": 29
+            },
+            {
+              "codepoint": "1F614",
+              "name": "PENSIVE FACE",
+              "occurrences": 28
+            },
+            {
+              "codepoint": "1F31F",
+              "name": "GLOWING STAR",
+              "occurrences": 25
+            },
+            {
+              "codepoint": "1F929",
+              "name": "GRINNING FACE WITH STAR EYES",
+              "occurrences": 25
+            },
+            {
+              "codepoint": "263A",
+              "name": "WHITE SMILING FACE",
+              "occurrences": 25
+            },
+            {
+              "codepoint": "1F603",
+              "name": "SMILING FACE WITH OPEN MOUTH",
+              "occurrences": 25
+            },
+            {
+              "codepoint": "1F44F",
+              "name": "CLAPPING HANDS SIGN",
+              "occurrences": 25
+            },
+            {
+              "codepoint": "1F926",
+              "name": "FACE PALM",
+              "occurrences": 25
+            },
+            {
+              "codepoint": "1F644",
+              "name": "FACE WITH ROLLING EYES",
+              "occurrences": 24
+            },
+            {
+              "codepoint": "1F914",
+              "name": "THINKING FACE",
+              "occurrences": 23
+            },
+            {
+              "codepoint": "1F49C",
+              "name": "PURPLE HEART",
+              "occurrences": 21
+            }
+          ]
+        }
+      },
+      "output_sha256": "3a28fcd0ce92de31edac2c4f542e24cd9a4024b2c01e762ead5f8aae90ca8a03",
+      "reference_sha256": "3a28fcd0ce92de31edac2c4f542e24cd9a4024b2c01e762ead5f8aae90ca8a03",
+      "matches_frozen_processed_hash": true
+    },
+    "test_queries": {
+      "rows": 19858,
+      "changed_rows_raw_to_final": 11893,
+      "changed_texts_raw_to_final": 20858,
+      "characters_before": 42390910,
+      "characters_after": 41905877,
+      "basic": {
+        "rows": 19858,
+        "changed_rows": 11790,
+        "changed_reviews": 20675,
+        "fields": {
+          "review_text": {
+            "html_tags_removed": 90532,
+            "block_boundaries_inserted": 90532,
+            "leading_bom_removed": 0,
+            "zero_width_spaces_replaced": 21,
+            "ascii_controls_replaced": 2,
+            "whitespace_normalized_texts": 692,
+            "texts": 99290,
+            "changed_texts": 20675,
+            "characters_before": 42390910,
+            "characters_after": 41905539,
+            "nonempty_to_empty": 0,
+            "entity_references_decoded": 7734
+          }
+        }
+      },
+      "catalog_stage": {},
+      "normalized": {
+        "review_text": {
+          "counts": {
+            "texts": 99290,
+            "changed_texts": 264,
+            "characters_before": 41905539,
+            "characters_after": 41905877
+          },
+          "before": {
+            "tokens": 9690296,
+            "unk_tokens": 2071,
+            "texts_with_unk": 1595,
+            "alphanumeric_characters_under_unk": 1518,
+            "ascii_only_unk_spans": 0,
+            "over_100_character_unk_spans": 0
+          },
+          "after": {
+            "tokens": 9690668,
+            "unk_tokens": 2048,
+            "texts_with_unk": 1581,
+            "alphanumeric_characters_under_unk": 2,
+            "ascii_only_unk_spans": 0,
+            "over_100_character_unk_spans": 0
+          },
+          "edits_by_rule": {
+            "symbol_word_boundary": 312,
+            "decorative_heading": 18,
+            "fraction_notation": 5,
+            "unit_notation": 3,
+            "ascii_compatibility": 6,
+            "punctuation_notation": 2
+          },
+          "residual_unk_non_ascii_codepoints": [
+            {
+              "codepoint": "1F44D",
+              "name": "THUMBS UP SIGN",
+              "occurrences": 280
+            },
+            {
+              "codepoint": "2B50",
+              "name": "WHITE MEDIUM STAR",
+              "occurrences": 190
+            },
+            {
+              "codepoint": "2764",
+              "name": "HEAVY BLACK HEART",
+              "occurrences": 163
+            },
+            {
+              "codepoint": "FE0F",
+              "name": "VARIATION SELECTOR-16",
+              "occurrences": 160
+            },
+            {
+              "codepoint": "1F60A",
+              "name": "SMILING FACE WITH SMILING EYES",
+              "occurrences": 115
+            },
+            {
+              "codepoint": "1F60D",
+              "name": "SMILING FACE WITH HEART-SHAPED EYES",
+              "occurrences": 93
+            },
+            {
+              "codepoint": "1F602",
+              "name": "FACE WITH TEARS OF JOY",
+              "occurrences": 80
+            },
+            {
+              "codepoint": "1F3FB",
+              "name": "EMOJI MODIFIER FITZPATRICK TYPE-1-2",
+              "occurrences": 78
+            },
+            {
+              "codepoint": "200D",
+              "name": "ZERO WIDTH JOINER",
+              "occurrences": 75
+            },
+            {
+              "codepoint": "1F44E",
+              "name": "THUMBS DOWN SIGN",
+              "occurrences": 63
+            },
+            {
+              "codepoint": "1F44C",
+              "name": "OK HAND SIGN",
+              "occurrences": 58
+            },
+            {
+              "codepoint": "1F3FC",
+              "name": "EMOJI MODIFIER FITZPATRICK TYPE-3",
+              "occurrences": 55
+            },
+            {
+              "codepoint": "1F601",
+              "name": "GRINNING FACE WITH SMILING EYES",
+              "occurrences": 54
+            },
+            {
+              "codepoint": "2640",
+              "name": "FEMALE SIGN",
+              "occurrences": 53
+            },
+            {
+              "codepoint": "1F970",
+              "name": "SMILING FACE WITH SMILING EYES AND THREE HEARTS",
+              "occurrences": 52
+            },
+            {
+              "codepoint": "1F644",
+              "name": "FACE WITH ROLLING EYES",
+              "occurrences": 50
+            },
+            {
+              "codepoint": "1F44F",
+              "name": "CLAPPING HANDS SIGN",
+              "occurrences": 50
+            },
+            {
+              "codepoint": "1F609",
+              "name": "WINKING FACE",
+              "occurrences": 47
+            },
+            {
+              "codepoint": "1F495",
+              "name": "TWO HEARTS",
+              "occurrences": 44
+            },
+            {
+              "codepoint": "1F3FD",
+              "name": "EMOJI MODIFIER FITZPATRICK TYPE-4",
+              "occurrences": 39
+            },
+            {
+              "codepoint": "1F31F",
+              "name": "GLOWING STAR",
+              "occurrences": 38
+            },
+            {
+              "codepoint": "1F937",
+              "name": "SHRUG",
+              "occurrences": 37
+            },
+            {
+              "codepoint": "1F642",
+              "name": "SLIGHTLY SMILING FACE",
+              "occurrences": 37
+            },
+            {
+              "codepoint": "1F621",
+              "name": "POUTING FACE",
+              "occurrences": 36
+            },
+            {
+              "codepoint": "1F600",
+              "name": "GRINNING FACE",
+              "occurrences": 34
+            },
+            {
+              "codepoint": "2639",
+              "name": "WHITE FROWNING FACE",
+              "occurrences": 31
+            },
+            {
+              "codepoint": "1F614",
+              "name": "PENSIVE FACE",
+              "occurrences": 30
+            },
+            {
+              "codepoint": "1F4AF",
+              "name": "HUNDRED POINTS SYMBOL",
+              "occurrences": 30
+            },
+            {
+              "codepoint": "1F926",
+              "name": "FACE PALM",
+              "occurrences": 30
+            },
+            {
+              "codepoint": "263A",
+              "name": "WHITE SMILING FACE",
+              "occurrences": 29
+            },
+            {
+              "codepoint": "1F605",
+              "name": "SMILING FACE WITH OPEN MOUTH AND COLD SWEAT",
+              "occurrences": 25
+            },
+            {
+              "codepoint": "1F49C",
+              "name": "PURPLE HEART",
+              "occurrences": 24
+            },
+            {
+              "codepoint": "1F914",
+              "name": "THINKING FACE",
+              "occurrences": 23
+            },
+            {
+              "codepoint": "1F615",
+              "name": "CONFUSED FACE",
+              "occurrences": 22
+            },
+            {
+              "codepoint": "1F923",
+              "name": "ROLLING ON THE FLOOR LAUGHING",
+              "occurrences": 22
+            },
+            {
+              "codepoint": "1F61E",
+              "name": "DISAPPOINTED FACE",
+              "occurrences": 21
+            },
+            {
+              "codepoint": "1F612",
+              "name": "UNAMUSED FACE",
+              "occurrences": 21
+            },
+            {
+              "codepoint": "1F62D",
+              "name": "LOUDLY CRYING FACE",
+              "occurrences": 20
+            },
+            {
+              "codepoint": "1F929",
+              "name": "GRINNING FACE WITH STAR EYES",
+              "occurrences": 20
+            },
+            {
+              "codepoint": "1F603",
+              "name": "SMILING FACE WITH OPEN MOUTH",
+              "occurrences": 20
+            }
+          ]
+        }
+      },
+      "output_sha256": "f84351cf432b1d7923a236a609c481d842cc34ea26504ebae0d6f180bd13e60f",
+      "reference_sha256": "f84351cf432b1d7923a236a609c481d842cc34ea26504ebae0d6f180bd13e60f",
+      "matches_frozen_processed_hash": true
+    }
+  },
+  "code_sha256": {
+    "src/review_matching/preprocessing_pipeline.py": "a79475c7e821002fd7ce7f67d1f4504561e3b87796f577e288e468b90cce3d05",
+    "src/review_matching/preprocessing.py": "7b1080bf7502e2ca63263e0665cc86e8b9c1f0a6df1249d05e07e9908694eb5f",
+    "src/review_matching/catalog_cleaning.py": "07e8dff36cb4d1cb6b4a1fc686d4e278b1466628b8f39a337bafa2f31f52ba9b",
+    "src/review_matching/tokenizer_cleaning.py": "f9dca58410f4f23cd515a2b8bc083c53005f40d1de2cd1cafcb584d9e97b5251",
+    "src/review_matching/tokenizer_utils.py": "c52b897eb369c7fa12f7326206130f9a876115bd5aca9432b017b2bf2e9c72c7",
+    "src/review_matching/encoder_data.py": "d056274707dcd4a5812903a0e3bdd1762939014482896ec15046d7b0c27a3887",
+    "src/review_matching/paths.py": "bb87d7e84cd056368a120597a3b5150a9f3acbf15a9c2fc2b778b30be2cc2ab3",
+    "src/review_matching/processed_data.py": "93d6f7d7a370c4e7bba64dfd4369a4d7dd55f3d5b7903ca3e9d018e2d6397cf0",
+    "src/review_matching/data_contract.py": "43e72351aa1fab1172f9e38ad0208756067a6d30e79290a249c47c5cb75cffc5",
+    "scripts/preprocess.py": "3555f11c8256b95957ed4645f230fe4cfe0d88d659ac4956823addc82d25f96c"
+  },
+  "validation": {
+    "original_files_verified_before": 7,
+    "original_files_verified_after": 7,
+    "no_intermediate_dataset_files_read": true,
+    "frozen_processed_hashes_identical": true,
+    "metadata_ids_order_labels_preserved": true,
+    "json_roundtrip": true,
+    "retrieval_training_external_api": false
+  }
+}

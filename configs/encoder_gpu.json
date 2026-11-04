@@ -1,0 +1,11 @@
+{
+  "precision": "auto",
+  "batch_candidates": [16, 32, 64, 128, 256],
+  "length_buckets": [64, 128, 256, 512],
+  "memory_limit_fraction": 0.85,
+  "warmup_steps": 1,
+  "probe_steps": 3,
+  "tokenize_batch_size": 2048,
+  "pad_to_multiple_of": 8,
+  "progress_every": 100
+}

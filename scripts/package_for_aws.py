@@ -12,7 +12,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def build_package():
     allowed = [ROOT / name for name in ("README.md", "AGENTS.md", ".gitignore",
-                "data/source_manifest.json", "review/audit_data.py", "reports/experiments.csv")]
+                "data/source_manifest.json", "data/processed/README.md",
+                "review/audit_data.py", "reports/experiments.csv")]
     for directory in ("src", "scripts", "tests", "configs", "notebooks", "docs", "environment"):
         allowed.extend(p for p in (ROOT / directory).rglob("*")
                        if p.is_file() and p.suffix in {".py", ".sh", ".md", ".json", ".txt", ".ipynb"}
@@ -40,7 +41,7 @@ def build_package():
     with zipfile.ZipFile(output, "x", compression=zipfile.ZIP_DEFLATED) as archive:
         for name, content in payloads.items():
             archive.writestr(prefix + name, content)
-        for name in ("data/raw/", "runs/", "cache/"):
+        for name in ("data/raw/", "data/processed/", "runs/", "cache/"):
             archive.writestr(prefix + name, b"")
     with zipfile.ZipFile(output) as archive:
         if archive.testzip() is not None:

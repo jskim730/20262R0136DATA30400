@@ -61,11 +61,41 @@ category_taxonomy.txt
 
 로컬 위치는 `C:\Users\carpe\Final project\data\raw\`다. 업로드 후 `01_data_check.ipynb`가
 크기·SHA-256·스키마를 검사한다. 외부 LLM 서비스로 리뷰를 전송하는 동작은 없다.
-수업 PDF와 dummy notebook은 인코더 실행에 필요하지 않다.
+수업 PDF와 dummy notebook은 인코더 자체에는 필요하지 않다. 전처리·dense·LTR의
+전체 원본 검증을 AWS에서 수행하려면 manifest의 `reference/final_project.pdf`,
+`reference/final_project_tutorial class.pdf`, `reference/dummy_baseline.ipynb`도 동일 경로에 둔다.
+이 도구들은 현재 원본 7개 전체를 확인하며, 누락 시 실행을 중단한다.
+
+## 3.1. 확정 전처리 데이터 준비
+
+인코딩·검색·학습의 기본 입력은 `data/processed/`다. 원본 4개를 배치한 뒤,
+manifest의 reference 원본 3개까지 배치하고, Python 3.12 / Unicode 15.0.0 전처리 환경에서 다음을 실행한다.
+
+```bash
+python -m pip install -r environment/requirements-preprocessing.txt
+python scripts/preprocess.py --download-tokenizer
+```
+
+고정 revision/hash의 tokenizer 파일만 내려받는다. 원문은 외부로 전송하지 않는다.
+AWS 학습 kernel이 Python 3.10이면 그 kernel은 유지하고 별도 Python 3.12 환경에서
+생성하거나, 로컬의 완성된 `data/processed/` 전체를 AWS 같은 경로로 복사한다.
+원본은 provenance 검증을 위해 계속 필요하다. 이미 생성한 데이터는 패키지 재설치 없이
+공유 loader가 manifest·데이터 해시·metadata를 확인하여 읽는다.
+`DATA_DIR`는 전처리 데이터, `RAW_DATA_DIR`는 원본 경로를 뜻한다.
+
+기존 raw E5 벡터/후보 캐시는 사용하지 않는다. 새 전체 인코딩은
+`python scripts/encode.py --config configs/encoder_e5_large_v2.json --gpu-config configs/encoder_gpu.json --full --run-id encoder_e5_large_processed`다.
+현재 LTR/dense config는 이 run의 `encoder_artifacts.json`을 검증한다.
+이 전환 작업 자체에서 전체 재인코딩·학습을 실행한 것은 아니다.
 
 ## 4. 노트북 실행 순서
 
 프로젝트 내부 `notebooks/`에서 연다. 각 notebook은 프로젝트 루트를 자동으로 찾는다.
+
+**이번 E5-large baseline은 `03_e5_large_embeddings.ipynb` 하나를 Run All 한다.**
+환경 준비·실제 GPU smoke·길이별 batch 측정·전체 인코딩·저장 검증을 포함하므로
+아래 기존 02/03은 선행 실행하지 않아도 된다. 두 노트북은 Base/BGE 비교 재현용으로 보존한다.
+[E5-large 실행 안내](E5_large_AWS_임베딩.md)를 참고한다.
 
 | 순서 | 파일 | 하는 일 |
 |---|---|---|
@@ -95,7 +125,7 @@ PyTorch 2.10.0+cu128/L4 환경은 버전·CUDA 검사 조건을 충족한다. �
 
 ```text
 src/review_matching/encoding.py           인코더와 모델별 pooling
-src/review_matching/encoder_data.py       원본 검증과 입력 구성
+src/review_matching/encoder_data.py       검증된 전처리 입력 구성
 src/review_matching/encoder_experiment.py 실행·저장·통계
 configs/encoder_*.json                    모델과 입력 옵션
 notebooks/                               실행·확인 화면
@@ -106,8 +136,8 @@ runs/<run_id>/                           config·환경·ID·벡터·길이/시�
 리뷰 원문을 출력하지 않는다. 벡터 파일은 리뷰별 `[N,5,D]`, 평균 query `[N,D]`, 상품 `[M,D]`로
 저장한다. concat 설정에서는 query `[N,D]`만 저장한다. 원본 순서와 ID 목록을 함께 보존한다.
 
-현재 구현은 **인코딩과 진단까지**다. 대표 리뷰 선택기, 검색기, 학습 loss/optimizer,
-Kaggle 제출 생성은 아직 없다. `run_final.sh`도 계속 미구현 상태를 알리고 종료한다.
+인코더 진입점은 **인코딩과 진단까지** 담당한다. BM25/dense 검색, LTR 학습,
+제출 CSV 생성은 별도 공유 모듈과 진입점을 사용한다. `run_final.sh`도 계속 미구현 상태를 알리고 종료한다.
 후보 config가 있다는 사실은 모델의 과제 적합성이나 성능이 검증됐다는 뜻이 아니다.
 모델 사용 이력은 `docs/인코더_구현범위.md`를 참고한다.
 

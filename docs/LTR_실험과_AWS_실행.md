@@ -1,5 +1,22 @@
 # LambdaMART 기준선과 MLP ranking head
 
+현재 기본 입력은 `data/processed/`의 확정 전처리 데이터다. 먼저
+`python scripts/preprocess.py`로 생성·검증한다. 원본 E5 벡터와 기존 raw 후보 캐시·학습
+결과는 과거 기록으로 보존하며 새 입력과 섞어 쓰지 않는다. 새 전체 인코딩은 다음과 같다.
+
+```bash
+python scripts/encode.py --config configs/encoder_e5_large_v2.json --gpu-config configs/encoder_gpu.json --full --run-id encoder_e5_large_processed
+```
+
+현재 config는 이 run의 `encoder_artifacts.json`을 사용한다. 아래 과거 run 경로나 성능은
+당시 입력 조건의 기록이며 새 전처리 데이터의 결과가 아니다. 후보 캐시와 학습 결과도
+새 run으로 재생성해야 한다. 원본·이전 결과는 덮어쓰지 않는다.
+
+새 baseline의 개별 리뷰 벡터는 1024차원이다. 아래 768차원 표기는 이전 Base 조건의 설명이며
+코드는 실제 embedding dimension을 읽는다. E5-large 인코딩은
+`03_e5_large_embeddings.ipynb`에서 수행한다. 집계 방식은 후속 실험으로 결정하며,
+이 문서의 기존 Top-2 기반 후보/feature 설정을 새 최종 방법으로 선택한 것은 아니다.
+
 이 단계는 **E5를 고정하고 LTR ranker/head를 학습**한다. E5 backbone 자체의
 ranking fine-tuning은 수행하지 않는다. 기존 BM25, E5 Top-2 결과와 임베딩은 보존한다.
 MLP를 추가했다는 이유만으로 backbone fine-tuning이나 과제의 해당 항목 충족을 확정하지 않는다.
@@ -49,7 +66,8 @@ Query/item ID, gold position, category 라벨은 feature가 아니다.
 필요한 배열은 query-major `[전체 후보 쌍,F=19]`, `offsets[N+1]`, `candidates[전체 후보 쌍]`,
 `reviews[N,5,768]`, `products[50000,768]`다. 후보/feature 캐시는 1회 계산해 모든 모델이 공유한다.
 원문 리뷰는 캐시에 복사하거나 로그로 출력하지 않는다. 원본 7개와 사용한 encoder 산출물의
-SHA-256, ID 순서, shape, dtype, 단위 norm을 확인한다.
+SHA-256, ID 순서, shape, dtype, 단위 norm을 확인한다. AWS에서도 manifest의
+원본 7개(data/raw 4개와 reference 3개)가 모두 필요하다.
 
 1000+1000은 coverage를 우선한 시작점이며 최적값이라는 뜻은 아니다. 모델을 정한 뒤
 500+500 등 후보 깊이만 바꾸는 별도 config/run에서 coverage, R@10, 시간, 저장공간을 비교한다.
@@ -129,7 +147,7 @@ train pair 배열과 histogram을 추가로 사용하는 만큼 host RAM도 확�
 `.gitignore`에 의해 제외된다. 기존 AWS 데이터와 encoder run은 보존한다.
 
 로컬 CPU 기준선과 **동일 후보로 엄밀하게 비교하려면** 로컬에서 만든
-`runs/ltr_candidates_cpu_20261104_full/` 폴더를 AWS의 `runs/` 아래로 한 번 복사한다.
+`runs/ltr_train_processed/` 폴더를 AWS의 `runs/` 아래로 한 번 복사한다.
 캐시에는 원문 리뷰가 없고 고정 임베딩·candidate IDs·숫자 feature만 있다.
 이 파일들은 GitHub에 올리지 않는다. 캐시 없이 AWS에서 `prepare`를 새로 실행할 수도 있지만,
 CPU/GPU 수치 차이로 후보 경계가 달라지면 비교 도구가 이를 탐지하고 같은 cache 재사용을 요구한다.
@@ -144,22 +162,22 @@ Notebook 기본 VARIANTS도 MLP 네 조건만 포함한다. 공통 `scripts/ltr.
 python -m pip install -r environment/requirements-mlp.txt
 
 # 로컬 cache를 복사하지 않았을 때만 새로 생성
-python scripts/mlp.py prepare --full --run-id ltr_train_aws
+python scripts/mlp.py prepare --full --run-id ltr_train_processed
 
 # --cache에는 실제 cache 경로를 사용한다.
-python scripts/mlp.py cv --cache runs/ltr_candidates_cpu_20261104_full --folds 0 --run-id mlp_pilot
-python scripts/mlp.py cv --cache runs/ltr_candidates_cpu_20261104_full --run-id mlp_full
+python scripts/mlp.py cv --cache runs/ltr_train_processed --folds 0 --run-id mlp_pilot
+python scripts/mlp.py cv --cache runs/ltr_train_processed --run-id mlp_full
 
 # 같은 config/variants/folds로 재개
-python scripts/mlp.py cv --cache runs/ltr_candidates_cpu_20261104_full --resume runs/mlp_full
+python scripts/mlp.py cv --cache runs/ltr_train_processed --resume runs/mlp_full
 
 # 전체 OOF를 확인한 뒤 선택. 예시는 최종 승자 선택이 아니다.
-python scripts/mlp.py refit --cache runs/ltr_candidates_cpu_20261104_full --cv-run runs/mlp_full --variant mlp_interaction --run-id mlp_refit
-python scripts/mlp.py prepare --dataset test_queries --full --run-id ltr_test_aws
-python scripts/mlp.py predict --cache runs/ltr_test_aws --model-run runs/mlp_refit --run-id mlp_predictions
+python scripts/mlp.py refit --cache runs/ltr_train_processed --cv-run runs/mlp_full --variant mlp_interaction --run-id mlp_refit
+python scripts/mlp.py prepare --dataset test_queries --full --run-id ltr_test_processed
+python scripts/mlp.py predict --cache runs/ltr_test_processed --model-run runs/mlp_refit --run-id mlp_predictions
 
 # Git으로 함께 동기화한 로컬 OOF reference와 비교
-python scripts/compare_ltr.py compare --cv-run runs/mlp_full --reference reports/lambdamart_20261104_reference.json --output runs/mlp_vs_local_lambda.json
+python scripts/compare_ltr.py compare --cv-run runs/mlp_full --reference reports/lambdamart_processed_reference.json --output runs/mlp_vs_local_lambda.json
 ```
 
 `prepare`는 기본적으로 `configs/ltr_candidates.json`을 사용한다. 위 두 train cache 경로는
@@ -168,7 +186,8 @@ Smoke를 먼저 실행할 때는 notebook의 `FULL=False`를 사용한다.
 `run_mlp.sh`도 같은 MLP 전용 CLI를 호출한다.
 
 로컬 LambdaMART 절차와 결과는 [로컬 CPU 안내](LambdaMART_로컬_CPU_실행.md)를 따른다.
-OOF reference는 JSON과 NPZ 숫자 순위 파일이며 원문 리뷰를 포함하지 않는다.
+OOF reference는 같은 전처리 후보로 다시 수행한 로컬 CV에서 export한다. 과거 raw reference는 쓰지 않는다.
+JSON과 NPZ 숫자 순위 파일이며 원문 리뷰를 포함하지 않는다.
 비교는 동일 query·gold·catalog·후보 배열·split을 검증한 뒤 paired R@10 차이를 계산한다.
 
 Refit은 inner validation에서 선택한 fold별 best tree/epoch 수의 중앙값만큼 새로 학습한다.

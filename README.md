@@ -2,82 +2,86 @@
 
 GitHub: <https://github.com/jskim730/20262R0136DATA30400>
 
-현재 상태는 **데이터 검사, 인코더 실행 코드, BM25 및 frozen E5 exact 검색 비교**다. E5/BGE 후보 adapter와
-리뷰별/concat 입력 비교를 지원한다. BM25는 CPU 검색·로컬 평가·테스트 CSV 생성을 지원한다.
-E5는 기존 벡터로 평균/Max/Top-2/대표 리뷰 검색의 로컬 평가와 선택한 방식의 테스트 CSV 생성을 지원한다.
-최종 모델 선택, 학습, 하이브리드·reranker는 아직 없다.
-`scripts/run_final.sh`는 미구현 상태를 알리고 종료한다.
+확정 전처리 데이터는 `data/processed/`의 catalog, train_gold, test_queries다.
+개발 중 사용한 v3와 세 JSON의 내용·파일 해시가 동일하며, 앞으로는 버전 접미사 없이 사용한다.
+BM25, E5/BGE 인코딩, dense 검색, LTR 후보 생성·학습은 모두 이 데이터를 기본으로 읽는다.
 
-처음 AWS에서 시작할 때는 **[AWS 작업 시작하기](docs/AWS_작업_시작하기.md)**를 따른다.
-코드 ZIP 또는 Git clone → 원본 데이터 4개 배치 → notebook 00, 01, 02, 03 순서다.
-[인코더 구현 범위와 미확정 사항](docs/인코더_구현범위.md)도 함께 확인한다.
-[로컬 검증 기록](docs/인코더_검증기록.md)은 실제 모델의 검색 성능 검증과 구분한다.
-
-BM25는 encoder/AWS 실험 없이 실행할 수 있다. [BM25 기준선 설명](docs/BM25_기준선.md)을
-참고해 `python scripts/bm25.py --full`로 전체 카탈로그 검색·정답 데이터 평가·테스트 CSV를
-생성한다. 의존성은 `environment/requirements-bm25.txt`, 노트북은
-`notebooks/04_bm25_baseline.ipynb`다. 테스트의 실제 Recall@10은 Kaggle 제출 후 확인한다.
-[2026-11-02 실제 실행 기록](reports/bm25_baseline_20261102.md): 정답 데이터 20,000개에서
-BM25 Recall@10 0.17415, 테스트 19,858개 CSV 생성·검증 완료. Kaggle 점수는 미확인이다.
-
-[2026-11-03 BM25 단독 개선](reports/bm25_improvement_20261103.md)에서 쿼리 가중치,
-상품 필드, k1/b, 카탈로그 기반 고빈도 단어 필터를 비교했다. 정답 데이터 20,000개에서
-선택된 조건의 **로컬 개발 Recall@10은 0.39410**, Recall@100은 0.75845다.
-옵션 선택에 사용한 데이터의 점수이며 독립 holdout이나 Kaggle 점수가 아니다.
-2026-11-03 사용자가 보고한 해당 조건의 **Kaggle Recall@10은 0.41957**이다.
-제출 파일 해시와 보고 출처는 [Kaggle 결과 기록](reports/bm25_kaggle_20261103.md)에 보존했다.
-최종 선택 config만 재현하려면 다음 명령을 실행한다(GPU/모델 다운로드 불필요).
+원본은 `data/raw/`와 `reference/`에 보존한다. 전처리는 Python rule-based 단일 진입점으로
+재현하며, 원문·요약·재작성본을 외부 LLM에 보내지 않는다.
 
 ```bash
-python scripts/bm25.py --config configs/bm25_best_local_20261103.json --full
+python -m pip install -r environment/requirements-preprocessing.txt
+python scripts/preprocess.py --download-tokenizer
 ```
 
-모든 실험을 재개하거나 조건을 비교하는 방법은 [BM25 개선 실행 방법](docs/BM25_개선_실행방법.md)을 따른다.
-최종 전처리를 고정한 k1/b 조합 및 k1=8의 b 추가 비교는
-[k1/b 통제 비교](reports/bm25_kb_interaction_20261103.md)에 별도로 기록한다.
+최초 생성은 **Python 3.12 / Unicode 15.0.0**과 고정 의존성이 필요하다. tokenizer 5개 파일만
+고정 revision에서 준비하며 파일별 SHA-256을 확인한다. 이미 로컬 파일이 있으면
+`python scripts/preprocess.py`만 실행한다. 생성한 데이터는 Python 3.10+ 검색/학습 환경에서도 읽는다.
 
-Frozen E5의 네 검색 방식은 [Dense 검색 실행 방법](docs/Dense_검색_실행방법.md)을 따른다.
-`python scripts/dense.py --full`로 기존 임베딩·BM25 참조 산출물을 검증한 뒤,
-고정 4,000개와 전체 20,000개 개발 쿼리를 전체 50,000개 상품에 대해 평가한다.
-CPU float32 exact search이며, 테스트 CSV와 ANN 검색은 이 단계에 포함하지 않는다.
-[2026-11-04 네 방식 검증](reports/dense_four_methods_20261104.md)에서 Top-2 평균의
-전체 개발 Recall@10은 **47.495%**, Recall@1000은 **97.675%**였다.
-평균 벡터는 44.030%, Max는 42.670%, 대표 리뷰는 34.855%의 Recall@10이었다.
-선택한 Top-2 방식의 테스트 제출 CSV는 `python scripts/submit_dense.py --full`로 생성한다.
-입력 임베딩과 개발 결과를 해시로 확인하고 동일 점수 계산 경로를 사용하며, Kaggle 업로드는 수행하지 않는다.
-[Top-2 제출 파일 생성 기록](reports/dense_top2_submission_20261104.md)에
-19,858행 전체 CSV의 경로·해시·검증 결과를 보존했다.
-사용자가 보고한 **Top-2 Kaggle Recall@10은 0.49561 (49.561%)**이다.
-[점수 기록](reports/dense_kaggle_20261104.md)에 출처와 제출 파일 해시를 연결했다.
-[후속 토큰 진단](reports/dense_lengths_20261104.md)에서 실제 리뷰/상품 잘림과
-정답 순위의 관계를 확인했다. [후속 실험 설명](docs/Dense_후속_실험.md)은
-실행한 진단과 아직 실행하지 않은 chunk/통합 인코딩 계획을 구분한다.
-[Top-3·Top-4 후속 비교](reports/dense_topm_20261104.md)에서 전체 개발 R@10은 각각
-47.890%, 46.735%였다. Top-3의 Top-2 대비 차이는 +0.395%p이며 paired 95% 구간이
-0을 포함한다. 사용자 결정에 따라 Top-3는 추가 제출하지 않고 Top-2의 0.49561을 zero-shot dense 기준선으로 유지한다.
-[Top-3 제출 파일 생성 기록](reports/dense_top3_submission_20261104.md)에
-별도 테스트 CSV의 경로·해시·검증 결과를 저장했다. Top-3 Kaggle 점수는 미확인이다.
-다음 우선순위는 [현재 임베딩에서 hybrid/LTR 비교](docs/Hybrid_LTR_실험계획.md)다.
-순위 학습의 효과와 encoder/전처리 변경의 효과를 분리해 검증한다.
+규칙·입출력 해시는 `configs/preprocessing.json`에 있다. HTML/entity/공백 정리 → catalog의
+Features/Description 완전 중복 및 확실한 장식 제거 → E5 UNK 위치 기반 표기 정규화를 적용한다.
+모호한 이모지나 미등록 단어를 일괄 삭제하지 않는다. ID, 정답, 행/리뷰 순서와 metadata를
+유지하고, 길이 제한에 맞춰 저장 텍스트를 자르지 않는다. 긴 광고·기업 소개의 의미 기반 제거는
+이번 확정 규칙에 포함하지 않는다. [생성 기록](reports/preprocessing.md)과
+[기본 입력 전환 기록](reports/preprocessing_finalization_20261105.md)을 참고한다.
 
-LambdaMART와 MLP ranking head는 [LTR 실험·AWS 실행 안내](docs/LTR_실험과_AWS_실행.md)의
-로컬 CPU는 `scripts/lambdamart.py`, AWS GPU는 `scripts/mlp.py` 또는
-`notebooks/05_ltr_experiments.ipynb`로 실행한다. AWS 기본 config에는 MLP 네 조건만 있고,
-LightGBM 설치가 필요 없다. 사용자가 코드를 GitHub에 올린 다음 AWS에서 pull해 실행한다.
-공유 hybrid 후보 캐시, gold-product 5-fold/inner validation, R@10 early stopping,
-GPU microbatch 측정, 중단 재개, 전체 train refit과 test CSV 생성을 지원한다.
-E5 backbone은 고정하며, AWS GPU 전체 실험과 성능 개선은 아직 검증하지 않았다.
-로컬 결과와 AWS OOF의 비교는 `scripts/compare_ltr.py`가 동일 후보·분할을 확인한 뒤 수행한다.
-[로컬 LambdaMART 전체 검증](reports/lambdamart_cpu_20261104.md)에서 15-leaf 모델의
-20,000-query 5-fold OOF R@10은 **54.805%**였다. RRF는 53.185%이며,
-19,858행 전체 test CSV 생성·검증까지 완료했다. Kaggle 점수는 미측정이다.
+기존 정상 출력은 해시 검증 후 재사용한다. 독립 재현은 다음과 같이 별도 경로에서 한다.
+
+```bash
+python scripts/preprocess.py --output-dir data/reproduction --report-stem reports/preprocessing_reproduction
+```
+
+현재 기본 BM25 설정은 `configs/bm25.json`이다(k1=8, b=1, log query weighting,
+카탈로그 DF 비율 0.5 초과 단어 제외, 네 상품 필드). 전체 개발 평가:
+
+```bash
+python scripts/bm25.py --datasets train_gold --full
+```
+
+`--full`만 지정하면 test CSV도 만든다. 기본 `--limit 32`는 전체 catalog를 쓰는 smoke 실행이다.
+튜닝은 수행하지 않았으며, 재실험은 새로운 run과 명시적인 전처리 데이터 기준선으로 진행한다.
+
+새 dense baseline은 **확정 전처리 데이터 + frozen E5-large-v2의 개별 리뷰 벡터**다.
+AWS에서는 [E5-large 임베딩 노트북](notebooks/03_e5_large_embeddings.ipynb)을 Run All 한다.
+환경 검사·필요한 의존성 설치·32행 smoke·GPU batch 측정·전체 인코딩·결과 검증을 포함한다.
+catalog는 `[50000,1024]`, 리뷰는 `[N,5,1024]`로 저장한다. max/top2/top3/mean 선택은 후속 실험이다.
+호환성용 정규화 평균 `queries.npy`도 저장하지만 집계 방식을 확정한 것은 아니다.
+기존 Base/BGE 노트북과 config는 재현·비교용으로 보존한다.
+
+E5 및 LTR의 다음 실행에는 **전처리 데이터로 새 임베딩과 후보 캐시**를 만들어야 한다.
+기존 raw 임베딩·캐시·학습 결과·제출 CSV는 과거 실험으로 보존하며 새 실험 입력으로 재사용하지 않는다.
+
+```bash
+python scripts/encode.py --config configs/encoder_e5_large_v2.json --gpu-config configs/encoder_gpu.json --full --run-id encoder_e5_large_processed
+```
+
+L4에서는 native BF16을 자동 선택하며 pooling/저장은 FP32다. 실제 정밀도와 길이 구간별
+처리량·batch/VRAM 측정은 run에 기록한다. FP32 비교는 GPU config의 precision을 바꾼 별도 run으로 한다.
+이후 dense/LTR 기본 config는 `encoder_e5_large_processed`의 `encoder_artifacts.json`을 검증한다.
+후보 생성·MLP 학습과 검색 집계 방식 비교는 이번 임베딩 노트북에서 실행하지 않는다.
+[Dense 실행 안내](docs/Dense_검색_실행방법.md), [LTR 실행 안내](docs/LTR_실험과_AWS_실행.md),
+[AWS 시작 안내](docs/AWS_작업_시작하기.md)를 참고한다. 현재 작업에서 전체 재인코딩·학습은 실행하지 않았다.
+`scripts/run_final.sh`는 아직 최종 제출 재현용으로 구현되지 않았다. GitHub/Kaggle 업로드는 사용자가 한다.
+
+과거 성능 기록은 입력 조건과 함께 보존한다. 로컬 개발/OOF 지표는 Kaggle 점수가 아니다.
+
+| 입력 / 방법 | 로컬 R@10 | Kaggle R@10 (사용자 보고) | 기록 |
+|---|---:|---:|---|
+| raw / tuned BM25 | 0.39410 | 0.41957 | [BM25](reports/bm25_kaggle_20261103.md) |
+| 초기 cleaning / 같은 BM25 | 0.39530 | 0.42088 | [cleaning](reports/bm25_cleaned_kaggle_20261104.md) |
+| 확정 전처리 / 같은 BM25 | 0.39675 | 미측정 | [고정 파라미터 비교](reports/bm25_v3_fixed_20261104.md) |
+| raw / frozen E5 Top-2 | 0.47495 | 0.49561 | [Dense](reports/dense_kaggle_20261104.md) |
+| raw / LambdaMART 15 leaves | 0.54805 (5-fold OOF) | 미측정 | [LTR](reports/lambdamart_cpu_20261104.md) |
+
+과거 개발 단계 코드·config·manifest는 `runs/preprocessing_transition_20261104/`에 보관했다.
+현재 전처리를 실행할 때 이 보관본이나 이전 버전 데이터는 필요 없다.
 
 ## 구조
 
 ```text
 reference/                 교수님 제공 PDF·dummy notebook (Git 제외)
 data/raw/                  제공 JSON 3개·taxonomy 원본 (Git 제외)
-data/processed/            앞으로 생성할 가공 데이터 (Git 제외)
+data/processed/            확정 전처리 JSON·manifest·규칙 snapshot (Git 제외)
 data/source_manifest.json  원본 7개 파일의 크기·SHA-256
 review/                    요구사항·데이터 감사 기록과 스크립트
 review/archive/            정리 전 검사 결과 보존
@@ -114,7 +118,7 @@ python scripts/check_environment.py --output environment/runtime.local.json
 & "$env:USERPROFILE\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe" review/audit_data.py --summary
 ```
 
-`DATA_DIR`/`RUNS_DIR`로 경로를 바꿀 수 있다. 상대경로는 프로젝트 루트 기준이다.
+`DATA_DIR`는 전처리 데이터, `RAW_DATA_DIR`는 원본, `RUNS_DIR`는 실행 결과 경로를 바꾼다. 상대경로는 프로젝트 루트 기준이다.
 감사 도구는 `--data-dir`도 지원한다. `reference/`의 자료가 없는 AWS에서는
 해당 자료 검사만 생략했다고 표시한다. 데이터 4개는 반드시 필요하다.
 
@@ -188,11 +192,11 @@ GitHub 인증은 Git이 안내하는 로그인 흐름에서 직접 완료한다.
 - notebook 저장 전 출력에 리뷰 원문이나 인증정보가 없는지 확인한다.
   `.gitignore`는 notebook 내부의 출력 셀을 지우지는 않는다.
 - 최종 재현에 필요한 큰 모델·중간 파일은 외부 저장 위치와 다운로드 링크·해시를
-  README에 추가해야 한다. 아직 그런 결과 파일은 없다.
+  README에 추가해야 한다. 로컬 `runs/`의 과거 실험 파일은 코드 ZIP에 포함되지 않는다.
 
 실험은 `runs/<run_id>/`마다 config·seed·Git commit·코드/데이터 해시·환경·결과를 남긴다.
 BM25의 첫 전체 실행은 작은 요약을 `reports/experiments.csv`에 수동으로 기록했다.
-인코더 실행도 독립적인 runs 폴더에 기록한다. 성능 register 자동 갱신과 학습 코드는 아직 없다.
+인코더 실행도 독립적인 runs 폴더에 기록한다. 성능 register는 수동으로 관리하며 학습은 별도 LTR 진입점으로 실행한다.
 
 과제 규칙은 [검토 문서](review/과제_요구사항과_데이터_검토.md)에 있다.
 리뷰 원문·요약·재작성본은 외부 LLM에 보내지 않는다.

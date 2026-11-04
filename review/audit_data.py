@@ -114,7 +114,7 @@ def audit_queries(rows):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--data-dir", type=Path, default=project_path("data_dir"))
+    parser.add_argument("--data-dir", type=Path, default=project_path("raw_data_dir"))
     parser.add_argument("--reference-dir", type=Path, default=project_path("reference_dir"))
     parser.add_argument("--output", type=Path, default=Path(__file__).with_name("data_audit.json"))
     parser.add_argument("--summary", action="store_true", help="Print only counts and check results")

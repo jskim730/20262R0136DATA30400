@@ -1,0 +1,246 @@
+{
+  "status": "complete",
+  "scope": "20,000 development queries, full 50,000 catalog; no held-out claim",
+  "plan": {
+    "baseline_run": "runs/bm25_tune_20261103_v1_P5_k80_full",
+    "baseline_summary_sha256": "685e680dba78037563813d062bd7962587ee74c4cea9ba1838ad40486f2f8df2",
+    "bm25_config": "configs/bm25_best_local_20261103.json",
+    "bm25_config_sha256": "303fafc4d8f1a642bbed5423bdfdbb75cb7b55a951c88cd34358c684be9805b0",
+    "processed_dir": "data/processed/preprocessed_v3_reproduced_20261104",
+    "processed_manifest_sha256": "67c4d72c30eb00d35e27174d888f2b3d64afb5b4c8f55765cf0388779af4ca09",
+    "run_id": "bm25_v3_fixed_20261104_full",
+    "report_stem": "reports/bm25_v3_fixed_20261104",
+    "additional_baselines": {
+      "v1": {
+        "run": "runs/bm25_cleaned_20261104_full",
+        "summary_sha256": "6b568befc3896b18cf09e61698dd205531fe7813a0c13599abcc7adf2e0a9808"
+      }
+    }
+  },
+  "plan_path": "configs/bm25_v3_fixed_comparison.json",
+  "config": {
+    "k1": 8.0,
+    "b": 1.0,
+    "lowercase": true,
+    "token_pattern": "\\b\\w+\\b",
+    "product_fields": [
+      "title",
+      "store",
+      "features",
+      "description"
+    ],
+    "review_separator": "\n\n",
+    "top_k": 100,
+    "query_weighting": "log",
+    "high_df_threshold": 0.5
+  },
+  "run_dir": "runs/bm25_v3_fixed_20261104_full",
+  "baseline_summary_sha256": "685e680dba78037563813d062bd7962587ee74c4cea9ba1838ad40486f2f8df2",
+  "cleaned_summary_sha256": "ffd0c59e44c721e7204e5eead112ff22b9edf3b94074a0a795df81e6a4dbcabe",
+  "groups": {
+    "all": {
+      "queries": 20000,
+      "before": {
+        "recall@1": 0.14505,
+        "recall@5": 0.3025,
+        "recall@10": 0.3941,
+        "recall@100": 0.75845,
+        "mrr@10": 0.21326880952380953,
+        "hits@10": 7882,
+        "queries": 20000
+      },
+      "after": {
+        "recall@1": 0.1483,
+        "recall@5": 0.305,
+        "recall@10": 0.39675,
+        "recall@100": 0.76065,
+        "mrr@10": 0.21632644841269838,
+        "hits@10": 7935,
+        "queries": 20000
+      },
+      "new_hits_at_10": 120,
+      "lost_hits_at_10": 67,
+      "both_hit_at_10": 7815,
+      "both_miss_at_10": 11998,
+      "changed_top10_order_or_members": 13815
+    },
+    "description_present": {
+      "queries": 11533,
+      "before": {
+        "recall@1": 0.1603225526749328,
+        "recall@5": 0.31604959680915634,
+        "recall@10": 0.40215035116621867,
+        "recall@100": 0.738489551721148,
+        "mrr@10": 0.22721620773515339,
+        "hits@10": 4638,
+        "queries": 11533
+      },
+      "after": {
+        "recall@1": 0.16439781496575046,
+        "recall@5": 0.3187375357669297,
+        "recall@10": 0.4045781669990462,
+        "recall@100": 0.740743952137345,
+        "mrr@10": 0.23077050121184345,
+        "hits@10": 4666,
+        "queries": 11533
+      },
+      "new_hits_at_10": 75,
+      "lost_hits_at_10": 47,
+      "both_hit_at_10": 4591,
+      "both_miss_at_10": 6820,
+      "changed_top10_order_or_members": 8119
+    },
+    "description_blank": {
+      "queries": 8467,
+      "before": {
+        "recall@1": 0.12424707688673674,
+        "recall@5": 0.28404393527813865,
+        "recall@10": 0.383134522262903,
+        "recall@100": 0.7856383606944608,
+        "mrr@10": 0.19427089484665958,
+        "hits@10": 3244,
+        "queries": 8467
+      },
+      "after": {
+        "recall@1": 0.126372977441833,
+        "recall@5": 0.28628794141962915,
+        "recall@10": 0.38608716192275894,
+        "recall@100": 0.7877642612495571,
+        "mrr@10": 0.1966520346967967,
+        "hits@10": 3269,
+        "queries": 8467
+      },
+      "new_hits_at_10": 45,
+      "lost_hits_at_10": 20,
+      "both_hit_at_10": 3224,
+      "both_miss_at_10": 5178,
+      "changed_top10_order_or_members": 5696
+    },
+    "features_present": {
+      "queries": 19599,
+      "before": {
+        "recall@1": 0.14378284606357467,
+        "recall@5": 0.30118883616511044,
+        "recall@10": 0.3931323026685035,
+        "recall@100": 0.7590183172610847,
+        "mrr@10": 0.21193397865294394,
+        "hits@10": 7705,
+        "queries": 19599
+      },
+      "after": {
+        "recall@1": 0.14679320373488444,
+        "recall@5": 0.3036889637226389,
+        "recall@10": 0.3958365222715445,
+        "recall@100": 0.7612633297617225,
+        "mrr@10": 0.2148729041083243,
+        "hits@10": 7758,
+        "queries": 19599
+      },
+      "new_hits_at_10": 120,
+      "lost_hits_at_10": 67,
+      "both_hit_at_10": 7638,
+      "both_miss_at_10": 11774,
+      "changed_top10_order_or_members": 13539
+    },
+    "features_blank": {
+      "queries": 401,
+      "before": {
+        "recall@1": 0.20698254364089774,
+        "recall@5": 0.36658354114713215,
+        "recall@10": 0.44139650872817954,
+        "recall@100": 0.7306733167082294,
+        "mrr@10": 0.2785090844317777,
+        "hits@10": 177,
+        "queries": 401
+      },
+      "after": {
+        "recall@1": 0.22194513715710723,
+        "recall@5": 0.3690773067331671,
+        "recall@10": 0.44139650872817954,
+        "recall@100": 0.7306733167082294,
+        "mrr@10": 0.28736887938882955,
+        "hits@10": 177,
+        "queries": 401
+      },
+      "new_hits_at_10": 0,
+      "lost_hits_at_10": 0,
+      "both_hit_at_10": 177,
+      "both_miss_at_10": 224,
+      "changed_top10_order_or_members": 276
+    }
+  },
+  "index_before": {
+    "documents": 50000,
+    "vocabulary_size": 102937,
+    "average_document_tokens": 173.33832,
+    "min_document_tokens": 5,
+    "max_document_tokens": 2638,
+    "empty_documents": 0,
+    "posting_count": 5457249,
+    "excluded_high_df_terms": 16,
+    "build_seconds": 7.371608599999945
+  },
+  "index_after": {
+    "documents": 50000,
+    "vocabulary_size": 101323,
+    "average_document_tokens": 171.88914,
+    "min_document_tokens": 5,
+    "max_document_tokens": 2638,
+    "empty_documents": 0,
+    "posting_count": 5456451,
+    "excluded_high_df_terms": 16,
+    "build_seconds": 10.903515500001959
+  },
+  "query_tokens_before": 5873291,
+  "query_tokens_after": 5781615,
+  "validation": {
+    "hashes_ids_labels_and_shapes_verified": true,
+    "baseline_and_new_metrics_recomputed": true,
+    "finite_sorted_unique_candidates": true,
+    "e5_test_retrieval_or_training_run": false
+  },
+  "additional_baselines": {
+    "v1": {
+      "run": "runs/bm25_cleaned_20261104_full",
+      "summary_sha256": "6b568befc3896b18cf09e61698dd205531fe7813a0c13599abcc7adf2e0a9808",
+      "comparison": {
+        "queries": 20000,
+        "before": {
+          "recall@1": 0.14575,
+          "recall@5": 0.30315,
+          "recall@10": 0.3953,
+          "recall@100": 0.7601,
+          "mrr@10": 0.21398607142857146,
+          "hits@10": 7906,
+          "queries": 20000
+        },
+        "after": {
+          "recall@1": 0.1483,
+          "recall@5": 0.305,
+          "recall@10": 0.39675,
+          "recall@100": 0.76065,
+          "mrr@10": 0.21632644841269838,
+          "hits@10": 7935,
+          "queries": 20000
+        },
+        "new_hits_at_10": 78,
+        "lost_hits_at_10": 49,
+        "both_hit_at_10": 7857,
+        "both_miss_at_10": 12016,
+        "changed_top10_order_or_members": 13125
+      }
+    }
+  },
+  "code_sha256": {
+    "src/review_matching/bm25_cleaning.py": "8fc343179ba12620ee411eac5cf2b3184a2e72bd1af544c617e0fd1ccc4436aa",
+    "scripts/compare_bm25_cleaning.py": "fd56297d04b3921152b680c692e831638ece34dba6500cf9582106bd18d96cfb",
+    "src/review_matching/bm25.py": "1d66e454b3ce417b2fcd45d60fc4d2b047d0f0a3f2a3b741c153b39e72dc6031",
+    "src/review_matching/bm25_experiment.py": "c6ebcb0e93cae85dc3d31514b4f4e75c582982b457a4fa5b9856f6d05a49e150",
+    "src/review_matching/encoder_data.py": "54d52250d667480f303d9bb32892fd5d2efcf840476546d8ecb09bdcf30fe3a6",
+    "src/review_matching/paths.py": "e51960ee06b225e8f84d5ec7a46fd9a9d0f389d50e59651833654bae0d63f626",
+    "scripts/bm25.py": "ea9aad91cbc992b6b411ea83e49ff3468e040718452f2d91754db5cefe17d48d",
+    "src/review_matching/bm25_tuning.py": "223f6f050f3cff813db2a2992100961fba976c1f5b31f2eaf7efa2e87f0e0d02",
+    "src/review_matching/processed_data.py": "54b8cbfb957d0224da186348f97280cbe75e1bc0540bc7dfc6dadf3f858511bf",
+    "src/review_matching/preprocessing.py": "d08daa2422afd53a8256c400504f7fda2ec61b409635fe4d0318ad84098d9339"
+  }
+}

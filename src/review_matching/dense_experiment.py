@@ -81,7 +81,7 @@ def load_inputs(config):
         if read_json(encoder / dataset / "ids.json") != ids:
             raise ValueError("Embedding/source ID order mismatch")
         if metadata["datasets"][dataset]["source_sha256"] != digest:
-            raise ValueError("Embedding/source hash mismatch")
+            raise ValueError("Embedding/source hash mismatch: re-encode canonical processed data; raw vectors are historical only")
     positions = {item: i for i, item in enumerate(catalog_ids)}
     gold = np.array([positions[r["item_id"]] for r in train], dtype=np.int32)
     del catalog, train

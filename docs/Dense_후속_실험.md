@@ -1,5 +1,17 @@
 # Frozen E5 후속 진단과 통제 실험
 
+현재 기본 입력은 `data/processed/`의 확정 전처리 데이터다. 먼저
+`python scripts/preprocess.py`로 생성·검증한다. 원본 E5 벡터와 기존 raw 후보 캐시·학습
+결과는 과거 기록으로 보존하며 새 입력과 섞어 쓰지 않는다. 새 전체 인코딩은 다음과 같다.
+
+```bash
+python scripts/encode.py --config configs/encoder_e5_base_v2.json --full --run-id encoder_processed
+```
+
+현재 config는 이 run의 `encoder_artifacts.json`을 사용한다. 아래 과거 run 경로나 성능은
+당시 입력 조건의 기록이며 새 전처리 데이터의 결과가 아니다. 후보 캐시와 학습 결과도
+새 run으로 재생성해야 한다. 원본·이전 결과는 덮어쓰지 않는다.
+
 ## 2026-11-04 우선순위 변경
 
 사용자 결정에 따라 Top-2 Kaggle 0.49561을 zero-shot dense 기준선으로 유지하고,

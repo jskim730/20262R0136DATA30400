@@ -1,5 +1,17 @@
 # 로컬 CPU LambdaMART
 
+현재 기본 입력은 `data/processed/`의 확정 전처리 데이터다. 먼저
+`python scripts/preprocess.py`로 생성·검증한다. 원본 E5 벡터와 기존 raw 후보 캐시·학습
+결과는 과거 기록으로 보존하며 새 입력과 섞어 쓰지 않는다. 새 전체 인코딩은 다음과 같다.
+
+```bash
+python scripts/encode.py --config configs/encoder_e5_large_v2.json --gpu-config configs/encoder_gpu.json --full --run-id encoder_e5_large_processed
+```
+
+현재 config는 이 run의 `encoder_artifacts.json`을 사용한다. 아래 과거 run 경로나 성능은
+당시 입력 조건의 기록이며 새 전처리 데이터의 결과가 아니다. 후보 캐시와 학습 결과도
+새 run으로 재생성해야 한다. 원본·이전 결과는 덮어쓰지 않는다.
+
 AWS는 MLP head 학습에 사용하고, LambdaMART는 로컬 CPU에서 실행한다.
 알고리즘은 `src/review_matching/ltr_lambdamart.py`, 전용 CLI는 `scripts/lambdamart.py`다.
 `configs/ltr_lambdamart_local.json`은 31-leaf 기준선과 15-leaf ablation만 포함한다.
@@ -12,19 +24,19 @@ OOF R@10은 31-leaf 54.725%, 15-leaf 54.805%이며, 15-leaf 모델을 176 trees�
 
 ```powershell
 .venv/Scripts/python.exe -m pip install -r environment/requirements-lambdamart.txt
-.venv/Scripts/python.exe scripts/lambdamart.py prepare --full --run-id ltr_candidates_cpu_20261104_full
-.venv/Scripts/python.exe scripts/lambdamart.py cv --cache runs/ltr_candidates_cpu_20261104_full --run-id lambdamart_cpu_20261104_full
+.venv/Scripts/python.exe scripts/lambdamart.py prepare --full --run-id ltr_train_processed
+.venv/Scripts/python.exe scripts/lambdamart.py cv --cache runs/ltr_train_processed --run-id lambdamart_processed_cv
 
 # 중단 시 완료 fold를 재사용하고 미완료 fold만 다시 학습
-.venv/Scripts/python.exe scripts/lambdamart.py cv --cache runs/ltr_candidates_cpu_20261104_full --resume runs/lambdamart_cpu_20261104_full
+.venv/Scripts/python.exe scripts/lambdamart.py cv --cache runs/ltr_train_processed --resume runs/lambdamart_processed_cv
 
 # 전체 fold 평가를 확인한 뒤 선택한 조건으로 refit
-.venv/Scripts/python.exe scripts/lambdamart.py refit --cache runs/ltr_candidates_cpu_20261104_full --cv-run runs/lambdamart_cpu_20261104_full --variant lambda_small --run-id lambdamart_cpu_selected_refit_20261104
-.venv/Scripts/python.exe scripts/lambdamart.py prepare --dataset test_queries --full --run-id ltr_candidates_test_cpu_20261104_full
-.venv/Scripts/python.exe scripts/lambdamart.py predict --cache runs/ltr_candidates_test_cpu_20261104_full --model-run runs/lambdamart_cpu_selected_refit_20261104 --run-id lambdamart_cpu_selected_test_20261104
+.venv/Scripts/python.exe scripts/lambdamart.py refit --cache runs/ltr_train_processed --cv-run runs/lambdamart_processed_cv --variant lambda_small --run-id lambdamart_processed_refit
+.venv/Scripts/python.exe scripts/lambdamart.py prepare --dataset test_queries --full --run-id ltr_test_processed
+.venv/Scripts/python.exe scripts/lambdamart.py predict --cache runs/ltr_test_processed --model-run runs/lambdamart_processed_refit --run-id lambdamart_processed_test
 
 # 작은 JSON/NPZ 결과 파일만 Git 대상으로 공유 가능. 모델/캐시는 runs/에 유지.
-.venv/Scripts/python.exe scripts/compare_ltr.py export --cv-run runs/lambdamart_cpu_20261104_full --reference reports/lambdamart_20261104_reference.json
+.venv/Scripts/python.exe scripts/compare_ltr.py export --cv-run runs/lambdamart_processed_cv --reference reports/lambdamart_processed_reference.json
 ```
 
 경로/run-id가 이미 있으면 다른 이름을 사용하거나 CV의 경우 `--resume`으로 재개한다.
