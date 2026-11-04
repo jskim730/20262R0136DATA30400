@@ -1,0 +1,12 @@
+{
+  "encoder_run": "runs/encoder_20261103T083317Z_a925aef7",
+  "encoder_artifact_manifest": "runs/encoder_20261103T083317Z_a925aef7.local_import.json",
+  "selection_run": "runs/dense_four_20261104_full",
+  "selection_summary_sha256": "3b0cc0e744bb0cedc1b7fc8ca518c3de7c03a0385dcaf906b2d878e91c50e70d",
+  "method": "top2",
+  "batch_size": 32,
+  "cpu_threads": 4,
+  "unit_norm_atol": 0.00001,
+  "mean_consistency_atol": 0.000001,
+  "progress_every": 1024
+}

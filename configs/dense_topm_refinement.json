@@ -1,0 +1,6 @@
+{
+  "reference_config": "configs/dense_four_methods.json",
+  "reference_run": "runs/dense_four_20261104_full",
+  "reference_summary_sha256": "3b0cc0e744bb0cedc1b7fc8ca518c3de7c03a0385dcaf906b2d878e91c50e70d",
+  "review_counts": [3, 4]
+}

@@ -2,9 +2,10 @@
 
 GitHub: <https://github.com/jskim730/20262R0136DATA30400>
 
-현재 상태는 **데이터 검사, 인코더 실행 코드, 독립적인 BM25 검색 기준선**이다. E5/BGE 후보 adapter와
+현재 상태는 **데이터 검사, 인코더 실행 코드, BM25 및 frozen E5 exact 검색 비교**다. E5/BGE 후보 adapter와
 리뷰별/concat 입력 비교를 지원한다. BM25는 CPU 검색·로컬 평가·테스트 CSV 생성을 지원한다.
-최종 모델 선택, dense 검색, 학습, 하이브리드·reranker는 아직 없다.
+E5는 기존 벡터로 평균/Max/Top-2/대표 리뷰 검색의 로컬 평가와 선택한 방식의 테스트 CSV 생성을 지원한다.
+최종 모델 선택, 학습, 하이브리드·reranker는 아직 없다.
 `scripts/run_final.sh`는 미구현 상태를 알리고 종료한다.
 
 처음 AWS에서 시작할 때는 **[AWS 작업 시작하기](docs/AWS_작업_시작하기.md)**를 따른다.
@@ -34,6 +35,42 @@ python scripts/bm25.py --config configs/bm25_best_local_20261103.json --full
 모든 실험을 재개하거나 조건을 비교하는 방법은 [BM25 개선 실행 방법](docs/BM25_개선_실행방법.md)을 따른다.
 최종 전처리를 고정한 k1/b 조합 및 k1=8의 b 추가 비교는
 [k1/b 통제 비교](reports/bm25_kb_interaction_20261103.md)에 별도로 기록한다.
+
+Frozen E5의 네 검색 방식은 [Dense 검색 실행 방법](docs/Dense_검색_실행방법.md)을 따른다.
+`python scripts/dense.py --full`로 기존 임베딩·BM25 참조 산출물을 검증한 뒤,
+고정 4,000개와 전체 20,000개 개발 쿼리를 전체 50,000개 상품에 대해 평가한다.
+CPU float32 exact search이며, 테스트 CSV와 ANN 검색은 이 단계에 포함하지 않는다.
+[2026-11-04 네 방식 검증](reports/dense_four_methods_20261104.md)에서 Top-2 평균의
+전체 개발 Recall@10은 **47.495%**, Recall@1000은 **97.675%**였다.
+평균 벡터는 44.030%, Max는 42.670%, 대표 리뷰는 34.855%의 Recall@10이었다.
+선택한 Top-2 방식의 테스트 제출 CSV는 `python scripts/submit_dense.py --full`로 생성한다.
+입력 임베딩과 개발 결과를 해시로 확인하고 동일 점수 계산 경로를 사용하며, Kaggle 업로드는 수행하지 않는다.
+[Top-2 제출 파일 생성 기록](reports/dense_top2_submission_20261104.md)에
+19,858행 전체 CSV의 경로·해시·검증 결과를 보존했다.
+사용자가 보고한 **Top-2 Kaggle Recall@10은 0.49561 (49.561%)**이다.
+[점수 기록](reports/dense_kaggle_20261104.md)에 출처와 제출 파일 해시를 연결했다.
+[후속 토큰 진단](reports/dense_lengths_20261104.md)에서 실제 리뷰/상품 잘림과
+정답 순위의 관계를 확인했다. [후속 실험 설명](docs/Dense_후속_실험.md)은
+실행한 진단과 아직 실행하지 않은 chunk/통합 인코딩 계획을 구분한다.
+[Top-3·Top-4 후속 비교](reports/dense_topm_20261104.md)에서 전체 개발 R@10은 각각
+47.890%, 46.735%였다. Top-3의 Top-2 대비 차이는 +0.395%p이며 paired 95% 구간이
+0을 포함한다. 사용자 결정에 따라 Top-3는 추가 제출하지 않고 Top-2의 0.49561을 zero-shot dense 기준선으로 유지한다.
+[Top-3 제출 파일 생성 기록](reports/dense_top3_submission_20261104.md)에
+별도 테스트 CSV의 경로·해시·검증 결과를 저장했다. Top-3 Kaggle 점수는 미확인이다.
+다음 우선순위는 [현재 임베딩에서 hybrid/LTR 비교](docs/Hybrid_LTR_실험계획.md)다.
+순위 학습의 효과와 encoder/전처리 변경의 효과를 분리해 검증한다.
+
+LambdaMART와 MLP ranking head는 [LTR 실험·AWS 실행 안내](docs/LTR_실험과_AWS_실행.md)의
+로컬 CPU는 `scripts/lambdamart.py`, AWS GPU는 `scripts/mlp.py` 또는
+`notebooks/05_ltr_experiments.ipynb`로 실행한다. AWS 기본 config에는 MLP 네 조건만 있고,
+LightGBM 설치가 필요 없다. 사용자가 코드를 GitHub에 올린 다음 AWS에서 pull해 실행한다.
+공유 hybrid 후보 캐시, gold-product 5-fold/inner validation, R@10 early stopping,
+GPU microbatch 측정, 중단 재개, 전체 train refit과 test CSV 생성을 지원한다.
+E5 backbone은 고정하며, AWS GPU 전체 실험과 성능 개선은 아직 검증하지 않았다.
+로컬 결과와 AWS OOF의 비교는 `scripts/compare_ltr.py`가 동일 후보·분할을 확인한 뒤 수행한다.
+[로컬 LambdaMART 전체 검증](reports/lambdamart_cpu_20261104.md)에서 15-leaf 모델의
+20,000-query 5-fold OOF R@10은 **54.805%**였다. RRF는 53.185%이며,
+19,858행 전체 test CSV 생성·검증까지 완료했다. Kaggle 점수는 미측정이다.
 
 ## 구조
 

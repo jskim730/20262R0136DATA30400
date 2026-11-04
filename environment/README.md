@@ -6,6 +6,14 @@ with PyTorch >=2.6 supplied by the chosen GPU kernel. The setup notebook checks
 PyTorch/CUDA before installing and does not replace the kernel's PyTorch.
 Local CPU validation uses a project-only `.venv`; this is not an AWS validation.
 
+AWS MLP uses `requirements-mlp.txt` (NumPy; no LightGBM) with the kernel's
+CUDA PyTorch >=2.6 retained. Local LambdaMART uses `requirements-lambdamart.txt`
+(LightGBM 4.6.0 plus NumPy and the existing CPU PyTorch). LambdaMART runs on CPU;
+MLP heads support CUDA AMP and measured microbatch selection.
+`notebooks/05_ltr_experiments.ipynb` checks the current GPU before full runs.
+See `docs/LTR_실험과_AWS_실행.md`; CPU smoke tests do not validate GPU throughput.
+`requirements-ltr.txt` is retained for the older combined workflow.
+
 BM25 retrieval is independent of the encoder environment and requires only
 `requirements-bm25.txt` (NumPy). It runs on CPU with no downloads or training.
 `notebooks/04_bm25_baseline.ipynb` and `scripts/bm25.py` call the same implementation.

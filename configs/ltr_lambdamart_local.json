@@ -1,0 +1,33 @@
+{
+  "seed": 42,
+  "split": {
+    "folds": 5,
+    "validation_fraction": 0.1,
+    "seed": 42
+  },
+  "bootstrap_samples": 10000,
+  "lambdamart": {
+    "rounds": 600,
+    "patience": 60,
+    "truncation_level": 13,
+    "learning_rate": 0.05,
+    "num_leaves": 31,
+    "min_data_in_leaf": 100,
+    "lambda_l2": 1.0,
+    "max_bin": 127,
+    "feature_fraction": 1.0,
+    "cpu_threads": 4
+  },
+  "variants": {
+    "lambda_base": {
+      "kind": "lambdamart",
+      "overrides": {}
+    },
+    "lambda_small": {
+      "kind": "lambdamart",
+      "overrides": {
+        "num_leaves": 15
+      }
+    }
+  }
+}
