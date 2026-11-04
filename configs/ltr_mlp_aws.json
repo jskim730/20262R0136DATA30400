@@ -1,0 +1,72 @@
+{
+  "seed": 42,
+  "split": {
+    "folds": 5,
+    "validation_fraction": 0.1,
+    "seed": 42
+  },
+  "bootstrap_samples": 10000,
+  "mlp": {
+    "head": "features",
+    "projection_dim": 128,
+    "hidden_dims": [
+      128,
+      64
+    ],
+    "dropout": 0.1,
+    "residual_scale": 20.0,
+    "loss": "listwise",
+    "loss_cutoff": 10,
+    "temperature": 1.0,
+    "learning_rate": 0.001,
+    "weight_decay": 0.0001,
+    "epochs": 30,
+    "patience": 5,
+    "warmup_fraction": 0.1,
+    "negatives": null,
+    "hard_fraction": 0.5,
+    "effective_batch_queries": 128,
+    "microbatch_queries": 16,
+    "autotune": true,
+    "batch_candidates": [
+      8,
+      16,
+      32,
+      64,
+      128
+    ],
+    "probe_steps": 3,
+    "memory_limit_fraction": 0.85,
+    "resident_memory_fraction": 0.55,
+    "residency": "auto",
+    "device": "auto",
+    "precision": "auto",
+    "cpu_threads": 4
+  },
+  "variants": {
+    "mlp_features": {
+      "kind": "mlp",
+      "overrides": {}
+    },
+    "mlp_interaction": {
+      "kind": "mlp",
+      "overrides": {
+        "head": "interaction"
+      }
+    },
+    "mlp_lambda": {
+      "kind": "mlp",
+      "overrides": {
+        "head": "interaction",
+        "loss": "lambda_ndcg"
+      }
+    },
+    "mlp_hardmix": {
+      "kind": "mlp",
+      "overrides": {
+        "head": "interaction",
+        "negatives": 127
+      }
+    }
+  }
+}

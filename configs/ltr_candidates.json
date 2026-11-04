@@ -1,0 +1,21 @@
+{
+  "encoder_run": "runs/encoder_20261103T083317Z_a925aef7",
+  "encoder_sha256": {
+    "summary.json": "78e15513bf5eebd3bf83e824849fb5a7d21a19170a879259ce326e6cc7f72c07",
+    "catalog/products.npy": "8577c5aac9c305af73ed3bd84fbb1e3bf0665428e5c33b4931d52768b1d300d0",
+    "catalog/ids.json": "9720eb79672887863e5503b419ff0b4611a44f167cef6911f92f22abc52c3285",
+    "train_gold/reviews.npy": "60d4cb441d93c357a7aa4dcab64cc02b09c445bc61b6a6a1dfe419a448c657a6",
+    "train_gold/ids.json": "20adb61efcd6753846c6adddfdaf0e238cc1f75e2621d344fdcd3e44e2426bd5",
+    "test_queries/reviews.npy": "597ddc9a47a7b5b9b664de5d23864778eb50f8b5560e9f717d4d2eeaa9a0ea1c",
+    "test_queries/ids.json": "0b6642eda4bb5b3e26278abbc93761f9776081d5423ddb9567ef67955bf2a867"
+  },
+  "bm25_config": "configs/bm25_best_local_20261103.json",
+  "dense_depth": 1000,
+  "bm25_depth": 1000,
+  "rrf_k": 60,
+  "device": "auto",
+  "batch_size": 32,
+  "cpu_threads": 4,
+  "progress_every": 512,
+  "unit_norm_atol": 0.00001
+}

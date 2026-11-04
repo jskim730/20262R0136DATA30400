@@ -1,0 +1,199 @@
+{
+  "recorded_on_kst": "2026-11-04",
+  "purpose": "implementation validation only; not model selection or full-performance measurement",
+  "original_files_verified": 7,
+  "unit_tests": {
+    "total": 43,
+    "ltr": 10,
+    "result": "passed",
+    "log": "runs/ltr_all_tests_20261104.local.txt",
+    "log_sha256": "85a79d041863a67c0331c80d20cc511f5c3d77c44fd22ebef14e85b51fce88ad"
+  },
+  "runtime": {
+    "python": "3.12.14",
+    "packages": {
+      "numpy": "2.5.4",
+      "torch": "2.6.0+cpu",
+      "lightgbm": "4.6.0",
+      "scipy": "1.18.1"
+    },
+    "cuda": null,
+    "gpu": null,
+    "code_sha256": {
+      "src/review_matching/__init__.py": "c844a628827f8cc1a7d77dc1b06383a077f1829bd01daed67c6a1978fa285aed",
+      "src/review_matching/bm25.py": "1d66e454b3ce417b2fcd45d60fc4d2b047d0f0a3f2a3b741c153b39e72dc6031",
+      "src/review_matching/bm25_experiment.py": "53ab9757e3e0287917302699d04d3dd25bf793c19b40c5382d42ece2d1cc9d2e",
+      "src/review_matching/bm25_interaction.py": "18d315cb32e67cbe90f70a91b0b3812fd7a9e39ce7d8977022a9fd957b33aaae",
+      "src/review_matching/bm25_tuning.py": "223f6f050f3cff813db2a2992100961fba976c1f5b31f2eaf7efa2e87f0e0d02",
+      "src/review_matching/dense.py": "081a9c778fc2189efad5aac6c5a752e681175a4a097c54a1b645c2689f7bd7d3",
+      "src/review_matching/dense_diagnostics.py": "153f564e17869ab77fc05876b94a64ccbc52f3efb9a95b800706236652669b70",
+      "src/review_matching/dense_experiment.py": "ae37604e63dad779388ffbcbb3de27eb00a892569383d77c3a056c8224bb8131",
+      "src/review_matching/dense_submission.py": "c38bf6bc3eec09889f2c3f43e334f9125ff1328b24dbf5d0f8e40b618b3e7055",
+      "src/review_matching/dense_topm.py": "e1c556b3f84032eeba0141b4546efd67e62405632a3ce558b3d0397b71c1b5e6",
+      "src/review_matching/encoder_data.py": "54d52250d667480f303d9bb32892fd5d2efcf840476546d8ecb09bdcf30fe3a6",
+      "src/review_matching/encoder_experiment.py": "a708942092efe6380ed651b21c13581741bbae5357caef5b83d147e19d2715c1",
+      "src/review_matching/encoding.py": "8bc9fd538a77a5b9ca6921cd19c333b848509aa72ab85913c295dfcf86fee990",
+      "src/review_matching/ltr_data.py": "3bc63749e076f88f4c513f1a49781cde1b6ffade05041dde6e97b2bf25519f24",
+      "src/review_matching/ltr_experiment.py": "fc7fd74a20e3c663baefefee25166f8a64f594bfe76f3a66aa5362a6d8d5e136",
+      "src/review_matching/ltr_models.py": "d292399caa4d4fb56d3160d4403e7587aa0edea8f2c495ae22df328e922c705b",
+      "src/review_matching/ltr_training.py": "d9fc4fc9ea8ea6fa84f8e8026723706a29e98e73ba2139f9088575e329dce52c",
+      "src/review_matching/paths.py": "e51960ee06b225e8f84d5ec7a46fd9a9d0f389d50e59651833654bae0d63f626",
+      "scripts/ltr.py": "96dcdf9328997d1ea0e2120c3e292cd2b53be39f023b7d7d17b33306a4313ba2"
+    }
+  },
+  "real_smoke": {
+    "train_queries": 128,
+    "full_catalog_products": 50000,
+    "candidate_pairs": 210854,
+    "folds": 2,
+    "completed_variant_folds": 12,
+    "variants": [
+      "lambda_base",
+      "lambda_small",
+      "mlp_features",
+      "mlp_interaction",
+      "mlp_lambda",
+      "mlp_hardmix"
+    ],
+    "mlp_max_epochs": 2,
+    "lambdamart_max_rounds": 8,
+    "config": {
+      "seed": 42,
+      "split": {
+        "folds": 2,
+        "validation_fraction": 0.1,
+        "seed": 42
+      },
+      "bootstrap_samples": 100,
+      "lambdamart": {
+        "rounds": 8,
+        "patience": 3,
+        "truncation_level": 13,
+        "learning_rate": 0.05,
+        "num_leaves": 31,
+        "min_data_in_leaf": 5,
+        "lambda_l2": 1.0,
+        "max_bin": 127,
+        "feature_fraction": 1.0,
+        "cpu_threads": 2
+      },
+      "mlp": {
+        "head": "features",
+        "projection_dim": 16,
+        "hidden_dims": [
+          32,
+          16
+        ],
+        "dropout": 0.1,
+        "residual_scale": 20.0,
+        "loss": "listwise",
+        "loss_cutoff": 10,
+        "temperature": 1.0,
+        "learning_rate": 0.001,
+        "weight_decay": 0.0001,
+        "epochs": 2,
+        "patience": 2,
+        "warmup_fraction": 0.1,
+        "negatives": null,
+        "hard_fraction": 0.5,
+        "effective_batch_queries": 16,
+        "microbatch_queries": 4,
+        "autotune": false,
+        "batch_candidates": [
+          8,
+          16,
+          32,
+          64,
+          128
+        ],
+        "probe_steps": 3,
+        "memory_limit_fraction": 0.85,
+        "resident_memory_fraction": 0.55,
+        "residency": "auto",
+        "device": "cpu",
+        "precision": "float32",
+        "cpu_threads": 2
+      },
+      "variants": {
+        "lambda_base": {
+          "kind": "lambdamart",
+          "overrides": {}
+        },
+        "lambda_small": {
+          "kind": "lambdamart",
+          "overrides": {
+            "num_leaves": 15
+          }
+        },
+        "mlp_features": {
+          "kind": "mlp",
+          "overrides": {}
+        },
+        "mlp_interaction": {
+          "kind": "mlp",
+          "overrides": {
+            "head": "interaction"
+          }
+        },
+        "mlp_lambda": {
+          "kind": "mlp",
+          "overrides": {
+            "head": "interaction",
+            "loss": "lambda_ndcg"
+          }
+        },
+        "mlp_hardmix": {
+          "kind": "mlp",
+          "overrides": {
+            "head": "interaction",
+            "negatives": 127
+          }
+        }
+      }
+    },
+    "cv_run": "runs/ltr_real_smoke_cv_20261104_v2",
+    "cv_summary_sha256": "24c2953709aceb4bf64320a40f8babdac3504534be699b2b0b5b77e0cea74e99",
+    "test_queries": 16,
+    "predictions": {
+      "lambda": {
+        "model_run": "runs/ltr_real_smoke_refit_lambda_20261104_v2",
+        "prediction_run": "runs/ltr_real_smoke_predict_lambda_20261104_v2",
+        "validation": {
+          "rows": 16,
+          "columns": 11,
+          "query_order_verified": true,
+          "unique_catalog_ids_per_row": 10
+        },
+        "csv_sha256": "4c4182d270b4814d168797b65b9078067e1f6ce7cce2d6a6c3926df20a738fe2"
+      },
+      "mlp": {
+        "model_run": "runs/ltr_real_smoke_refit_mlp_20261104_v2",
+        "prediction_run": "runs/ltr_real_smoke_predict_mlp_20261104_v2",
+        "validation": {
+          "rows": 16,
+          "columns": 11,
+          "query_order_verified": true,
+          "unique_catalog_ids_per_row": 10
+        },
+        "csv_sha256": "c0705230d49ce59e1e24289e1bfaf1553287aa92beddd3fc84d7d0a52a2d328e"
+      }
+    }
+  },
+  "additional_checks": {
+    "dense_top10_exact_replay_queries": 128,
+    "bm25_top10_exact_replay_queries": 128,
+    "epoch_resume_bitwise_cpu": true,
+    "completed_cv_resume_hash_verified": true,
+    "python_3_10_ast": true,
+    "bash_syntax": true,
+    "notebook_cell_syntax": true
+  },
+  "unverified": [
+    "AWS GPU execution and automatic batch benchmark",
+    "CUDA AMP numerical behavior and GPU restart equivalence",
+    "full 20000-query 5-fold training",
+    "full test submission",
+    "ranking quality improvement and Kaggle score",
+    "E5 backbone fine-tuning (not implemented in this stage)"
+  ]
+}

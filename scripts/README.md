@@ -28,3 +28,31 @@ No script commits or pushes to GitHub.
   controlled k1/b comparison under fixed final preprocessing, with verified reuse,
   full-data confirmation and aggregate length/term-density diagnostics. Requires
   the referenced historical runs and retains all original baseline artifacts.
+- `dense.py --limit 32` / `dense.py --full`: CPU float32 exact search using
+  existing E5 per-review vectors. Compares mean/max/top2/medoid against all
+  catalog items and reports development metrics plus the any-review oracle.
+  Requires the pinned encoder/BM25/screening artifacts; see
+  `docs/Dense_검색_실행방법.md`. No new encoding, fitting, ANN or test submission.
+- `submit_dense.py --full`: generate `dense_top2_submission.csv` for all test
+  queries using the selected frozen E5 exact scorer. Pins the development run,
+  verifies encoder hashes/IDs and replays training candidates before label-free
+  test retrieval. `--limit 32` produces a preview only. It never uploads the CSV.
+- `check_dense_lengths.py`: offline tokenizer-only retention and rank diagnostics
+  using pinned encoder/retrieval artifacts; includes per-review vs concat lengths
+  and catalog field retention. Requires the local tokenizer files/manifest.
+- `check_dense_topm.py`: bounded top-3/top-4 mean-score comparison using the same
+  frozen E5 vectors, full catalog and fixed development queries; preserves top-2.
+  Both follow `docs/Dense_후속_실험.md` and do not encode or fit a model.
+  `submit_dense.py --config configs/dense_top3_submission.json --full` creates
+  the separate Top-3 external-comparison candidate, with the same validation.
+- `ltr.py prepare|cv|refit|predict`: shared frozen-encoder LTR pipeline,
+  including hash-verified hybrid caches, LambdaMART/MLP comparison, inner
+  Recall@10 early stopping, epoch-boundary MLP resume, refit and validated CSVs.
+  `run_ltr.sh` forwards the same commands from any shell working directory.
+  See `docs/LTR_실험과_AWS_실행.md` and notebook `05_ltr_experiments.ipynb`.
+- `mlp.py` / `run_mlp.sh`: AWS entry point allowing only MLP cv/refit/predict;
+  defaults to `configs/ltr_mlp_aws.json` and needs no LightGBM installation.
+- `lambdamart.py`: local CPU entry point allowing only LambdaMART;
+  defaults to `configs/ltr_lambdamart_local.json`.
+- `compare_ltr.py export|compare`: portable OOF rank references for local/AWS
+  comparison, verifying candidate IDs, catalog, gold, query order and splits.

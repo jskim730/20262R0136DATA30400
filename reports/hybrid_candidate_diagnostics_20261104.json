@@ -1,0 +1,90 @@
+{
+  "dense_run": "runs/dense_four_20261104_full",
+  "bm25_run": "runs/bm25_tune_20261103_v1_P5_k80_full",
+  "dense_summary_sha256": "3b0cc0e744bb0cedc1b7fc8ca518c3de7c03a0385dcaf906b2d878e91c50e70d",
+  "bm25_summary_sha256": "685e680dba78037563813d062bd7962587ee74c4cea9ba1838ad40486f2f8df2",
+  "evaluation": "all 20000 previously used development queries; not held-out",
+  "queries": 20000,
+  "unique_gold_products": 20000,
+  "top10_complementarity": {
+    "both_hit": 5853,
+    "dense_only": 3646,
+    "bm25_only": 2029,
+    "neither": 8472
+  },
+  "candidate_unions": [
+    {
+      "dense_depth": 10,
+      "bm25_depth": 10,
+      "dense_recall": 0.47495,
+      "bm25_recall": 0.3941,
+      "union_recall": 0.5764,
+      "dense_misses_recovered": 2029,
+      "neither_count": 8472,
+      "mean_candidates": 18.0908,
+      "min_candidates": 10,
+      "max_candidates": 20
+    },
+    {
+      "dense_depth": 100,
+      "bm25_depth": 100,
+      "dense_recall": 0.82435,
+      "bm25_recall": 0.75845,
+      "union_recall": 0.89075,
+      "dense_misses_recovered": 1328,
+      "neither_count": 2185,
+      "mean_candidates": 164.90245,
+      "min_candidates": 112,
+      "max_candidates": 200
+    },
+    {
+      "dense_depth": 200,
+      "bm25_depth": 100,
+      "dense_recall": 0.8957,
+      "bm25_recall": 0.75845,
+      "union_recall": 0.92535,
+      "dense_misses_recovered": 593,
+      "neither_count": 1493,
+      "mean_candidates": 252.39185,
+      "min_candidates": 200,
+      "max_candidates": 300
+    },
+    {
+      "dense_depth": 500,
+      "bm25_depth": 100,
+      "dense_recall": 0.95425,
+      "bm25_recall": 0.75845,
+      "union_recall": 0.96255,
+      "dense_misses_recovered": 166,
+      "neither_count": 749,
+      "mean_candidates": 538.83085,
+      "min_candidates": 500,
+      "max_candidates": 600
+    },
+    {
+      "dense_depth": 1000,
+      "bm25_depth": 100,
+      "dense_recall": 0.97675,
+      "bm25_recall": 0.75845,
+      "union_recall": 0.97985,
+      "dense_misses_recovered": 62,
+      "neither_count": 403,
+      "mean_candidates": 1031.82015,
+      "min_candidates": 1000,
+      "max_candidates": 1099
+    }
+  ],
+  "verified_artifacts": 36,
+  "review_duplication": {
+    "total_occurrences": 100000,
+    "unique_exact_texts": 100000,
+    "texts_shared_across_queries": 0,
+    "queries_sharing_any_exact_text": 0
+  },
+  "recorded_on_kst": "2026-11-04",
+  "source_manifest_sha256": "ed057f0086d39b4547c48a8539d7773b381ee8c7b6f1657c4f98ed74565a5a69",
+  "originals_verified": 7,
+  "independent_validation": "candidate-array membership reproduces union recall computed from saved gold ranks for all 5 depth pairs",
+  "interpretation": "candidate coverage only, not final top-10 hybrid performance or achievable ranker quality",
+  "method": "Exact saved lists, deduplicate catalog indices; hit iff gold is in either prefix. No fusion, learned ranker or embedding changes executed."
+}

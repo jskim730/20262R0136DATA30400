@@ -1,0 +1,14 @@
+{
+  "encoder_run": "runs/encoder_20261103T083317Z_a925aef7",
+  "encoder_artifact_manifest": "runs/encoder_20261103T083317Z_a925aef7.local_import.json",
+  "bm25_run": "runs/bm25_tune_20261103_v1_P5_k80_full",
+  "screen_query_ids": "runs/bm25_tune_20261103_v1/screen_query_ids.json",
+  "methods": ["mean", "max", "top2", "medoid"],
+  "top_k": 1000,
+  "batch_size": 32,
+  "cpu_threads": 4,
+  "bootstrap_samples": 10000,
+  "unit_norm_atol": 0.00001,
+  "mean_consistency_atol": 0.000001,
+  "progress_every": 512
+}
