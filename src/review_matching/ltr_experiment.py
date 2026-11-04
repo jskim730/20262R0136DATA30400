@@ -19,7 +19,7 @@ from .dense import paired_comparison
 from .dense_experiment import check_hashes, read_json, resolve, write_json
 from .dense_submission import write_submission
 from .encoder_data import file_sha256
-from .ltr_data import CandidateCache, build_cache, digest_json, make_splits, metrics, prediction_ranks, verify_originals
+from .ltr_data import CandidateCache, build_cache, digest_json, make_splits, metrics, prediction_ranks, verify_originals,require_current_cache
 from .ltr_lambdamart import predict_lambdamart, train_lambdamart
 from .ltr_training import predict_mlp, seed_runtime, train_head
 from .paths import PROJECT_ROOT, load_project_config, project_path
@@ -166,12 +166,17 @@ def require_ranker(kind, allowed_kind):
         raise ValueError(f"This entry point allows only {allowed_kind}; got {kind}")
 
 
+def load_current_cache(path):
+    require_current_cache(read_json(resolve(path) / "summary.json"))
+    return CandidateCache(path)
+
+
 def run_cv(cache_path, config_path, variants=None, folds=None, run_id=None, resume=None, allowed_kind=None):
     config = validate_config(read_json(resolve(config_path)))
     chosen = list(config["variants"]) if variants is None else list(variants)
     for name in chosen:
         require_ranker(config["variants"][name]["kind"], allowed_kind)
-    cache = CandidateCache(cache_path)
+    cache = load_current_cache(cache_path)
     if cache.summary["dataset"] != "train_gold":
         raise ValueError("Training requires labeled train_gold cache")
     variants = list(config["variants"]) if variants is None else list(variants)
@@ -242,7 +247,7 @@ def run_cv(cache_path, config_path, variants=None, folds=None, run_id=None, resu
 
 def refit(cache_path, cv_run, variant, run_id=None, resume=None, allowed_kind=None):
     require_ranker(variant_config(read_json(resolve(cv_run) / "config.json"), variant)[0], allowed_kind)
-    cache = CandidateCache(cache_path)
+    cache = load_current_cache(cache_path)
     cv = resolve(cv_run)
     selected = read_json(cv / "summary.json")
     if selected["status"] != "complete" or not selected["results"][variant]["full_oof"]:
@@ -287,7 +292,7 @@ def refit(cache_path, cv_run, variant, run_id=None, resume=None, allowed_kind=No
 def predict(cache_path, model_run, run_id=None, allowed_kind=None):
     require_ranker(read_json(resolve(model_run) / "summary.json")["ranker"], allowed_kind)
     verify_originals()
-    cache = CandidateCache(cache_path)
+    cache = load_current_cache(cache_path)
     folder = resolve(model_run)
     model = read_json(folder / "summary.json")
     if (cache.summary["dataset"] != "test_queries" or model["kind"] != "ltr_refit"

@@ -13,6 +13,7 @@ from .dense import validate_vectors
 from .dense_experiment import check_hashes, read_json, resolve, write_json
 from .encoder_data import file_sha256, load_source
 from .paths import PROJECT_ROOT
+from .data_contract import current_data_identity
 
 
 FEATURE_NAMES = [*(f"cosine_sorted_{i}" for i in range(1, 6)),
@@ -36,7 +37,28 @@ def verify_originals():
     return len(manifest["files"])
 
 
+def resolve_encoder_config(config):
+    config = dict(config)
+    if "encoder_manifest" in config:
+        path = resolve(config["encoder_run"]) / config["encoder_manifest"]
+        if not path.is_file():
+            raise ValueError("Processed encoder artifacts missing. Run scripts/encode.py --config configs/encoder_e5_base_v2.json --full --run-id encoder_processed first.")
+        manifest = read_json(path)
+        if manifest.get("status") != "verified" or not manifest.get("full"):
+            raise ValueError("LTR requires a complete processed-data encoder run")
+        config["encoder_sha256"] = manifest["artifact_sha256"]
+    return config
+
+
+def require_current_cache(summary):
+    if "input_data" not in summary:
+        raise ValueError("Legacy cache has no canonical data provenance; re-encode processed data and rebuild LTR candidates")
+    if summary["input_data"] != current_data_identity(verify_files=True):
+        raise ValueError("LTR cache data differs from current processed inputs; rebuild candidates")
+
+
 def load_embeddings(config, dataset):
+    config = resolve_encoder_config(config)
     verify_originals()
     folder = resolve(config["encoder_run"])
     meta = read_json(folder / "summary.json")
@@ -51,7 +73,7 @@ def load_embeddings(config, dataset):
         if (read_json(folder / name / "ids.json") != expected
                 or meta["datasets"][name]["source_sha256"] != source_hash
                 or meta["datasets"][name]["encoded_rows"] != len(expected)):
-            raise ValueError("Encoder source/order/full coverage mismatch")
+            raise ValueError("Encoder source/order/full coverage mismatch: re-encode the canonical processed dataset; raw vectors cannot be reused")
     products = np.load(folder / "catalog/products.npy", mmap_mode="r", allow_pickle=False)
     reviews = np.load(folder / dataset / "reviews.npy", mmap_mode="r", allow_pickle=False)
     validate_vectors(products, (len(ids), products.shape[-1]), config["unit_norm_atol"])
@@ -96,6 +118,7 @@ def candidate_features(individual, bm25_scores, dense_depth, bm25_depth, rrf_k):
 
 def build_cache(config, output, dataset, limit=None):
     started = time.perf_counter()
+    config = resolve_encoder_config(config)
     catalog, rows, products, reviews, ids, qids = load_embeddings(config, dataset)
     if limit is not None:
         if limit < 1:
@@ -151,7 +174,8 @@ def build_cache(config, output, dataset, limit=None):
     np.save(output / "gold.npy", gold, allow_pickle=False)
     for name, ranks in baselines.items():
         np.save(output / (name + "_ranks.npy"), ranks, allow_pickle=False)
-    signature = {"features": FEATURE_NAMES, "encoder_sha256": config["encoder_sha256"],
+    identity = current_data_identity()
+    signature = {"features": FEATURE_NAMES, "encoder_sha256": config["encoder_sha256"], "input_data":identity,
                  "bm25": bmconfig.to_dict(), "dense_depth": config["dense_depth"],
                  "bm25_depth": config["bm25_depth"], "rrf_k": config["rrf_k"],
                  "feature_code_sha256": file_sha256(Path(__file__)),
@@ -160,7 +184,7 @@ def build_cache(config, output, dataset, limit=None):
     summary = {"status": "complete", "kind": "ltr_cache", "dataset": dataset, "queries": len(rows),
                "catalog_size": len(ids), "pairs": offsets[-1], "feature_names": FEATURE_NAMES,
                "signature": digest_json(signature), "signature_inputs": signature,
-               "full": limit is None, "config": config, "device": device,
+               "full": limit is None, "config": config, "device": device, "input_data":identity,
                "candidate_mean": float(counts.mean()), "candidate_max": int(counts.max()),
                "candidate_recall": float((targets >= 0).mean()) if dataset == "train_gold" else None,
                "seconds": time.perf_counter() - started,

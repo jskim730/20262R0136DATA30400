@@ -1,75 +1,59 @@
 # Configuration
 
-`project.json` records shared project paths and the assignment seed (42).
-It does not select a model, training method, validation split, or hyperparameters.
-Paths are relative to the repository root, not the current notebook directory.
+Paths in `project.json` resolve from the project root. Seed remains 42.
+`DATA_DIR` selects canonical processed data, `RAW_DATA_DIR` selects supplied
+originals, and `RUNS_DIR` selects independent experiment outputs.
 
-Environment variables `DATA_DIR` and `RUNS_DIR` can override the respective paths.
-Relative overrides are also resolved from the repository root.
-Files named `*.local.*` are ignored by Git. Every future run should save its
-resolved configuration in its own `runs/<run_id>/` folder.
+`preprocessing.json` is the single raw-to-processed policy. It embeds basic
+cleaning, exact catalog deduplication/ornament rules, tokenizer-aware rules,
+pinned tokenizer revision/file hashes, runtime versions and frozen output hashes.
+Run `python scripts/preprocess.py`; use `--download-tokenizer` on first setup.
+No intermediate datasets or legacy configs are required. Correct existing outputs
+are verified and reused. For independent reproduction, set `--output-dir` and
+`--report-stem` to new locations. Exact generation requires Python 3.12 / Unicode
+15.0.0 and `environment/requirements-preprocessing.txt`.
 
-`encoder_e5_base_v2.json` and `encoder_bge_base_en_v1_5.json` are candidate encoder
-presets. They select native pooling/prefixes and default to keeping all five review
-vectors. They do not certify model training-data eligibility or retrieval quality.
-See `docs/인코더_구현범위.md`. Use a new config or CLI override for comparisons;
-each encoding run stores its resolved settings without changing these presets.
+`bm25.json` is the current default: k1=8, b=1, log query weighting, all four fields,
+and high_df_threshold=0.5. It retains the approved scorer settings while loading
+processed data. Dated BM25 presets and baseline/search configs preserve historical
+parameter choices; executing them now uses processed data and does not reproduce
+raw-input scores. Historical runs include immutable config/code/data provenance.
+`tune_bm25.py` requires an explicit `--baseline` from the same processed inputs.
+Dated interaction plans remain historical and must be copied with new compatible
+references before a new experiment.
 
-`bm25_baseline.json` is an independent, untrained CPU retrieval baseline with
-all four catalog fields and five concatenated reviews. It uses lowercased Unicode
-word tokens, no stopword removal/stemming, k1=1.2, b=0.75, and saves 100 candidates
-while submitting only the first 10. See `docs/BM25_기준선.md` for the exact formula.
+`encoder_e5_large_v2.json` is the new processed-data baseline encoder. Its pinned
+Hub revision is pinned to full commit `f169b11e22de13617baa190a028a32f3493550b6`. Five reviews
+are encoded separately, preserving `[N,5,1024]`; no search aggregation is selected.
+`encoder_gpu.json` controls native-BF16/FP32 auto selection, SDPA length-bucket
+batch profiling, memory budget, CPU tokenization chunks and progress reporting.
+Use `scripts/encode.py --config configs/encoder_e5_large_v2.json --gpu-config
+configs/encoder_gpu.json --full --run-id encoder_e5_large_processed`, or the
+self-contained `notebooks/03_e5_large_embeddings.ipynb`. Pooling/output are FP32
+even when model weights/forward are BF16. Copy the GPU config with precision
+`float32` for a separate numerical comparison.
 
-BM25 improvement presets add `query_weighting` (raw/binary/log/review_presence/
-review_length_normalized) and optional `high_df_threshold`. Missing keys preserve
-the original baseline defaults. `bm25_query_log.json` records the P1 intermediate
-condition. Dated best/runner-up configs record final standalone candidates; their
-local development scores are not Kaggle scores. Every run keeps an immutable
-copy of its actual config under `runs/`.
+`encoder_e5_base_v2.json` pins the previously resolved E5 model revision and keeps
+native prefixes, mean pooling, normalization and per-review inputs. BGE remains
+an optional preset. Both load canonical processed data. Use new run IDs rather
+than overwriting historical vectors. See `docs/인코더_구현범위.md`.
 
-`bm25_tuning_search.json` declares the screening size, query modes, field sets,
-coarse k1/b grid, df filters and bounded refinement choices. `tune_bm25.py` loads
-it using `--search-config` and snapshots it per suite. A changed search space
-requires a new suite ID. The project config remains the single source for seed 42.
-`bm25_best_local_20261103.json` and `bm25_runner_up_local_20261103.json` reproduce
-the final 39.410% and 38.920% local development Recall@10 candidates, respectively.
+`dense_four_methods.json` expects `runs/encoder_e5_large_processed/encoder_artifacts.json`
+and the existing byte-identical processed BM25 reference. Re-encode first with
+the E5-large command above.
+The four methods, scoring, seed-42 screening IDs and bootstrap settings are unchanged.
+Dated dense submission/top-m/diagnostic configs pin historical raw artifacts;
+they are retained for provenance and fail source validation against current data.
+New comparisons/submissions require copied configs with compatible processed runs.
 
-`bm25_kb_interaction_20261103.json` defines a separate controlled follow-up:
-the final preprocessing is fixed while k1/b vary jointly, including a wider b
-sweep at k1=8. `check_bm25_interaction.py --plan <path>` uses this plan and preserves
-the referenced suite. It requires the historical baseline/reference runs.
+`ltr_candidates.json` uses the verified full `encoder_e5_large_processed` run and
+`bm25.json`, building a label-free dense@1000/BM25@1000 union. Source hashes and
+ID/order/shape checks reject raw vectors. Candidate summaries record canonical
+policy/data identity; CV/refit/predict reject old or mismatched caches.
+`ltr_experiments.json`, `ltr_lambdamart_local.json`, and `ltr_mlp_aws.json` preserve
+model, loss, split, seed and optimization settings. Generate fresh processed
+caches and train fresh models. See `docs/LTR_실험과_AWS_실행.md`.
 
-`dense_four_methods.json` compares mean/max/top2/medoid exact retrieval on the
-frozen E5 per-review vectors. It pins the imported encoder artifact manifest,
-BM25 reference run and existing seed-42 screening IDs. Batch size, CPU threads,
-saved candidate count and paired bootstrap count are configurable. It requires
-these historical artifacts; see `docs/Dense_검색_실행방법.md`. It does not select
-or train a final model, use ANN, or produce a Kaggle submission.
-
-`dense_top2_submission.json` pins the selected development summary SHA-256 and
-encoder/import artifacts for test CSV generation. `submit_dense.py --full` uses
-the same scorer and deterministic ties as development evaluation; it does not
-upload to Kaggle. The source manifests, recorded encoder vectors and selected
-development run are prerequisites, as described in the dense execution guide.
-
-`dense_length_diagnostics.json` selects the existing encoder/rank artifacts and
-an offline, revision-pinned tokenizer for token retention and rank-stratified
-analysis. `dense_topm_refinement.json` bounds the next score-aggregation comparison
-to top-3/top-4, reusing the same encoder and screening IDs. Neither creates new
-embeddings or changes baseline configs. See `docs/Dense_후속_실험.md`.
-
-`dense_top3_submission.json` pins the top-m refinement run for a separate test
-candidate. It uses the same frozen encoder and exact scorer plus the recorded
-top-3 aggregator. It does not replace the top-2 config or its reported score.
-
-`ltr_candidates.json` pins the existing E5 vector hashes and BM25 settings,
-then builds a label-free dense@1000/BM25@1000 union over the full catalog.
-`ltr_experiments.json` defines a fixed product-grouped outer/inner split,
-LambdaMART and four MLP conditions, effective/microbatch sizing, AMP, losses
-and early stopping. `split.seed` is independent of the model-training `seed`.
-See `docs/LTR_실험과_AWS_실행.md`. Copy configs for new ablations.
-
-For separate execution, use `ltr_mlp_aws.json` with `scripts/mlp.py` on AWS
-and `ltr_lambdamart_local.json` with `scripts/lambdamart.py` on the local CPU.
-They retain identical split/seed settings and the same shared candidate config.
-The older mixed config remains compatible but is not the AWS default.
+Removed development-stage configs and code are preserved in
+`runs/preprocessing_transition_20261104/legacy_code.zip`. Measured historical
+reports and run artifacts are retained under their original names.

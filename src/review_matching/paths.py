@@ -13,7 +13,7 @@ def load_project_config():
 
 
 def project_path(name):
-    overrides = {"data_dir": "DATA_DIR", "runs_dir": "RUNS_DIR"}
+    overrides = {"data_dir": "DATA_DIR", "raw_data_dir":"RAW_DATA_DIR", "runs_dir": "RUNS_DIR"}
     config = load_project_config()
     configured = config["paths"][name]
     value = os.environ.get(overrides.get(name, ""), configured)

@@ -1,0 +1,16 @@
+{
+  "model_id": "intfloat/e5-large-v2",
+  "revision": "f169b11e22de13617baa190a028a32f3493550b6",
+  "pooling": "mean",
+  "query_prefix": "query: ",
+  "passage_prefix": "passage: ",
+  "max_length": 512,
+  "normalize": true,
+  "device": "cuda",
+  "dtype": "float32",
+  "batch_size": 16,
+  "query_mode": "per_review",
+  "review_separator": "\n\n",
+  "product_fields": ["title", "store", "features", "description"],
+  "attention_implementation": "sdpa"
+}

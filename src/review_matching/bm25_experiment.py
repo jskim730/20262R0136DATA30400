@@ -14,6 +14,8 @@ import numpy as np
 from .bm25 import BM25Config, BM25Index, review_query
 from .encoder_data import file_sha256, load_source
 from .paths import PROJECT_ROOT, load_project_config, project_path
+from .processed_data import ProcessedSource
+from .data_contract import data_configuration
 
 
 def write_json(path, value):
@@ -64,6 +66,8 @@ def runtime_info():
              "scripts/bm25.py"]
     names += [p.relative_to(PROJECT_ROOT).as_posix()
               for p in (PROJECT_ROOT / "src/review_matching").glob("bm25_tuning.py")]
+    names += ["src/review_matching/processed_data.py", "src/review_matching/preprocessing.py",
+              "src/review_matching/data_contract.py"]
     return {"python": platform.python_version(), "numpy": np.__version__,
             "platform": platform.platform(), "git_commit": commit, "device": "cpu",
             "code_sha256": {name: file_sha256(PROJECT_ROOT / name) for name in names}}
@@ -80,13 +84,16 @@ def select_query_rows(rows, query_ids):
 
 
 def run_bm25(config, datasets=("train_gold", "test_queries"), limit=32, run_id=None,
-             query_ids=None, run_context=None):
+             query_ids=None, run_context=None, processed_dir=None, processed_manifest_sha256=None):
     if not datasets or len(set(datasets)) != len(datasets) or set(datasets) - {"train_gold", "test_queries"}:
         raise ValueError("Choose unique train_gold/test_queries datasets")
     if limit is not None and (type(limit) is not int or limit < 1):
         raise ValueError("limit must be positive or None")
     if query_ids is not None and (limit is not None or tuple(datasets) != ("train_gold",)):
         raise ValueError("Query ID selection requires train_gold only and limit=None")
+    if (processed_dir is None) != (processed_manifest_sha256 is None):
+        raise ValueError("Processed inputs require both a directory and a pinned manifest SHA-256")
+    source = load_source if processed_dir is None else ProcessedSource(processed_dir, processed_manifest_sha256)
     requested_query_ids = query_ids
     if run_id is None:
         run_id = "bm25_" + datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ") + "_" + uuid.uuid4().hex[:8]
@@ -101,6 +108,13 @@ def run_bm25(config, datasets=("train_gold", "test_queries"), limit=32, run_id=N
               "limit_queries_per_dataset": limit, "config": config.to_dict(), "datasets": {},
               "source_manifest_sha256": file_sha256(PROJECT_ROOT / "data/source_manifest.json"),
               "run_context": run_context or {}, "query_id_selection": query_ids is not None}
+    if processed_dir is not None:
+        report["input_condition"] = "processed"
+        report["processed_data"] = source.provenance
+        write_json(output / "processed_manifest.json", source.manifest)
+    else:
+        report["input_condition"] = "processed"
+        report["input_data"] = data_configuration()
     if query_ids is not None:
         write_json(output / "selected_query_ids.json", query_ids)
     write_json(output / "config.json", config.to_dict())
@@ -108,7 +122,7 @@ def run_bm25(config, datasets=("train_gold", "test_queries"), limit=32, run_id=N
     write_json(output / "summary.json", report)
     started = time.perf_counter()
     try:
-        catalog, digest = load_source("catalog")
+        catalog, digest = source("catalog")
         if config.top_k > len(catalog):
             raise ValueError("top_k exceeds full catalog size")
         report["catalog_source_sha256"] = digest
@@ -121,7 +135,7 @@ def run_bm25(config, datasets=("train_gold", "test_queries"), limit=32, run_id=N
         del catalog
         print(json.dumps({"stage": "index", **report["index"]}), flush=True)
         for dataset in datasets:
-            rows, digest = load_source(dataset)
+            rows, digest = source(dataset)
             total = len(rows)
             if requested_query_ids is not None:
                 rows = select_query_rows(rows, requested_query_ids)
@@ -197,13 +211,15 @@ def run_bm25(config, datasets=("train_gold", "test_queries"), limit=32, run_id=N
 def main():
     import argparse
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--config", default="configs/bm25_baseline.json")
+    parser.add_argument("--config", default="configs/bm25.json")
     parser.add_argument("--datasets", nargs="+", choices=["train_gold", "test_queries"], default=["train_gold", "test_queries"])
     size = parser.add_mutually_exclusive_group()
     size.add_argument("--limit", type=int, default=32, help="Query rows only; catalog always stays complete")
     size.add_argument("--full", action="store_true")
     size.add_argument("--query-ids", help="JSON list of train query IDs, retaining source order")
     parser.add_argument("--run-id")
+    parser.add_argument("--processed-dir", help="Override the canonical processed directory with hash-pinned derived inputs")
+    parser.add_argument("--processed-manifest-sha256", help="Required pinned manifest hash for derived inputs")
     args = parser.parse_args()
     path = Path(args.config)
     if not path.is_absolute():
@@ -215,7 +231,8 @@ def main():
             ids_path = PROJECT_ROOT / ids_path
         query_ids = json.loads(ids_path.read_text(encoding="utf-8"))
     output = run_bm25(BM25Config.load(path), args.datasets,
-                      None if args.full or query_ids is not None else args.limit, args.run_id, query_ids)
+                      None if args.full or query_ids is not None else args.limit, args.run_id, query_ids,
+                      processed_dir=args.processed_dir, processed_manifest_sha256=args.processed_manifest_sha256)
     print("Artifacts:", output, flush=True)
 
 

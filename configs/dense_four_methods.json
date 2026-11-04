@@ -1,14 +1,19 @@
 {
-  "encoder_run": "runs/encoder_20261103T083317Z_a925aef7",
-  "encoder_artifact_manifest": "runs/encoder_20261103T083317Z_a925aef7.local_import.json",
-  "bm25_run": "runs/bm25_tune_20261103_v1_P5_k80_full",
+  "encoder_run": "runs/encoder_e5_large_processed",
+  "encoder_artifact_manifest": "runs/encoder_e5_large_processed/encoder_artifacts.json",
+  "bm25_run": "runs/bm25_v3_fixed_20261104_full",
   "screen_query_ids": "runs/bm25_tune_20261103_v1/screen_query_ids.json",
-  "methods": ["mean", "max", "top2", "medoid"],
+  "methods": [
+    "mean",
+    "max",
+    "top2",
+    "medoid"
+  ],
   "top_k": 1000,
   "batch_size": 32,
   "cpu_threads": 4,
   "bootstrap_samples": 10000,
-  "unit_norm_atol": 0.00001,
-  "mean_consistency_atol": 0.000001,
+  "unit_norm_atol": 1e-05,
+  "mean_consistency_atol": 1e-06,
   "progress_every": 512
 }

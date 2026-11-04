@@ -17,6 +17,7 @@ import torch
 from .encoder_data import file_sha256, load_source, product_text, query_texts
 from .encoding import EncoderConfig, TextEncoder, mean_reviews
 from .paths import PROJECT_ROOT, load_project_config, project_path
+from .data_contract import data_configuration
 
 
 def write_json(path, data):
@@ -87,6 +88,7 @@ def run_encoding(config, datasets=("catalog", "train_gold", "test_queries"), lim
               "limit_per_dataset": limit, "config": config.to_dict(), "datasets": {},
               "source_manifest_sha256": file_sha256(PROJECT_ROOT / "data/source_manifest.json"),
               "deterministic_algorithms": torch.are_deterministic_algorithms_enabled()}
+    report["input_data"] = data_configuration()
     write_json(output / "config.json", config.to_dict())
     write_json(output / "runtime.json", runtime_info())
     write_json(output / "summary.json", report)
@@ -132,6 +134,12 @@ def run_encoding(config, datasets=("catalog", "train_gold", "test_queries"), lim
         write_json(output / "summary.json", report)
         raise
     write_json(output / "summary.json", report)
+    if report["status"] == "complete":
+        write_json(output / "encoder_artifacts.json", {
+            "status":"verified", "run_id":run_id, "full":limit is None,
+            "input_data":report["input_data"],
+            "artifact_sha256":{p.relative_to(output).as_posix():file_sha256(p)
+                               for p in output.rglob("*") if p.is_file() and p.name != "encoder_artifacts.json"}})
     return output
 
 
@@ -146,9 +154,12 @@ def main():
     size.add_argument("--full", action="store_true")
     parser.add_argument("--query-mode", choices=["per_review", "concat"])
     parser.add_argument("--device")
-    parser.add_argument("--batch-size", type=int)
+    parser.add_argument("--batch-size", type=int, help="Fixed-batch path only; GPU config uses batch_candidates")
     parser.add_argument("--run-id")
+    parser.add_argument("--gpu-config", help="Optional measured GPU batching/precision config")
     args = parser.parse_args()
+    if args.gpu_config and args.batch_size is not None:
+        parser.error("Use batch_candidates in --gpu-config instead of --batch-size")
     path = Path(args.config)
     if not path.is_absolute():
         path = PROJECT_ROOT / path
@@ -156,7 +167,15 @@ def main():
     changes = {key: getattr(args, key) for key in ("query_mode", "device", "batch_size")
                if getattr(args, key) is not None}
     config = replace(config, **changes)
-    output = run_encoding(config, args.datasets, None if args.full else args.limit, args.run_id)
+    if args.gpu_config:
+        from .encoder_gpu import GPUEncodingConfig, run_gpu_encoding
+        gpu_path = Path(args.gpu_config)
+        if not gpu_path.is_absolute():
+            gpu_path = PROJECT_ROOT / gpu_path
+        output = run_gpu_encoding(config, GPUEncodingConfig.load(gpu_path), args.datasets,
+                                  None if args.full else args.limit, args.run_id)
+    else:
+        output = run_encoding(config, args.datasets, None if args.full else args.limit, args.run_id)
     print("Artifacts:", output)
 
 

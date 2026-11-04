@@ -16,12 +16,12 @@ def file_sha256(path):
     return digest.hexdigest()
 
 
-def load_source(name):
+def load_raw_source(name):
     """Verify the full original before reading, including on limited smoke runs."""
     allowed = {"catalog", "train_gold", "test_queries"}
     if name not in allowed:
         raise ValueError("Unsupported input dataset")
-    path = project_path("data_dir") / (name + ".json")
+    path = project_path("raw_data_dir") / (name + ".json")
     manifest = json.loads((PROJECT_ROOT / "data/source_manifest.json").read_text(encoding="utf-8-sig"))
     entry = next(e for e in manifest["files"] if Path(e["path"]).name == path.name)
     digest = file_sha256(path)
@@ -30,6 +30,12 @@ def load_source(name):
     rows = json.loads(path.read_text(encoding="utf-8"))
     validate_rows(rows, name)
     return rows, digest
+
+
+def load_source(name):
+    """Model/retrieval default: verified canonical processed data, never raw fallback."""
+    from .processed_data import ProcessedSource
+    return ProcessedSource()(name)
 
 
 def validate_rows(rows, name):

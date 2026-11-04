@@ -2,7 +2,8 @@
   "project_name": "20262R0136DATA30400",
   "seed": 42,
   "paths": {
-    "data_dir": "data/raw",
+    "data_dir": "data/processed",
+    "raw_data_dir": "data/raw",
     "processed_dir": "data/processed",
     "reference_dir": "reference",
     "runs_dir": "runs"
