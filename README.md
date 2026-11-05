@@ -48,8 +48,13 @@ catalog는 `[50000,1024]`, 리뷰는 `[N,5,1024]`로 저장한다. max/top2/top3
 호환성용 정규화 평균 `queries.npy`도 저장하지만 집계 방식을 확정한 것은 아니다.
 기존 Base/BGE 노트북과 config는 재현·비교용으로 보존한다.
 
-E5 및 LTR의 다음 실행에는 **전처리 데이터로 새 임베딩과 후보 캐시**를 만들어야 한다.
+확정 전처리 데이터의 E5-large 전체 임베딩은 AWS에서 생성해 로컬 검증까지 완료했다.
+같은 벡터의 mean/max/top2/top3 전체 개발 비교도 완료했으며,
+[비교 보고서](reports/dense_e5_large_20261105.md)에 결과와 검증 기록이 있다.
+현재 제공한 run을 사용하면 재인코딩이 필요 없고, LTR 후보 캐시는 새 벡터로 생성해야 한다.
 기존 raw 임베딩·캐시·학습 결과·제출 CSV는 과거 실험으로 보존하며 새 실험 입력으로 재사용하지 않는다.
+
+새 환경에서 임베딩을 재현할 때의 명령은 다음과 같다.
 
 ```bash
 python scripts/encode.py --config configs/encoder_e5_large_v2.json --gpu-config configs/encoder_gpu.json --full --run-id encoder_e5_large_processed
@@ -60,7 +65,7 @@ L4에서는 native BF16을 자동 선택하며 pooling/저장은 FP32다. 실제
 이후 dense/LTR 기본 config는 `encoder_e5_large_processed`의 `encoder_artifacts.json`을 검증한다.
 후보 생성·MLP 학습과 검색 집계 방식 비교는 이번 임베딩 노트북에서 실행하지 않는다.
 [Dense 실행 안내](docs/Dense_검색_실행방법.md), [LTR 실행 안내](docs/LTR_실험과_AWS_실행.md),
-[AWS 시작 안내](docs/AWS_작업_시작하기.md)를 참고한다. 현재 작업에서 전체 재인코딩·학습은 실행하지 않았다.
+[AWS 시작 안내](docs/AWS_작업_시작하기.md)를 참고한다. 새 E5-large 벡터의 MLP 학습은 아직 실행하지 않았다.
 `scripts/run_final.sh`는 아직 최종 제출 재현용으로 구현되지 않았다. GitHub/Kaggle 업로드는 사용자가 한다.
 
 과거 성능 기록은 입력 조건과 함께 보존한다. 로컬 개발/OOF 지표는 Kaggle 점수가 아니다.
@@ -70,8 +75,12 @@ L4에서는 native BF16을 자동 선택하며 pooling/저장은 FP32다. 실제
 | raw / tuned BM25 | 0.39410 | 0.41957 | [BM25](reports/bm25_kaggle_20261103.md) |
 | 초기 cleaning / 같은 BM25 | 0.39530 | 0.42088 | [cleaning](reports/bm25_cleaned_kaggle_20261104.md) |
 | 확정 전처리 / 같은 BM25 | 0.39675 | 미측정 | [고정 파라미터 비교](reports/bm25_v3_fixed_20261104.md) |
+| 확정 전처리 / frozen E5-large Top-2 | 0.49105 | 미측정 | [집계 비교](reports/dense_e5_large_20261105.md) |
 | raw / frozen E5 Top-2 | 0.47495 | 0.49561 | [Dense](reports/dense_kaggle_20261104.md) |
 | raw / LambdaMART 15 leaves | 0.54805 (5-fold OOF) | 미측정 | [LTR](reports/lambdamart_cpu_20261104.md) |
+
+2026-11-06 확정 전처리 BM25와 E5-large Top-2의 전체 테스트 제출 CSV를 생성·검증했다.
+[제출 파일과 재현 명령](reports/submissions_processed_20261106.md)을 참고한다. 두 조건의 Kaggle 점수는 아직 미측정이다.
 
 과거 개발 단계 코드·config·manifest는 `runs/preprocessing_transition_20261104/`에 보관했다.
 현재 전처리를 실행할 때 이 보관본이나 이전 버전 데이터는 필요 없다.
@@ -200,3 +209,16 @@ BM25의 첫 전체 실행은 작은 요약을 `reports/experiments.csv`에 수�
 
 과제 규칙은 [검토 문서](review/과제_요구사항과_데이터_검토.md)에 있다.
 리뷰 원문·요약·재작성본은 외부 LLM에 보내지 않는다.
+
+## E5-large LoRA 파인튜닝
+
+`notebooks/06_e5_large_lora.ipynb`은 리뷰 Top-2 상품 검색의 listwise loss와 부모 조건부
+카테고리 보조 MLP를 함께 학습한다. `configs/lora_e5_large.json`에서 head/LoRA/loss/batch를
+설정하고, `category.enabled=false`로 LoRA 단독 비교를 실행할 수 있다.
+기본 실행은 32-query smoke이며 전체 학습은 새 run ID와 full 설정을 사용한다.
+기존 frozen/LTR run을 덮어쓰지 않는다.
+
+로컬 `python scripts/lora.py prepare`로 만든 `runs/lora_e5_large_prepared/`를 AWS로 옮기면
+기존 임베딩 전체를 다시 업로드할 필요가 없다. 데이터 원본/전처리 파일은 별도로 필요하다.
+실행 순서, 선택한 head의 근거, 분할, checkpoint 재개와 결과 다운로드는
+[LoRA 학습 안내](docs/E5_large_LoRA_학습.md)에 정리했다.

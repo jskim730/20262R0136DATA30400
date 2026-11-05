@@ -1,0 +1,4 @@
+# Keep the AWS kernel's CUDA PyTorch >=2.6. No torch wheel replacement.
+-r requirements-encoder.txt
+peft==0.17.1
+accelerate==1.15.0
