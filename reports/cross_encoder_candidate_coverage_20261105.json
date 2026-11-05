@@ -1,0 +1,17 @@
+{
+  "date": "2026-11-05",
+  "scope": "Candidate coverage diagnostic on all 20000 development queries; not cross-encoder performance or held-out evaluation",
+  "dense_run": "runs/dense_e5_large_20261105_full",
+  "bm25_run": "runs/bm25_v3_fixed_20261104_full",
+  "validation": "Query IDs and catalog IDs aligned; coverage computed from saved top indices and gold indices",
+  "results": [
+    {"method": "top2", "dense_depth": 50, "bm25_depth": 50, "candidate_count_upper_bound": 100, "dense_recall": 0.7413, "union_recall": 0.81875},
+    {"method": "top2", "dense_depth": 100, "bm25_depth": 100, "candidate_count_upper_bound": 200, "dense_recall": 0.83195, "union_recall": 0.8912},
+    {"method": "top3", "dense_depth": 50, "bm25_depth": 50, "candidate_count_upper_bound": 100, "dense_recall": 0.7425, "union_recall": 0.81905},
+    {"method": "top3", "dense_depth": 100, "bm25_depth": 100, "candidate_count_upper_bound": 200, "dense_recall": 0.83495, "union_recall": 0.8939}
+  ],
+  "notes": [
+    "Union retains every unique candidate; no RRF or other pruning to a smaller budget was applied.",
+    "Union recall is an upper bound for a reranker that sees the complete union, not an achieved Recall@10."
+  ]
+}

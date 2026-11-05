@@ -1,4 +1,4 @@
-"""Reproducible four-method exact retrieval on existing frozen embeddings."""
+"""Reproducible configured-method exact retrieval on existing frozen embeddings."""
 
 import argparse
 import csv
@@ -47,7 +47,7 @@ def load_config(path):
         if not isinstance(config[key], (int, float)) or not np.isfinite(config[key]) or config[key] <= 0:
             raise ValueError("Expected positive finite validation tolerance")
     methods = config["methods"]
-    if not isinstance(methods, list) or not methods or len(set(methods)) != len(methods) or set(methods) - set(METHODS):
+    if not isinstance(methods, list) or not methods or len(set(methods)) != len(methods) or set(methods) - set(METHODS + ("top3",)):
         raise ValueError("Invalid dense methods")
     return config
 
@@ -185,11 +185,11 @@ def write_tables(output, report):
             for name, metrics in methods.items():
                 writer.writerow([label, name] + [metrics.get(k, "") for k in
                     ("queries", "recall@1", "recall@10", "recall@100", "recall@500", "recall@1000", "mrr@10")])
-    lines = ["# Frozen E5: four exact retrieval methods", "",
+    lines = ["# Frozen E5: configured exact retrieval methods", "",
              f"Run: `{report['run_id']}`. Status: {report['status']}.", "",
              "CPU float32 exact search over all catalog products. No ANN, model update or test submission.",
              "Labels are used for development evaluation; screening queries are part of the full set, not a holdout.", "",
-             "Mean = normalized mean query; max/top2 = per-product review score aggregation;",
+             "Mean = normalized mean query; max/top2/top3 = per-product review score aggregation;",
              "medoid = review with highest mean cosine to the other four reviews (query-only selection).", "",
              "Exact score ties use original catalog order; medoid ties use original review order.", "",
              "Any-review oracle chooses the best review using the gold rank: diagnostic only, not deployable.", "",
@@ -218,7 +218,7 @@ def write_tables(output, report):
     lines += ["", "The bootstrap describes paired development-query variability; it does not correct method-selection bias.",
               "Search timings are shared across methods (one matrix multiplication); they are not independent latency benchmarks.",
               "The top-1000 arrays, full gold ranks, individual-review ranks, provenance and code snapshot are in this run folder.",
-              "Chunking, concatenated-text encoding, larger encoders, hybrid retrieval and learned ranking remain separate experiments.", ""]
+              "Input/encoder changes, hybrid retrieval and learned ranking remain separate experiments.", ""]
     (output / "report.md").write_text("\n".join(lines), encoding="utf-8")
 
 
@@ -241,6 +241,11 @@ def run_dense(config_path, limit=32, run_id=None):
     source_names = ["src/review_matching/" + x for x in
                     ("dense.py", "dense_experiment.py", "bm25.py", "encoder_data.py", "paths.py")]
     source_names += ["scripts/dense.py"]
+    if "top3" in config["methods"]:
+        # Reuse the previously validated top-m arithmetic, keeping the original
+        # four-method scorer and its default numerical behavior unchanged.
+        from .dense_topm import topm_scores
+        source_names.append("src/review_matching/dense_topm.py")
     for name in source_names:
         target = output / "code" / name
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -294,6 +299,8 @@ def run_dense(config_path, limit=32, run_id=None):
                     scores, individual, medoid = score_batch(product_tensor,
                         torch.from_numpy(np.array(reviews[subset], copy=True)),
                         torch.from_numpy(np.array(queries[subset], copy=True)))
+                    if "top3" in config["methods"]:
+                        scores.update(topm_scores(individual, [3]))
                     for name in config["methods"]:
                         idx, values, batch_ranks = rank_batch(scores[name].numpy(), gold[subset], config["top_k"])
                         storage[name][0][subset], storage[name][1][subset] = idx, values

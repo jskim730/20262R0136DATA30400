@@ -46,3 +46,10 @@ Notebook subprocesses should use `sys.executable`; shell wrappers accept
 `PYTHON_BIN` so execution uses the selected kernel. Historical development-stage
 cleaning/diagnostic entry points are archived with their configs in
 `runs/preprocessing_transition_20261104/legacy_code.zip`.
+
+- `lora.py prepare|train|evaluate|export`: shared E5-large LoRA + optional
+  conditional category auxiliary head. Training defaults to smoke; `--full`
+  enables the full training fold, `--resume` restores an unchanged run at its
+  last saved optimizer update. `evaluate` uses the selected checkpoint on the
+  outer fold; `export` re-encodes catalog/train/test into a new vector folder.
+  It does not train the cross-encoder or generate a Kaggle submission.

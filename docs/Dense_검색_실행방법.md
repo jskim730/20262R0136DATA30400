@@ -1,5 +1,29 @@
 # Frozen E5 검색 방식 비교
 
+## 전처리 E5-large의 mean/max/top2/top3 비교
+
+검증한 `runs/encoder_e5_large_processed/`를 고정하고 다음 명령을 사용한다.
+
+```bash
+python scripts/dense.py --config configs/dense_e5_large_aggregations.json --limit 32 --run-id dense_e5_large_smoke_new
+python scripts/dense.py --config configs/dense_e5_large_aggregations.json --full --run-id dense_e5_large_full_new
+```
+
+각 run ID는 새 이름을 사용한다. 상품 50,000개 전체에 CPU FP32 exact search를 수행하며
+쿼리별 개별 리뷰 5개 cosine 점수에서 상품마다 max/top2/top3를 계산한다.
+mean은 보조 정규화 평균 벡터를 사용한다. 20,000개 개발 쿼리 전체와 기존 seed-42
+screening 4,000개에 Recall@1/5/10/100/500/1000, MRR@10을 기록한다.
+같은 전처리 데이터의 BM25를 참조한다. Screening은 전체에 포함되며 독립 holdout이 아니다.
+기존 네 방식 config와 scorer는 보존하고, top3가 요청되면 기존 top-m 함수를 추가 호출한다.
+encoder 재학습/재인코딩이나 제출 생성은 이 명령의 범위에 없다.
+
+2026-11-05 전체 개발 실행과 재검증을 완료했다. R@10은 Top-2 49.105%, Top-3 48.725%,
+Max 45.160%, Mean 43.435%다. [상세 보고서](../reports/dense_e5_large_20261105.md)에
+후보 포함률·paired 비교·검증 결과를 보존했다. Top-2/Top-3 차이의 구간은 0을 포함하며
+이 수치를 독립 holdout이나 Kaggle 점수로 해석하지 않는다.
+
+아래 `dense_four_methods.json` 설명은 기존 mean/max/top2/medoid 비교 경로다.
+
 현재 기본 입력은 `data/processed/`의 확정 전처리 데이터다. 먼저
 `python scripts/preprocess.py`로 생성·검증한다. 원본 E5 벡터와 기존 raw 후보 캐시·학습
 결과는 과거 기록으로 보존하며 새 입력과 섞어 쓰지 않는다. 새 전체 인코딩은 다음과 같다.

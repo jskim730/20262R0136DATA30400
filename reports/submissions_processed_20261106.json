@@ -1,0 +1,65 @@
+{
+  "status": "verified",
+  "date_kst": "2026-11-06",
+  "originals_verified": 7,
+  "processed_source_sha256": {
+    "catalog": "9b0d4f28286c4402c7728e95ce6368dd28bdbb823bb7ba6d5b48b6694848f62c",
+    "train_gold": "3a28fcd0ce92de31edac2c4f542e24cd9a4024b2c01e762ead5f8aae90ca8a03",
+    "test_queries": "f84351cf432b1d7923a236a609c481d842cc34ea26504ebae0d6f180bd13e60f"
+  },
+  "processed_manifest_sha256": "b60a8568ea3a3e2c85e68f673cd5f5ef8d860f7e302b3f0b1499f9c71cebfa40",
+  "evaluation_scope": "Linked local scores use all 20000 development queries; no held-out or Kaggle score.",
+  "kaggle_uploaded": false,
+  "submissions": {
+    "bm25": {
+      "run_id": "bm25_processed_20261106_test_full",
+      "file": "runs/bm25_processed_20261106_test_full/bm25_submission.csv",
+      "sha256": "3960909fd6d35a32a8dccb4495386c40526708af738ecee7317cea70ee2e2817",
+      "bytes": 1568893,
+      "validation": {
+        "rows": 19858,
+        "columns": 11,
+        "query_order_verified": true,
+        "unique_catalog_ids_per_row": 10
+      },
+      "candidate_shape": [
+        19858,
+        100
+      ],
+      "candidate_dtype": "float64",
+      "csv_matches_saved_candidates": true,
+      "development_run": "runs/bm25_v3_fixed_20261104_full",
+      "development_summary_sha256": "ffd0c59e44c721e7204e5eead112ff22b9edf3b94074a0a795df81e6a4dbcabe",
+      "development_recall_at_10": 0.39675,
+      "development_replay_exact_rows": 32,
+      "kaggle_recall_at_10": null,
+      "summary_sha256": "83164d71103831a0a263d45044f557b4a2e931794d54108a0a383d45c4a85669",
+      "artifact_hashes_verified": 7
+    },
+    "dense_e5_large_top2": {
+      "run_id": "dense_e5_large_top2_20261106_test_full",
+      "file": "runs/dense_e5_large_top2_20261106_test_full/dense_top2_submission.csv",
+      "sha256": "a8cb4c107252ed0cc4b7426d60f9d10d669feb895918c878df48a3303d9a8a9a",
+      "bytes": 1568893,
+      "validation": {
+        "rows": 19858,
+        "columns": 11,
+        "query_order_verified": true,
+        "unique_catalog_ids_per_row": 10
+      },
+      "candidate_shape": [
+        19858,
+        10
+      ],
+      "candidate_dtype": "float32",
+      "csv_matches_saved_candidates": true,
+      "development_run": "runs/dense_e5_large_20261105_full",
+      "development_summary_sha256": "bbbf53ffd1c30d841f02173d37dbfef8b46c9a9c97fe44dbbeb3e6cbe8e71981",
+      "development_recall_at_10": 0.49105,
+      "development_replay_exact_rows": 32,
+      "kaggle_recall_at_10": null,
+      "summary_sha256": "36ae9109b60de8067b6cf0c7a81372f572f9e45dd04f1ffd2f5402146df13de4",
+      "artifact_hashes_verified": 16
+    }
+  }
+}

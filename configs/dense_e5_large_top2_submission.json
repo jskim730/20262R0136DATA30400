@@ -1,0 +1,12 @@
+{
+  "encoder_run": "runs/encoder_e5_large_processed",
+  "encoder_artifact_manifest": "runs/encoder_e5_large_processed/encoder_artifacts.json",
+  "selection_run": "runs/dense_e5_large_20261105_full",
+  "selection_summary_sha256": "bbbf53ffd1c30d841f02173d37dbfef8b46c9a9c97fe44dbbeb3e6cbe8e71981",
+  "method": "top2",
+  "batch_size": 32,
+  "cpu_threads": 4,
+  "unit_norm_atol": 0.00001,
+  "mean_consistency_atol": 0.000001,
+  "progress_every": 1024
+}
