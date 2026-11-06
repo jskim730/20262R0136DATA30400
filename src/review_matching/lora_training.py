@@ -242,6 +242,38 @@ def training_identity(config, data, smoke, category_head_init=None):
     return digest_json(inputs)
 
 
+def reuse_frozen_validation(run_id, config, data, valid, smoke, encoder_settings):
+    source = run_directory(run_id)
+    meta = read_json(source / "run.json")
+    old_config = read_json(source / "config.json")
+    if (meta["smoke"] != smoke or meta["prepared_identity"] != data.identity
+            or meta["valid_queries"] != len(valid)
+            or read_json(source / "splits.json")["valid"][:len(valid)] != valid.tolist()):
+        raise ValueError("Frozen reference needs the same prepared data and validation queries (smoke/full)")
+    if digest_json(read_json(source / "encoder_config.json")) != digest_json(encoder_settings):
+        raise ValueError("Frozen reference encoder settings differ")
+    if (any(old_config[k] != config[k] for k in ("seed", "lora"))
+            or old_config["ranking"]["aggregation"] != config["ranking"]["aggregation"]
+            or old_config["training"]["pad_to_multiple_of"] != config["training"]["pad_to_multiple_of"]
+            or any(old_config["evaluation"][k] != config["evaluation"][k]
+                   for k in ("encode_batch_size", "query_batch_size"))):
+        raise ValueError("Frozen reference scoring or encoding settings differ")
+
+    path = source / "frozen_valid_ranks.npy"
+    ranks = np.load(path, allow_pickle=False)
+    if (ranks.shape != (len(valid),) or not np.issubdtype(ranks.dtype, np.integer)
+            or np.any(ranks < 1) or np.any(ranks > len(data.catalog))):
+        raise ValueError("Invalid frozen reference ranks")
+    previous = read_json(source / "frozen_valid.json")
+    original_metrics = metrics(ranks, old_config["evaluation"]["cutoffs"])
+    if any(key not in previous or not math.isclose(value, previous[key])
+           for key, value in original_metrics.items()):
+        raise ValueError("Frozen reference ranks and metrics disagree")
+    baseline = metrics(ranks, config["evaluation"]["cutoffs"])
+    return {**baseline, "seconds": 0.0, "reused_from": run_id,
+            "reference_ranks_sha256": file_sha256(path)}, ranks
+
+
 def run_training(config, run_id, smoke=True, resume=False, category_head_init_dir=None):
     validate_config(config)
     output = run_directory(run_id)
@@ -277,9 +309,15 @@ def run_training(config, run_id, smoke=True, resume=False, category_head_init_di
     scheduler = scheduler_for(optimizer, math.ceil(len(train) / effective) * epochs, t["warmup_fraction"])
     scaler = torch.amp.GradScaler("cuda", enabled=dtype == torch.float16)
     if not resume:
+        reference_id = config["evaluation"].get("frozen_baseline_run_id")
+        encoder_settings = model.encoder.settings.to_dict()
+        if reference_id is not None:
+            baseline, ranks = reuse_frozen_validation(reference_id, config, data, valid, smoke, encoder_settings)
+            print(json.dumps({"phase": "frozen_valid_reused", "source_run_id": reference_id,
+                              "queries": len(valid)}), flush=True)
         output.mkdir(parents=True, exist_ok=False)
         write_json(output / "config.json", config)
-        write_json(output / "encoder_config.json", model.encoder.settings.to_dict())
+        write_json(output / "encoder_config.json", encoder_settings)
         write_json(output / "taxonomy.json", data.tree.description())
         write_json(output / "runtime.json", runtime_info())
         write_json(output / "splits.json", data.splits)
@@ -291,7 +329,8 @@ def run_training(config, run_id, smoke=True, resume=False, category_head_init_di
             target = output / "code" / path.relative_to(PROJECT_ROOT)
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(path, target)
-        baseline, ranks = evaluate(model, tokens, data, valid, dtype, "frozen_valid")
+        if reference_id is None:
+            baseline, ranks = evaluate(model, tokens, data, valid, dtype, "frozen_valid")
         np.save(output / "frozen_valid_ranks.npy", ranks)
         write_json(output / "frozen_valid.json", baseline)
         state = {"identity": identity, "epoch": 0, "next_position": 0, "step": 0,

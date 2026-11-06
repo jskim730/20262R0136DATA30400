@@ -298,6 +298,38 @@ class LoRATests(unittest.TestCase):
             self.assertFalse(torch.equal(fitted["model"]["category.trunk.0.bias"],
                                          initial["model"]["category.trunk.0.bias"]))
 
+    def test_frozen_full_reference_reused_after_interrupted_run(self):
+        cfg = deepcopy(self.config)
+        cfg["training"]["epochs"] = 1
+        data = SyntheticData(cfg)
+        root = self.root / "reference_runs"
+        with patch("review_matching.lora_training.TrainingData", return_value=data), \
+             patch("review_matching.lora_training.project_path", return_value=root):
+            with patch("review_matching.lora_training.batch_loss", side_effect=RuntimeError("stop after frozen")):
+                with self.assertRaisesRegex(RuntimeError, "stop after frozen"):
+                    run_training(cfg, "source", smoke=False)
+            source = root / "source"
+            self.assertFalse((source / "artifacts.json").exists())
+            faster = deepcopy(cfg)
+            faster["training"].update(microbatch_queries=4, encode_chunk_size=32)
+            faster["evaluation"]["frozen_baseline_run_id"] = "source"
+
+            def check_phase(model, tokens, data, queries, dtype, phase):
+                self.assertEqual(phase, "valid")
+                return evaluate(model, tokens, data, queries, dtype, phase)
+
+            with patch("review_matching.lora_training.evaluate", side_effect=check_phase):
+                result = run_training(faster, "reuse", smoke=False)
+                self.assertEqual(result["status"], "complete")
+                with self.assertRaisesRegex(ValueError, "validation queries"):
+                    run_training(faster, "wrong_scope", smoke=True)
+            target = root / "reuse"
+            np.testing.assert_array_equal(np.load(source / "frozen_valid_ranks.npy"),
+                                          np.load(target / "frozen_valid_ranks.npy"))
+            reference = json.loads((target / "frozen_valid.json").read_text())
+            self.assertEqual(reference["reused_from"], "source")
+            self.assertEqual(reference["seconds"], 0.0)
+
 
 if __name__ == "__main__":
     unittest.main()

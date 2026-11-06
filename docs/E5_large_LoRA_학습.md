@@ -117,6 +117,11 @@ BF16/SDPA의 실제 AWS 재현성은 GPU, PyTorch 버전에 따라 달라질 수
 완료한 run에서 평가나 export만 실행할 때는 노트북의 `RUN_ID`를 해당 이름으로 유지하고
 `RUN_TRAINING=False`를 설정한 뒤 필요한 평가/export 옵션을 켠다.
 
+같은 full 분할로 배치 설정을 바꿔 다시 시작할 때는 `FROZEN_BASELINE_RUN_ID`에
+이전 full run 이름을 넣는다. 초기 검증 파일을 남긴 run이면 학습이 중단됐어도 재사용할 수 있다.
+데이터, 검증 query, 인코더와 점수 계산 설정을 확인한 뒤 저장한 정답 순위에서 점수를 다시 계산한다.
+`frozen_valid_reused`가 나오면 초기 검색을 건너뛴 것이다. 학습 후 각 epoch의 검증은 그대로 실행한다.
+
 사전학습 head는 새 run을 시작할 때 한 번 불러온다. 체크포인트 해시, 학습 분할,
 E5 버전과 head 구조가 일치하면 가중치를 복원한 뒤 새 optimizer로 공동학습한다.
 `RESUME=True`일 때는 `last.pt`의 head와 optimizer 상태를 사용한다.
