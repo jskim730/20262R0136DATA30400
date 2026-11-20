@@ -1,0 +1,18 @@
+{
+  "submission_config": "configs/contriever_submission.json",
+  "bm25_config": "configs/bm25.json",
+  "candidate_depth": 100,
+  "fusion": {"dense_depth": 500, "bm25_depth": 500, "constant": 20, "bm25_weight": 0.2},
+  "evaluation": {
+    "stage2_archive": "runs/contriever_stage2_round1_stopped.tar.gz",
+    "stage2_archive_sha256": "53ad21b7bab69f92ccfa6b725c2fcc600f234f68ef9d94846b2dadaf432f8151",
+    "stage2_best_after_training": "validation_epoch_01_q08992.npz",
+    "stage2_final_saved": "validation_epoch_04_q18000.npz",
+    "lambdamart": {
+      "seed": 42, "folds": 5, "rounds": 80, "truncation_level": 105,
+      "learning_rate": 0.05, "num_leaves": 15, "min_data_in_leaf": 100,
+      "lambda_l2": 0, "max_bin": 255, "feature_fraction": 1
+    }
+  },
+  "smoke": {"queries": 4, "catalog": 128}
+}

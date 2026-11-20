@@ -1,0 +1,21 @@
+{
+  "seed": 42,
+  "bm25_pilot": "runs/query_category_bm25_pilot_20261109",
+  "lora_run": "runs/lora_e5_large_category_warm_full_05",
+  "encoder_run": "runs/lora_e5_large_category_warm_full_05_embeddings",
+  "depths": [2, 4],
+  "mix_weights": [0.1, 0.25, 0.5],
+  "confidence_thresholds": [0.0, 0.8],
+  "shuffle_control": true,
+  "category_template": "Product category: {path}",
+  "review_template": "Product category: {path}\n{review}",
+  "max_length": 512,
+  "precision": "auto",
+  "encode_batch": 16,
+  "query_chunk": 32,
+  "ranking_batch": 16,
+  "cpu_threads": 4,
+  "bootstrap_samples": 10000,
+  "minimum_cached_review_cosine": 0.995,
+  "smoke_queries_per_split": 8
+}

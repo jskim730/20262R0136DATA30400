@@ -1,0 +1,13 @@
+{
+  "seed": 42,
+  "source_run": "runs/lora_e5_large_category_warm_full_05",
+  "embedding_run": "runs/lora_e5_large_category_warm_full_05_embeddings",
+  "bm25_run": "runs/bm25_v3_fixed_20261104_full",
+  "output_dir": "runs/hard_negative_stage2_20261110",
+  "split_policy": "merge_outer_preserve_valid",
+  "aggregation": "top2",
+  "pool_depths": {"same_path": 20, "global_dense": 100, "bm25": 100},
+  "sampling": {"same_path": 4, "global_dense": 2, "bm25": 1},
+  "runtime": {"device": "cpu", "cpu_threads": 4, "batch_size": 32, "progress_every": 512},
+  "validation": {"unit_norm_atol": 0.00001, "cutoffs": [10, 50, 100, 200]}
+}

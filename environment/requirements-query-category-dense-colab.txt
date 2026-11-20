@@ -1,0 +1,4 @@
+# Keep Colab's CUDA PyTorch >= 2.6.
+transformers==4.57.1
+peft==0.17.1
+accelerate==1.15.0

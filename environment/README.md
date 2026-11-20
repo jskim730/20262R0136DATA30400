@@ -4,12 +4,9 @@ Local workspace utilities require Python 3.10+ and use the standard library.
 Encoder experiments use `requirements-encoder.txt` (Transformers and NumPy),
 with PyTorch >=2.6 supplied by the chosen GPU kernel. The setup notebook checks
 PyTorch/CUDA before installing and does not replace the kernel's PyTorch.
-The new self-contained `notebooks/03_e5_large_embeddings.ipynb` performs this setup,
-then GPU smoke/full encoding using `encoder_gpu.json`. Native BF16 is preferred
-on L4; token pooling, normalization and stored embeddings remain FP32. SDPA uses
-the supplied PyTorch, with no additional FlashAttention package. Actual CUDA
-batch/throughput/VRAM validation occurs on AWS, not in local CPU tests.
-Local CPU validation uses a project-only `.venv`; this is not an AWS validation.
+Use the selected PyTorch kernel for GPU smoke and throughput profiling.
+The Contriever MaxSim server uses `requirements-lora.txt`.
+See [Contriever MaxSim](../docs/Contriever_MaxSim_Curriculum.md).
 
 AWS MLP uses `requirements-mlp.txt` (NumPy; no LightGBM) with the kernel's
 CUDA PyTorch >=2.6 retained. Local LambdaMART uses `requirements-lambdamart.txt`

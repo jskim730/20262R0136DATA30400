@@ -41,32 +41,20 @@ python scripts/bm25.py --datasets train_gold --full
 `--full`만 지정하면 test CSV도 만든다. 기본 `--limit 32`는 전체 catalog를 쓰는 smoke 실행이다.
 튜닝은 수행하지 않았으며, 재실험은 새로운 run과 명시적인 전처리 데이터 기준선으로 진행한다.
 
-새 dense baseline은 **확정 전처리 데이터 + frozen E5-large-v2의 개별 리뷰 벡터**다.
-AWS에서는 [E5-large 임베딩 노트북](notebooks/03_e5_large_embeddings.ipynb)을 Run All 한다.
-환경 검사·필요한 의존성 설치·32행 smoke·GPU batch 측정·전체 인코딩·결과 검증을 포함한다.
-catalog는 `[50000,1024]`, 리뷰는 `[N,5,1024]`로 저장한다. max/top2/top3/mean 선택은 후속 실험이다.
-호환성용 정규화 평균 `queries.npy`도 저장하지만 집계 방식을 확정한 것은 아니다.
-기존 Base/BGE 노트북과 config는 재현·비교용으로 보존한다.
+## Contriever 검색과 평가
 
-확정 전처리 데이터의 E5-large 전체 임베딩은 AWS에서 생성해 로컬 검증까지 완료했다.
-같은 벡터의 mean/max/top2/top3 전체 개발 비교도 완료했으며,
-[비교 보고서](reports/dense_e5_large_20261105.md)에 결과와 검증 기록이 있다.
-현재 제공한 run을 사용하면 재인코딩이 필요 없고, LTR 후보 캐시는 새 벡터로 생성해야 한다.
-기존 raw 임베딩·캐시·학습 결과·제출 CSV는 과거 실험으로 보존하며 새 실험 입력으로 재사용하지 않는다.
-
-새 환경에서 임베딩을 재현할 때의 명령은 다음과 같다.
+새 학습 경로는 `data/processed/contriever/`와 Contriever MaxSim을 사용한다.
+Contriever 토크나이저로 생성한 catalog, train_gold, test_queries는 기존 출력과 해시가 일치한다.
+[전처리 검증](reports/preprocessing_contriever_20261114.md)과 [MaxSim 실행 안내](docs/Contriever_MaxSim_Curriculum.md)를 참고한다.
 
 ```bash
-python scripts/encode.py --config configs/encoder_e5_large_v2.json --gpu-config configs/encoder_gpu.json --full --run-id encoder_e5_large_processed
+python scripts/contriever_maxsim_server.py --check-data
+python scripts/zeroshot_biencoder.py --check-data --models contriever
 ```
 
-L4에서는 native BF16을 자동 선택하며 pooling/저장은 FP32다. 실제 정밀도와 길이 구간별
-처리량·batch/VRAM 측정은 run에 기록한다. FP32 비교는 GPU config의 precision을 바꾼 별도 run으로 한다.
-이후 dense/LTR 기본 config는 `encoder_e5_large_processed`의 `encoder_artifacts.json`을 검증한다.
-후보 생성·MLP 학습과 검색 집계 방식 비교는 이번 임베딩 노트북에서 실행하지 않는다.
-[Dense 실행 안내](docs/Dense_검색_실행방법.md), [LTR 실행 안내](docs/LTR_실험과_AWS_실행.md),
-[AWS 시작 안내](docs/AWS_작업_시작하기.md)를 참고한다. 새 E5-large 벡터의 MLP 학습은 아직 실행하지 않았다.
-`scripts/run_final.sh`는 아직 최종 제출 재현용으로 구현되지 않았다. GitHub/Kaggle 업로드는 사용자가 한다.
+E5 v2와 Qwen reranker 실험 결과를 보존한다. 기존 E5 벡터, 체크포인트와 설정은 LTR 및 후보 분석에서 참조한다.
+[Qwen 파일럿 결과](reports/qwen_zeroshot_v2_pilot_20261109.md)를 참고한다.
+`scripts/run_final.sh`는 최종 제출용으로 남겨 둔 진입점이다. GitHub와 Kaggle 업로드는 사용자가 한다.
 
 과거 성능 기록은 입력 조건과 함께 보존한다. 로컬 개발/OOF 지표는 Kaggle 점수가 아니다.
 
@@ -74,13 +62,15 @@ L4에서는 native BF16을 자동 선택하며 pooling/저장은 FP32다. 실제
 |---|---:|---:|---|
 | raw / tuned BM25 | 0.39410 | 0.41957 | [BM25](reports/bm25_kaggle_20261103.md) |
 | 초기 cleaning / 같은 BM25 | 0.39530 | 0.42088 | [cleaning](reports/bm25_cleaned_kaggle_20261104.md) |
-| 확정 전처리 / 같은 BM25 | 0.39675 | 미측정 | [고정 파라미터 비교](reports/bm25_v3_fixed_20261104.md) |
-| 확정 전처리 / frozen E5-large Top-2 | 0.49105 | 미측정 | [집계 비교](reports/dense_e5_large_20261105.md) |
+| 확정 전처리 / 같은 BM25 | 0.39675 | 0.42149 | [고정 파라미터 비교](reports/bm25_v3_fixed_20261104.md) |
+| 확정 전처리 / frozen E5-large Top-2 | 0.49105 | 0.51082 | [집계 비교](reports/dense_e5_large_20261105.md) |
+| 확정 전처리 / E5-large LoRA Top-3 | 0.61340 | 0.62856 | [제출 기록](reports/submissions_processed_20261106.md) |
+| 확정 전처리 / LoRA Top-3 80% + BM25 20%, 쿼리별 Min-Max | 0.65720 | **0.66602** | [제출 기록](reports/submissions_processed_20261106.md) |
 | raw / frozen E5 Top-2 | 0.47495 | 0.49561 | [Dense](reports/dense_kaggle_20261104.md) |
 | raw / LambdaMART 15 leaves | 0.54805 (5-fold OOF) | 미측정 | [LTR](reports/lambdamart_cpu_20261104.md) |
 
 2026-11-06 확정 전처리 BM25와 E5-large Top-2의 전체 테스트 제출 CSV를 생성·검증했다.
-[제출 파일과 재현 명령](reports/submissions_processed_20261106.md)을 참고한다. 두 조건의 Kaggle 점수는 아직 미측정이다.
+[제출 기록](reports/submissions_processed_20261106.md)에 각 CSV의 해시, 재현 명령, 사용자 보고 Kaggle 점수를 연결했다.
 
 과거 개발 단계 코드·config·manifest는 `runs/preprocessing_transition_20261104/`에 보관했다.
 현재 전처리를 실행할 때 이 보관본이나 이전 버전 데이터는 필요 없다.
@@ -210,15 +200,18 @@ BM25의 첫 전체 실행은 작은 요약을 `reports/experiments.csv`에 수�
 과제 규칙은 [검토 문서](review/과제_요구사항과_데이터_검토.md)에 있다.
 리뷰 원문·요약·재작성본은 외부 LLM에 보내지 않는다.
 
-## E5-large LoRA 파인튜닝
+## DeBERTa query category 분류와 SSL
 
-`notebooks/06_e5_large_lora.ipynb`은 리뷰 Top-2 상품 검색의 listwise loss와 부모 조건부
-카테고리 보조 MLP를 함께 학습한다. `configs/lora_e5_large.json`에서 head/LoRA/loss/batch를
-설정하고, `category.enabled=false`로 LoRA 단독 비교를 실행할 수 있다.
-기본 실행은 32-query smoke이며 전체 학습은 새 run ID와 full 설정을 사용한다.
-기존 frozen/LTR run을 덮어쓰지 않는다.
+`notebooks/12_query_category_deberta_ssl_colab.ipynb`에서 리뷰 5개만으로 category path를 예측한다.
+DeBERTa-v3-large 계층 분류기를 18,000 train / 2,000 validation으로 학습하고,
+미라벨 query 19,858개에 pseudo-labeling과 consistency 학습을 적용한다.
+validation은 체크포인트·round 선택용 개발 데이터이며 독립 holdout 결과가 아니다.
 
-로컬 `python scripts/lora.py prepare`로 만든 `runs/lora_e5_large_prepared/`를 AWS로 옮기면
-기존 임베딩 전체를 다시 업로드할 필요가 없다. 데이터 원본/전처리 파일은 별도로 필요하다.
-실행 순서, 선택한 head의 근거, 분할, checkpoint 재개와 결과 다운로드는
-[LoRA 학습 안내](docs/E5_large_LoRA_학습.md)에 정리했다.
+로컬 `scripts/prepare_query_category_ssl_colab.py`로 생성한 `runs/query_category_ssl_colab_upload.zip`을
+Drive에 올린 뒤 smoke/full 순서로 실행한다. 설정, 재개와 query 예측 export는
+[Query SSL 안내](docs/Query_category_SSL_Colab.md)에 정리했다.
+
+## 기존 dense query category 진단
+
+동결 E5 retrieval LoRA에서 category를 입력 앞에 붙이거나 벡터를 혼합한 결과는
+[비교 보고서](reports/query_category_dense_v1_analysis_20261110.md)에 남아 있다.

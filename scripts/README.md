@@ -18,16 +18,15 @@ project root. Scripts never push to GitHub or upload Kaggle submissions.
   staged tuning with hash-checked resume. No new tuning is part of finalization.
   `check_bm25_interaction.py` uses explicit plans; historical plans need new
   compatible processed-input references before reuse.
-- `encode.py --config configs/encoder_e5_large_v2.json --gpu-config configs/encoder_gpu.json
-  --full --run-id encoder_e5_large_processed`:
-  create fresh processed embeddings and a verified `encoder_artifacts.json`.
-  `--limit 32` is encoder-only smoke. Measured GPU execution preserves per-review
-  vectors, chooses native BF16/FP32 and profiles safe batches by length. It stores
-  FP32 arrays in source order and a compatibility mean, without choosing a final
-  aggregation. Omit `--gpu-config` for the original fixed-batch Base/BGE path;
-  that path also supports `--query-mode concat` as a separate comparison.
+- `contriever_maxsim_server.py --check-data`: verify the Contriever data,
+  split and BM25 mining inputs before training.
+- `zeroshot_biencoder.py --check-data`: verify inputs and split for frozen
+  evaluation. Use `--config configs/zeroshot_biencoder_e5_v1.json` for E5 v1.
+- `encode.py --config <encoder-config> --limit 32`: smoke-test a configured
+  encoder. Full runs save a verified `encoder_artifacts.json`. With a GPU
+  config, measured batching preserves per-review FP32 vectors.
 - `dense.py --full`: compare mean/max/top2/medoid with source-verified processed
-  vectors. Re-encode first; the default config expects `encoder_e5_large_processed`.
+  vectors. The historical default uses the retained `encoder_e5_large_processed` run.
 - `submit_dense.py`, `check_dense_lengths.py`, `check_dense_topm.py`: configurable
   submission/diagnostic tools. Their dated default plans describe historical raw
   runs and require new compatible configs/artifacts for current data.
@@ -35,6 +34,10 @@ project root. Scripts never push to GitHub or upload Kaggle submissions.
   `mlp.py`/`run_mlp.sh` select MLP-only AWS conditions; `lambdamart.py` selects
   local CPU LambdaMART. Regenerate processed embeddings/caches first; old caches
   are rejected. `compare_ltr.py export|compare` checks identical cache/split identity.
+- `review_memory.py --base-csv <test-submission.csv> --run-id <new-ID>`: add the gold
+  product of each test query's most similar labeled query (review TF-IDF) at rank 10
+  when absent. CPU, NumPy/SciPy only (`environment/requirements-review-memory.txt`).
+  `--dev-run` measures the cost on a BM25-layout ranking. See `docs/Review_memory_리뷰기억.md`.
 - `check_environment.py`, `setup_environment.sh`: inspect interpreter, optional
   PyTorch/CUDA, Git revision and disk. Setup does not install packages.
 - `package_for_aws.py`: produce a code-only ZIP under `dist/`; no data, vectors,
@@ -46,10 +49,3 @@ Notebook subprocesses should use `sys.executable`; shell wrappers accept
 `PYTHON_BIN` so execution uses the selected kernel. Historical development-stage
 cleaning/diagnostic entry points are archived with their configs in
 `runs/preprocessing_transition_20261104/legacy_code.zip`.
-
-- `lora.py prepare|train|evaluate|export`: shared E5-large LoRA + optional
-  conditional category auxiliary head. Training defaults to smoke; `--full`
-  enables the full training fold, `--resume` restores an unchanged run at its
-  last saved optimizer update. `evaluate` uses the selected checkpoint on the
-  outer fold; `export` re-encodes catalog/train/test into a new vector folder.
-  It does not train the cross-encoder or generate a Kaggle submission.

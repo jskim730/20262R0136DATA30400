@@ -1,0 +1,15 @@
+{
+  "training": {
+    "precision": "float32",
+    "microbatch": 2,
+    "evaluation_batch": 2
+  },
+  "continuous": {
+    "max_epochs": 40,
+    "early_stopping_patience": 8,
+    "lr_patience": 3,
+    "lr_factor": 0.5,
+    "minimum_lr_multiplier": 0.25
+  },
+  "restart_lr_multiplier": 2.0
+}

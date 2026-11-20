@@ -1,0 +1,19 @@
+{
+  "split": {"folds": 5, "validation_fraction": 0.1, "seed": 42, "fold": 0},
+  "max_length": 512,
+  "product_fields": ["title", "store", "features", "description"],
+  "review_counts": [2, 3],
+  "bootstrap_samples": 10000,
+  "models": {
+    "e5_v1": {
+      "model_id": "intfloat/e5-large",
+      "revision": "4dc6d853a804b9c8886ede6dda8a073b7dc08a81",
+      "pooling": "mean",
+      "normalize": true,
+      "query_prefix": "query: ",
+      "passage_prefix": "passage: ",
+      "pair_title": false,
+      "use_safetensors": true
+    }
+  }
+}

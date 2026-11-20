@@ -1,0 +1,35 @@
+{
+  "split": {"folds": 5, "validation_fraction": 0.1, "seed": 42, "fold": 0},
+  "max_length": 512,
+  "product_fields": ["title", "store", "features", "description"],
+  "review_counts": [2, 3],
+  "bootstrap_samples": 10000,
+  "models": {
+    "simlm": {
+      "model_id": "intfloat/simlm-base-msmarco-finetuned",
+      "revision": "d7c349172a8b3dad9dbf108b8e2bfb968bbbf106",
+      "pooling": "cls",
+      "normalize": true,
+      "pair_title": true,
+      "use_safetensors": false
+    },
+    "contriever": {
+      "model_id": "facebook/contriever-msmarco",
+      "revision": "abe8c1493371369031bcb1e02acb754cf4e162fa",
+      "pooling": "mean",
+      "normalize": false,
+      "pair_title": false,
+      "use_safetensors": false
+    },
+    "cotmae": {
+      "model_id": "caskcsg/cotmae_base_msmarco_retriever",
+      "revision": "main",
+      "tokenizer_id": "google-bert/bert-base-uncased",
+      "tokenizer_revision": "86b5e0934494bd15c9632b12f734a8a67f723594",
+      "pooling": "cls",
+      "normalize": false,
+      "pair_title": false,
+      "use_safetensors": null
+    }
+  }
+}

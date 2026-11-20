@@ -143,6 +143,17 @@ class EncoderTests(unittest.TestCase):
         _, old_stats = model.encode(texts, "query")
         self.assertEqual(token_statistics(lengths, 16), old_stats)
 
+    def test_prepared_pairs_keep_segments_and_native_truncation(self):
+        tokenizer = self.encoder().tokenizer
+        titles = ["red box", "blue table", "metal"]
+        bodies = ["metal box " * 20, "", "small table " * 20]
+        features, lengths = prepare_texts(tokenizer, titles, "", 16, 2, text_pairs=bodies)
+        native = tokenizer(titles, text_pair=bodies, truncation=True, max_length=16)
+        self.assertEqual(features, dict(native))
+        self.assertEqual((lengths > 16).tolist(), [True, False, True])
+        self.assertEqual(features["input_ids"][0][-1], tokenizer.sep_token_id)
+        self.assertIn(1, features["token_type_ids"][0])
+
     def test_bucketed_inference_restores_all_review_positions(self):
         model = self.encoder(attention_implementation="sdpa")
         texts = query_texts(self.rows, "per_review") + ["small metal box " * 30]
