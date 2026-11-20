@@ -1,0 +1,649 @@
+{
+  "date_kst": "2026-11-10",
+  "result_zip_sha256": "844799281fa934f989d14f013e1c318240d6b67d0acc774b6f7c38c76b875b45",
+  "validation": {
+    "count": 2000,
+    "classes": [
+      13,
+      38,
+      136,
+      500
+    ],
+    "scope": "Development validation used for epoch, round, and fitted-threshold selection."
+  },
+  "checks": {
+    "zip_crc_and_file_hashes": true,
+    "seven_supplied_originals": true,
+    "canonical_processed_sources_and_bundle": true,
+    "review_only_input_equality": true,
+    "stratified_split_reproduced": true,
+    "runtime_code_and_run_identity": true,
+    "stage_identities": true,
+    "all_three_metrics_and_per_class_recomputed": true,
+    "pseudo_hashes_counts_distributions": true,
+    "full_export_rows_json_receipt": true
+  },
+  "stages": {
+    "supervised": {
+      "metrics": {
+        "top1": 0.6305,
+        "top3": 0.839,
+        "macro_precision": 0.4941885075767692,
+        "macro_f1": 0.4584754144130112,
+        "macro_recall_present_classes": 0.47472807017543855,
+        "represented_classes": 500,
+        "prefix_top1": [
+          0.9565,
+          0.866,
+          0.7905,
+          0.6305
+        ],
+        "nll": 1.4741765260696411,
+        "ece_10_bins": 0.10999609545990827,
+        "precision_policies_fitted_on_validation": [
+          {
+            "target": 0.9,
+            "threshold": 0.6183345913887024,
+            "accepted": 713,
+            "coverage": 0.3565,
+            "observed_precision": 0.9004207573632539
+          },
+          {
+            "target": 0.95,
+            "threshold": 0.8073456287384033,
+            "accepted": 406,
+            "coverage": 0.203,
+            "observed_precision": 0.9507389162561576
+          },
+          {
+            "target": 0.97,
+            "threshold": 0.8821455240249634,
+            "accepted": 268,
+            "coverage": 0.134,
+            "observed_precision": 0.9701492537313433
+          }
+        ],
+        "policy_scope": "Thresholds fitted and measured on this validation set; no independent precision guarantee.",
+        "queries": 2000,
+        "fixed_confidence_policies": [
+          {
+            "threshold": 0.5,
+            "accepted": 944,
+            "coverage": 0.472,
+            "observed_precision": 0.840042372881356
+          },
+          {
+            "threshold": 0.7,
+            "accepted": 597,
+            "coverage": 0.2985,
+            "observed_precision": 0.9112227805695142
+          },
+          {
+            "threshold": 0.8,
+            "accepted": 417,
+            "coverage": 0.2085,
+            "observed_precision": 0.9448441247002398
+          },
+          {
+            "threshold": 0.9,
+            "accepted": 232,
+            "coverage": 0.116,
+            "observed_precision": 0.9698275862068966
+          },
+          {
+            "threshold": 0.95,
+            "accepted": 121,
+            "coverage": 0.0605,
+            "observed_precision": 0.9752066115702479
+          },
+          {
+            "threshold": 0.99,
+            "accepted": 18,
+            "coverage": 0.009,
+            "observed_precision": 1.0
+          }
+        ]
+      },
+      "best_epoch": 5,
+      "seconds": 6593.604969618001,
+      "successful_updates": 2812,
+      "skipped_updates": 3,
+      "ssl_backward_examples": 0,
+      "gradient_verified": true,
+      "support_bands": {
+        "2_to_3_validation_examples_per_class": {
+          "queries": 850,
+          "accuracy": 0.4329411764705882
+        },
+        "4_to_7": {
+          "queries": 200,
+          "accuracy": 0.575
+        },
+        "8_or_more": {
+          "queries": 950,
+          "accuracy": 0.8189473684210526
+        }
+      },
+      "history": [
+        {
+          "epoch": 1,
+          "top1": 0.391,
+          "top3": 0.584,
+          "macro_f1": 0.10876477017399405,
+          "nll": 2.5882434844970703,
+          "ece_10_bins": 0.0972494193017483
+        },
+        {
+          "epoch": 2,
+          "top1": 0.5235,
+          "top3": 0.756,
+          "macro_f1": 0.27869877775695623,
+          "nll": 1.8768349885940552,
+          "ece_10_bins": 0.11536057825759052
+        },
+        {
+          "epoch": 3,
+          "top1": 0.5755,
+          "top3": 0.8095,
+          "macro_f1": 0.3672601052940994,
+          "nll": 1.6403268575668335,
+          "ece_10_bins": 0.10087774678319693
+        },
+        {
+          "epoch": 4,
+          "top1": 0.608,
+          "top3": 0.8385,
+          "macro_f1": 0.42390911640737683,
+          "nll": 1.514151930809021,
+          "ece_10_bins": 0.09889667956903579
+        },
+        {
+          "epoch": 5,
+          "top1": 0.6305,
+          "top3": 0.839,
+          "macro_f1": 0.4584754144130112,
+          "nll": 1.4741765260696411,
+          "ece_10_bins": 0.10999609545990827
+        }
+      ]
+    },
+    "ssl_01": {
+      "metrics": {
+        "top1": 0.649,
+        "top3": 0.8475,
+        "macro_precision": 0.5213019975997827,
+        "macro_f1": 0.4868805045939643,
+        "macro_recall_present_classes": 0.504421052631579,
+        "represented_classes": 500,
+        "prefix_top1": [
+          0.9565,
+          0.8685,
+          0.798,
+          0.649
+        ],
+        "nll": 1.3845630884170532,
+        "ece_10_bins": 0.08917025259137154,
+        "precision_policies_fitted_on_validation": [
+          {
+            "target": 0.9,
+            "threshold": 0.627188503742218,
+            "accepted": 805,
+            "coverage": 0.4025,
+            "observed_precision": 0.9006211180124224
+          },
+          {
+            "target": 0.95,
+            "threshold": 0.8233475685119629,
+            "accepted": 464,
+            "coverage": 0.232,
+            "observed_precision": 0.9504310344827587
+          },
+          {
+            "target": 0.97,
+            "threshold": 0.9253777861595154,
+            "accepted": 239,
+            "coverage": 0.1195,
+            "observed_precision": 0.9707112970711297
+          }
+        ],
+        "policy_scope": "Thresholds fitted and measured on this validation set; no independent precision guarantee.",
+        "queries": 2000,
+        "fixed_confidence_policies": [
+          {
+            "threshold": 0.5,
+            "accepted": 1082,
+            "coverage": 0.541,
+            "observed_precision": 0.8308687615526802
+          },
+          {
+            "threshold": 0.7,
+            "accepted": 683,
+            "coverage": 0.3415,
+            "observed_precision": 0.9150805270863837
+          },
+          {
+            "threshold": 0.8,
+            "accepted": 507,
+            "coverage": 0.2535,
+            "observed_precision": 0.9408284023668639
+          },
+          {
+            "threshold": 0.9,
+            "accepted": 297,
+            "coverage": 0.1485,
+            "observed_precision": 0.9663299663299664
+          },
+          {
+            "threshold": 0.95,
+            "accepted": 178,
+            "coverage": 0.089,
+            "observed_precision": 0.9775280898876404
+          },
+          {
+            "threshold": 0.99,
+            "accepted": 35,
+            "coverage": 0.0175,
+            "observed_precision": 1.0
+          }
+        ]
+      },
+      "best_epoch": 2,
+      "seconds": 2700.352339068,
+      "successful_updates": 1122,
+      "skipped_updates": 4,
+      "ssl_backward_examples": 392,
+      "gradient_verified": true,
+      "support_bands": {
+        "2_to_3_validation_examples_per_class": {
+          "queries": 850,
+          "accuracy": 0.46705882352941175
+        },
+        "4_to_7": {
+          "queries": 200,
+          "accuracy": 0.59
+        },
+        "8_or_more": {
+          "queries": 950,
+          "accuracy": 0.8242105263157895
+        }
+      },
+      "history": [
+        {
+          "epoch": 1,
+          "top1": 0.6365,
+          "top3": 0.839,
+          "macro_f1": 0.47000706600101566,
+          "nll": 1.428510308265686,
+          "ece_10_bins": 0.0909677972793579
+        },
+        {
+          "epoch": 2,
+          "top1": 0.649,
+          "top3": 0.8475,
+          "macro_f1": 0.4868805045939643,
+          "nll": 1.3845630884170532,
+          "ece_10_bins": 0.08917025259137154
+        }
+      ]
+    },
+    "ssl_02": {
+      "metrics": {
+        "top1": 0.663,
+        "top3": 0.8545,
+        "macro_precision": 0.5395176536607696,
+        "macro_f1": 0.5074825178471105,
+        "macro_recall_present_classes": 0.5259473684210526,
+        "represented_classes": 500,
+        "prefix_top1": [
+          0.9585,
+          0.878,
+          0.8125,
+          0.663
+        ],
+        "nll": 1.3309822082519531,
+        "ece_10_bins": 0.0697301733791828,
+        "precision_policies_fitted_on_validation": [
+          {
+            "target": 0.9,
+            "threshold": 0.6415703892707825,
+            "accepted": 877,
+            "coverage": 0.4385,
+            "observed_precision": 0.9007981755986317
+          },
+          {
+            "target": 0.95,
+            "threshold": 0.8251294493675232,
+            "accepted": 531,
+            "coverage": 0.2655,
+            "observed_precision": 0.9510357815442562
+          },
+          {
+            "target": 0.97,
+            "threshold": 0.8975678086280823,
+            "accepted": 370,
+            "coverage": 0.185,
+            "observed_precision": 0.9702702702702702
+          }
+        ],
+        "policy_scope": "Thresholds fitted and measured on this validation set; no independent precision guarantee.",
+        "queries": 2000,
+        "fixed_confidence_policies": [
+          {
+            "threshold": 0.5,
+            "accepted": 1161,
+            "coverage": 0.5805,
+            "observed_precision": 0.834625322997416
+          },
+          {
+            "threshold": 0.7,
+            "accepted": 762,
+            "coverage": 0.381,
+            "observed_precision": 0.910761154855643
+          },
+          {
+            "threshold": 0.8,
+            "accepted": 582,
+            "coverage": 0.291,
+            "observed_precision": 0.9398625429553265
+          },
+          {
+            "threshold": 0.9,
+            "accepted": 360,
+            "coverage": 0.18,
+            "observed_precision": 0.9694444444444444
+          },
+          {
+            "threshold": 0.95,
+            "accepted": 221,
+            "coverage": 0.1105,
+            "observed_precision": 0.9683257918552036
+          },
+          {
+            "threshold": 0.99,
+            "accepted": 58,
+            "coverage": 0.029,
+            "observed_precision": 1.0
+          }
+        ]
+      },
+      "best_epoch": 2,
+      "seconds": 2723.941406867001,
+      "successful_updates": 1123,
+      "skipped_updates": 3,
+      "ssl_backward_examples": 660,
+      "gradient_verified": true,
+      "support_bands": {
+        "2_to_3_validation_examples_per_class": {
+          "queries": 850,
+          "accuracy": 0.4894117647058824
+        },
+        "4_to_7": {
+          "queries": 200,
+          "accuracy": 0.61
+        },
+        "8_or_more": {
+          "queries": 950,
+          "accuracy": 0.8294736842105264
+        }
+      },
+      "history": [
+        {
+          "epoch": 1,
+          "top1": 0.6495,
+          "top3": 0.85,
+          "macro_f1": 0.48678360639934815,
+          "nll": 1.3665226697921753,
+          "ece_10_bins": 0.06893104914575814
+        },
+        {
+          "epoch": 2,
+          "top1": 0.663,
+          "top3": 0.8545,
+          "macro_f1": 0.5074825178471105,
+          "nll": 1.3309822082519531,
+          "ece_10_bins": 0.0697301733791828
+        }
+      ]
+    }
+  },
+  "paired_comparisons": {
+    "supervised_to_ssl_01": {
+      "new_hits": 61,
+      "lost_hits": 24,
+      "delta": 0.0185,
+      "paired_bootstrap_95_interval": [
+        0.0095,
+        0.0275
+      ],
+      "bootstrap_samples": 20000,
+      "scope": "Descriptive selected-checkpoint development comparison; no selection correction or causal SSL attribution."
+    },
+    "ssl_01_to_ssl_02": {
+      "new_hits": 55,
+      "lost_hits": 27,
+      "delta": 0.014,
+      "paired_bootstrap_95_interval": [
+        0.0055,
+        0.023
+      ],
+      "bootstrap_samples": 20000,
+      "scope": "Descriptive selected-checkpoint development comparison; no selection correction or causal SSL attribution."
+    },
+    "supervised_to_ssl_02": {
+      "new_hits": 101,
+      "lost_hits": 36,
+      "delta": 0.0325,
+      "paired_bootstrap_95_interval": [
+        0.021,
+        0.044
+      ],
+      "bootstrap_samples": 20000,
+      "scope": "Descriptive selected-checkpoint development comparison; no selection correction or causal SSL attribution."
+    }
+  },
+  "pseudo_rounds": [
+    {
+      "accepted": 217,
+      "queries": 19858,
+      "coverage": 0.010927585859603182,
+      "confidence_threshold": 0.95,
+      "stage": "ssl_01",
+      "accepted_classes": 21,
+      "top10_class_share": 0.7004608294930875
+    },
+    {
+      "accepted": 364,
+      "queries": 19858,
+      "coverage": 0.018330144022560176,
+      "confidence_threshold": 0.95,
+      "stage": "ssl_02",
+      "accepted_classes": 33,
+      "top10_class_share": 0.5686813186813187
+    }
+  ],
+  "export_confidence": {
+    "train": {
+      "queries": 18000,
+      "quantiles": {
+        "p10": 0.26778169572353366,
+        "p25": 0.4144854471087456,
+        "p50": 0.6338268220424652,
+        "p75": 0.858441948890686,
+        "p90": 0.9565013289451599,
+        "p95": 0.9809084445238113,
+        "p99": 0.9957361781597137
+      },
+      "accepted": {
+        "0.5": 11726,
+        "0.7": 7717,
+        "0.8": 5792,
+        "0.9": 3422,
+        "0.95": 1998,
+        "0.99": 468
+      }
+    },
+    "valid": {
+      "queries": 2000,
+      "quantiles": {
+        "p10": 0.24574267566204072,
+        "p25": 0.37692420929670334,
+        "p50": 0.5776576101779938,
+        "p75": 0.8394920080900192,
+        "p90": 0.9570456087589264,
+        "p95": 0.9829011470079422,
+        "p99": 0.995928715467453
+      },
+      "accepted": {
+        "0.5": 1161,
+        "0.7": 762,
+        "0.8": 582,
+        "0.9": 360,
+        "0.95": 221,
+        "0.99": 58
+      }
+    },
+    "unlabeled": {
+      "queries": 19858,
+      "quantiles": {
+        "p10": 0.19997556507587433,
+        "p25": 0.29913777858018875,
+        "p50": 0.4566374570131302,
+        "p75": 0.6621139496564865,
+        "p90": 0.8378107368946075,
+        "p95": 0.9141580998897553,
+        "p99": 0.9818615567684174
+      },
+      "accepted": {
+        "0.5": 8620,
+        "0.7": 4231,
+        "0.8": 2562,
+        "0.9": 1164,
+        "0.95": 540,
+        "0.99": 99
+      }
+    }
+  },
+  "train_in_sample_metrics": {
+    "top1": 0.7651111111111111,
+    "top3": 0.9311666666666667,
+    "nll": 0.891398549079895,
+    "macro_f1": 0.6779742314071197
+  },
+  "export_vs_stage_validation": {
+    "different_probability_rows": 11,
+    "max_log_probability_difference": 0.04198265075683594,
+    "max_probability_difference": 0.0013601481914520264,
+    "top1_changes": 0,
+    "top3_changes": 0,
+    "interpretation": "Separate FP16 inference passes use length-sorted batches of different populations; small numerical differences are compatible with that. Cause not independently rerun without weights."
+  },
+  "marginal_prefix_diagnostic": {
+    "1": {
+      "accuracy": 0.956,
+      "fixed_gates": [
+        {
+          "threshold": 0.8,
+          "accepted": 1877,
+          "coverage": 0.9385,
+          "precision": 0.9781566329248801
+        },
+        {
+          "threshold": 0.9,
+          "accepted": 1798,
+          "coverage": 0.899,
+          "precision": 0.982202447163515
+        },
+        {
+          "threshold": 0.95,
+          "accepted": 1705,
+          "coverage": 0.8525,
+          "precision": 0.9859237536656892
+        }
+      ]
+    },
+    "2": {
+      "accuracy": 0.8715,
+      "fixed_gates": [
+        {
+          "threshold": 0.8,
+          "accepted": 1565,
+          "coverage": 0.7825,
+          "precision": 0.9514376996805112
+        },
+        {
+          "threshold": 0.9,
+          "accepted": 1380,
+          "coverage": 0.69,
+          "precision": 0.9652173913043478
+        },
+        {
+          "threshold": 0.95,
+          "accepted": 1150,
+          "coverage": 0.575,
+          "precision": 0.9739130434782609
+        }
+      ]
+    },
+    "3": {
+      "accuracy": 0.807,
+      "fixed_gates": [
+        {
+          "threshold": 0.8,
+          "accepted": 1225,
+          "coverage": 0.6125,
+          "precision": 0.9469387755102041
+        },
+        {
+          "threshold": 0.9,
+          "accepted": 978,
+          "coverage": 0.489,
+          "precision": 0.9642126789366053
+        },
+        {
+          "threshold": 0.95,
+          "accepted": 712,
+          "coverage": 0.356,
+          "precision": 0.9747191011235955
+        }
+      ]
+    },
+    "4": {
+      "accuracy": 0.663,
+      "fixed_gates": [
+        {
+          "threshold": 0.8,
+          "accepted": 582,
+          "coverage": 0.291,
+          "precision": 0.9398625429553265
+        },
+        {
+          "threshold": 0.9,
+          "accepted": 360,
+          "coverage": 0.18,
+          "precision": 0.9694444444444444
+        },
+        {
+          "threshold": 0.95,
+          "accepted": 221,
+          "coverage": 0.1105,
+          "precision": 0.9683257918552036
+        }
+      ]
+    }
+  },
+  "limitations": [
+    "No model weights in returned archive: checkpoint hash consistency only, no independent encoder inference or training reproduction.",
+    "SSL stages also perform four additional supervised epochs with new optimizer/scheduler stages; no matched supervised-only control.",
+    "Train predictions are in-sample; validation selected epochs/rounds; test is transductive and has no gold labels.",
+    "No retrieval evaluation with the new classifier; prior frozen-input experiments do not test category-conditioned retriever training."
+  ],
+  "decision": {
+    "continue_query_category_research": true,
+    "next": "One bounded matched supervised-only versus SSL continuation from the same current best checkpoint; no backbone switch.",
+    "why": "All stages select their last epoch and validation NLL keeps falling. Insufficient evidence for a plateau or intrinsic labeling limit.",
+    "ssl": "Keep threshold 0.95 for the causal continuation comparison; do not blindly lower it using validation precision as a test guarantee.",
+    "budget": "First two extra epochs per branch; extend both by another matched two-epoch block only if at least one improves the current best. Maximum four per branch. Match optimizer resets, schedules, updates, seed, split and labeled batches. Current best preserved as fallback.",
+    "stop_rule": "Use existing lexicographic selection (Top-1, -NLL). If neither branch beats current best (0.663, -1.3309822082519531) after the first matched block, stop classifier expansion. Do not keep adding SSL rounds beyond this bounded comparison.",
+    "retrieval_gate": "Before scaling category-conditioned retriever training, compare against an equal-budget retrieval-only control with classifier/retriever label exposure audited. Broad prefixes/soft probabilities remain candidates, not proven retrieval gains."
+  }
+}

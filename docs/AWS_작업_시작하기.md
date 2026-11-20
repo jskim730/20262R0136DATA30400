@@ -92,10 +92,7 @@ AWS 학습 kernel이 Python 3.10이면 그 kernel은 유지하고 별도 Python 
 
 프로젝트 내부 `notebooks/`에서 연다. 각 notebook은 프로젝트 루트를 자동으로 찾는다.
 
-**이번 E5-large baseline은 `03_e5_large_embeddings.ipynb` 하나를 Run All 한다.**
-환경 준비·실제 GPU smoke·길이별 batch 측정·전체 인코딩·저장 검증을 포함하므로
-아래 기존 02/03은 선행 실행하지 않아도 된다. 두 노트북은 Base/BGE 비교 재현용으로 보존한다.
-[E5-large 실행 안내](E5_large_AWS_임베딩.md)를 참고한다.
+아래는 공통 인코더 준비 순서다. Contriever 학습은 [별도 서버 실행 안내](Contriever_MaxSim_Curriculum.md)를 따른다.
 
 | 순서 | 파일 | 하는 일 |
 |---|---|---|

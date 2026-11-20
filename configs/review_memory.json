@@ -1,0 +1,8 @@
+{
+  "token_pattern": "[a-z0-9]{2,}",
+  "min_df": 2,
+  "max_df_fraction": 0.05,
+  "chunk": 500,
+  "slots": 1,
+  "min_similarity": 0.0
+}

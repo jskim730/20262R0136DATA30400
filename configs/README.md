@@ -22,25 +22,14 @@ raw-input scores. Historical runs include immutable config/code/data provenance.
 Dated interaction plans remain historical and must be copied with new compatible
 references before a new experiment.
 
-`encoder_e5_large_v2.json` is the new processed-data baseline encoder. Its pinned
-Hub revision is pinned to full commit `f169b11e22de13617baa190a028a32f3493550b6`. Five reviews
-are encoded separately, preserving `[N,5,1024]`; no search aggregation is selected.
-`encoder_gpu.json` controls native-BF16/FP32 auto selection, SDPA length-bucket
-batch profiling, memory budget, CPU tokenization chunks and progress reporting.
-Use `scripts/encode.py --config configs/encoder_e5_large_v2.json --gpu-config
-configs/encoder_gpu.json --full --run-id encoder_e5_large_processed`, or the
-self-contained `notebooks/03_e5_large_embeddings.ipynb`. Pooling/output are FP32
-even when model weights/forward are BF16. Copy the GPU config with precision
-`float32` for a separate numerical comparison.
-
-`encoder_e5_base_v2.json` pins the previously resolved E5 model revision and keeps
-native prefixes, mean pooling, normalization and per-review inputs. BGE remains
-an optional preset. Both load canonical processed data. Use new run IDs rather
-than overwriting historical vectors. See `docs/인코더_구현범위.md`.
+`encoder_e5_large_v2.json` and `lora_e5_large.json` retain the historical
+frozen and LoRA experiment settings. The verified embeddings still supply
+the dense and LTR configurations below. `encoder_gpu.json` controls precision,
+SDPA batch profiling and tokenization chunks for the shared encoder.
+The E5-base preset records the earlier comparison, and the BGE preset remains available.
 
 `dense_four_methods.json` expects `runs/encoder_e5_large_processed/encoder_artifacts.json`
-and the existing byte-identical processed BM25 reference. Re-encode first with
-the E5-large command above.
+and the existing byte-identical processed BM25 reference.
 The four methods, scoring, seed-42 screening IDs and bootstrap settings are unchanged.
 `dense_e5_large_aggregations.json` is the explicit E5-large mean/max/top2/top3
 comparison. It reuses the same CPU float32 exact scorer and existing top-m
@@ -69,11 +58,5 @@ Removed development-stage configs and code are preserved in
 `runs/preprocessing_transition_20261104/legacy_code.zip`. Measured historical
 reports and run artifacts are retained under their original names.
 
-`lora_e5_large.json` adds a separate end-to-end LoRA workflow. It uses shared E5
-query/value rank-8 adapters, candidate-dependent Top-2 sampled-list CE, and an
-optional 1024->512 conditional taxonomy head with prefix-global outputs.
-Disable `category.enabled` for a ranking-only ablation. It reuses the existing
-product-group split (fold 0) and chooses epochs by full-catalog inner Recall@200.
-The default CLI/notebook run is a 32-query smoke; use `--full` for 14,400-query
-training. Prepared pools and model runs have distinct directories. See
-`docs/E5_large_LoRA_학습.md` for configuration meanings and limitations.
+For current Contriever experiments use `contriever_maxsim_server.json` and
+`zeroshot_biencoder.json`. See [Contriever MaxSim](../docs/Contriever_MaxSim_Curriculum.md).

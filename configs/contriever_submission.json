@@ -1,0 +1,12 @@
+{
+  "zero_shot_config": "configs/zeroshot_biencoder.json",
+  "stage1_archive": "runs/contriever_maxsim_chunk8_eval16_epoch8.tar.gz",
+  "stage1_archive_sha256": "58add8501b1487c5dd12c59eb1e55119ef37de308eb6ff3585fc4150e3bd8b57",
+  "bm25_test_run": "runs/bm25_processed_20261106_test_full",
+  "bm25_config": "configs/bm25.json",
+  "fusion": {"dense_depth": 300, "bm25_depth": 100, "constant": 20, "bm25_weight": 0.2},
+  "zero_shot_search_batch": 16,
+  "zero_shot_catalog_block": 1024,
+  "zero_shot_query_block": 128,
+  "smoke": {"queries": 4, "catalog": 128}
+}

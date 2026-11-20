@@ -1,0 +1,39 @@
+{
+  "run_id": "reranker_kaggle_test",
+  "reported_on_kst": "2026-11-19",
+  "metric": "Recall@10",
+  "verification": "user_reported",
+  "leaderboard_split": null,
+  "candidate_pool": "contriever_hybrid_rrf",
+  "candidate_depth": 30,
+  "queries": 19858,
+  "generation_receipt": "runs/reranker_kaggle_test_exports/summary.json",
+  "baseline_receipt": "reports/contriever_hybrid_kaggle_20261119.json",
+  "baseline_rrf_kaggle_recall_at_10": 0.58193,
+  "submissions": {
+    "modernbert": {
+      "kaggle_recall_at_10": 0.32218,
+      "kaggle_submission_id": null,
+      "delta_vs_rrf_percentage_points": -25.975,
+      "model_id": "tomaarsen/reranker-msmarco-ModernBERT-base-lambdaloss",
+      "model_revision": "4590c949adf44d33abcc5e899f7771e1099db27c",
+      "max_length": 1536,
+      "pairs": 595740,
+      "truncated_pairs": 40852,
+      "submission_file": "runs/reranker_kaggle_test_exports/modernbert_zero_shot_submission.csv",
+      "submission_sha256": "17f5fe19e56a5577d26f6be9b6163f47779c6d28f7094dee446c53455e81926c"
+    },
+    "simlm": {
+      "kaggle_recall_at_10": 0.39107,
+      "kaggle_submission_id": null,
+      "delta_vs_rrf_percentage_points": -19.086,
+      "model_id": "intfloat/simlm-msmarco-reranker",
+      "model_revision": "648ab8d03fec3883d2347ee14a0e4f636afbb422",
+      "max_length": 512,
+      "pairs": 595740,
+      "truncated_pairs": 474077,
+      "submission_file": "runs/reranker_kaggle_test_exports/simlm_zero_shot_submission.csv",
+      "submission_sha256": "3a0d8b46279a938ae3de9506f146e92fc8d600b978fdba2d9a656d187c0460f8"
+    }
+  }
+}

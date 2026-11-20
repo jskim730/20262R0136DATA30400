@@ -1,0 +1,24 @@
+{
+  "run_id": "contriever_zero_shot_top2_gpu_test",
+  "reported_on_kst": "2026-11-17",
+  "metric": "Recall@10",
+  "verification": "user_reported",
+  "kaggle_recall_at_10": 0.41565,
+  "kaggle_submission_id": null,
+  "leaderboard_split": null,
+  "submission_file": "runs/contriever_zero_shot_top2_gpu_results/contriever_zero_shot_submission.csv",
+  "submission_sha256": "44b3146b57d111f052aa5f060cb16bdc52b3419fea6969496adbf33279e2b46e",
+  "generation_receipt": "runs/contriever_zero_shot_top2_gpu_results/summary.json",
+  "development_receipt": "runs/contriever_aggregation_gpu_results/development_metrics.json",
+  "model": "zero_shot",
+  "review_aggregation": "top2",
+  "catalog_cache_source": {
+    "directory": "runs/contriever_aggregation_gpu_full",
+    "block": 256,
+    "identity": "d3f98bf7b930d57f4431f049ed4171c858c8d1713b83574b51610f54ab36b832"
+  },
+  "local_recall_at_10": {
+    "all_labeled_20000": 0.40325,
+    "stage1_validation_2000": 0.3915
+  }
+}

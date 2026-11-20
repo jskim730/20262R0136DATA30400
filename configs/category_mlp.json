@@ -1,0 +1,17 @@
+{
+  "reference_run": "runs/category_graph_fold0_20261106",
+  "seed": 42,
+  "threads": 4,
+  "batch_size": 256,
+  "epochs": 40,
+  "patience": 6,
+  "learning_rate": 0.001,
+  "weight_decay": 0.01,
+  "dropout": 0.1,
+  "dominance_thresholds": [0.0, 0.8, 0.9],
+  "variants": {
+    "F1": {"hidden_dims": [512], "loss": "flat"},
+    "F2": {"hidden_dims": [512, 256], "loss": "flat"},
+    "H2": {"hidden_dims": [512, 256], "loss": "hierarchical"}
+  }
+}

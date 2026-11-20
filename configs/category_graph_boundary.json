@@ -1,0 +1,6 @@
+{
+  "reference_run": "runs/category_graph_fold0_20261106",
+  "test_baseline_run": "runs/lora_bm25_minmax_80_20_20261106_test_full",
+  "cutoff": 10,
+  "weights": [0.25, 0.5]
+}

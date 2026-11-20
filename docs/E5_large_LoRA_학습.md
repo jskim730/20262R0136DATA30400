@@ -1,5 +1,7 @@
 # E5-large LoRA 검색 학습과 계층 카테고리 보조 헤드
 
+> 과거 E5 v2 LoRA 학습 기록이다. 실행 당시 코드와 노트북은 full_05 run의 해시 검증용 스냅숏에 있다.
+
 2026-11-05. 진입점은 `notebooks/06_e5_large_lora.ipynb`, 공통 구현은
 `src/review_matching/lora_{model,data,training}.py`, 설정은 `configs/lora_e5_large.json`이다.
 기존 frozen encoder, 검색 실험, MLP/LambdaMART 실험 파일을 보존한다.

@@ -1,0 +1,21 @@
+{
+  "run_id": "contriever_hybrid_kaggle_test",
+  "reported_on_kst": "2026-11-19",
+  "metric": "Recall@10",
+  "verification": "user_reported",
+  "leaderboard_split": null,
+  "submissions": {
+    "rrf": {
+      "kaggle_recall_at_10": 0.58193,
+      "kaggle_submission_id": null,
+      "submission_file": "runs/contriever_hybrid_kaggle_test_exports/contriever_hybrid_rrf_submission.csv",
+      "submission_sha256": "87845bb904947a1c92811b720801d2f3a7d9068291489ea78df70e321920d453"
+    },
+    "lambda": {
+      "kaggle_recall_at_10": 0.63379,
+      "kaggle_submission_id": null,
+      "submission_file": "runs/contriever_hybrid_kaggle_test_exports/contriever_hybrid_lambda_submission.csv",
+      "submission_sha256": "6fef4eeccf4f8abffb32f007c6bd0fdd2a4fc0b3c7ca6faa6acc119ab6c50cff"
+    }
+  }
+}

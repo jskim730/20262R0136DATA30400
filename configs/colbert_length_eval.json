@@ -1,0 +1,21 @@
+{
+  "model_id": "colbert-ir/colbertv2.0",
+  "revision": "c1e84128e85ef755c096a95bdb06b47793b13acf",
+  "split": {"folds": 5, "validation_fraction": 0.1, "seed": 42, "fold": 0},
+  "bm25_run": "runs/bm25_v3_fixed_20261104_full",
+  "product_fields": ["title", "store", "features", "description"],
+  "candidate_count": 100,
+  "pilot_queries": 200,
+  "document_content_budget": 509,
+  "variants": {
+    "q128_d180": {"query_length": 128, "document_length": 180, "chunk": false},
+    "q128_d300": {"query_length": 128, "document_length": 300, "chunk": false},
+    "q128_d512": {"query_length": 128, "document_length": 512, "chunk": false},
+    "q128_chunk180": {"query_length": 128, "document_length": 180, "chunk": true},
+    "q32_d300": {"query_length": 32, "document_length": 300, "chunk": false}
+  },
+  "encode_batch": 16,
+  "score_batch": 32,
+  "precision": "float16",
+  "bootstrap_samples": 10000
+}

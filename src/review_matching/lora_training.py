@@ -325,10 +325,6 @@ def run_training(config, run_id, smoke=True, resume=False, category_head_init_di
         code.mkdir(parents=True)
         for path in (PROJECT_ROOT / "src/review_matching").glob("*.py"):
             shutil.copy2(path, code / path.name)
-        for path in (PROJECT_ROOT / "scripts/lora.py", PROJECT_ROOT / "notebooks/06_e5_large_lora.ipynb"):
-            target = output / "code" / path.relative_to(PROJECT_ROOT)
-            target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(path, target)
         if reference_id is None:
             baseline, ranks = evaluate(model, tokens, data, valid, dtype, "frozen_valid")
         np.save(output / "frozen_valid_ranks.npy", ranks)

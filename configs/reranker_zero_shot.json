@@ -1,0 +1,19 @@
+{
+  "candidate_run": "runs/contriever_hybrid_validation_20261117",
+  "stage1_config": "configs/contriever_maxsim_server.json",
+  "cache_dir": "cache/huggingface/hub",
+  "seed": 42,
+  "bootstrap_samples": 10000,
+  "models": {
+    "modernbert": {
+      "id": "tomaarsen/reranker-msmarco-ModernBERT-base-lambdaloss",
+      "revision": "4590c949adf44d33abcc5e899f7771e1099db27c",
+      "max_length": 1536
+    },
+    "simlm": {
+      "id": "intfloat/simlm-msmarco-reranker",
+      "revision": "648ab8d03fec3883d2347ee14a0e4f636afbb422",
+      "max_length": 512
+    }
+  }
+}

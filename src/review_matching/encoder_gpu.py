@@ -77,7 +77,7 @@ def verify_originals():
     return len(manifest["files"])
 
 
-def prepare_texts(tokenizer, texts, prefix, max_length, batch_size):
+def prepare_texts(tokenizer, texts, prefix, max_length, batch_size, *, text_pairs=None):
     """Tokenize in CPU chunks; preserve standard special tokens during truncation.
 
     Only overlength inputs are tokenized twice, to retain both exact full token
@@ -85,15 +85,19 @@ def prepare_texts(tokenizer, texts, prefix, max_length, batch_size):
     """
     if not texts or any(not isinstance(t, str) or not t.strip() for t in texts):
         raise ValueError("Expected nonempty text inputs")
+    if text_pairs is not None and len(text_pairs) != len(texts):
+        raise ValueError("Text pairs must align with the primary inputs")
     features, lengths = {}, []
     for start in range(0, len(texts), batch_size):
         batch = [prefix + t for t in texts[start:start + batch_size]]
-        tokens = tokenizer(batch, truncation=False, padding=False, verbose=False)
+        pairs = None if text_pairs is None else text_pairs[start:start + batch_size]
+        tokens = tokenizer(batch, text_pair=pairs, truncation=False, padding=False, verbose=False)
         full_lengths = [len(ids) for ids in tokens["input_ids"]]
         long = [i for i, size in enumerate(full_lengths) if size > max_length]
         if long:
-            clipped = tokenizer([batch[i] for i in long], truncation=True,
-                                max_length=max_length, padding=False, verbose=False)
+            clipped = tokenizer([batch[i] for i in long],
+                                text_pair=None if pairs is None else [pairs[i] for i in long],
+                                truncation=True, max_length=max_length, padding=False, verbose=False)
             for key in tokens:
                 for local, index in enumerate(long):
                     tokens[key][index] = clipped[key][local]

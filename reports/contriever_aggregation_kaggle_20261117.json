@@ -1,0 +1,19 @@
+{
+  "run_id": "contriever_aggregation_gpu_full",
+  "reported_on_kst": "2026-11-17",
+  "metric": "Recall@10",
+  "verification": "user_reported",
+  "kaggle_recall_at_10": 0.56511,
+  "kaggle_submission_id": null,
+  "leaderboard_split": null,
+  "submission_file": "runs/contriever_aggregation_gpu_results/contriever_epoch8_top3_submission.csv",
+  "submission_sha256": "2f74015e01b35f1d48ef448a6bbeb94f37ca44ca60eadada16bad4250c89148b",
+  "generation_receipt": "runs/contriever_aggregation_gpu_results/summary.json",
+  "development_receipt": "runs/contriever_aggregation_gpu_results/development_metrics.json",
+  "model": "epoch8",
+  "review_aggregation": "top3",
+  "local_recall_at_10": {
+    "all_labeled_20000": 0.64165,
+    "stage1_validation_2000": 0.5485
+  }
+}

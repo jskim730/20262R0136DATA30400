@@ -1,0 +1,192 @@
+{
+  "date": "2026-11-10",
+  "status": "local_preflight_passed_after_product_cleanup",
+  "upload": {
+    "upload": "C:\\Users\\carpe\\Final project\\runs\\query_category_ssl_colab_upload.zip",
+    "bytes": 32075155,
+    "sha256": "c82f425ba2401d09c7e1c2a049a86dbcf2692930fa632d93e1e331926d0b2fdb",
+    "query_count": 39858,
+    "split_sizes": {
+      "train": 18000,
+      "valid": 2000,
+      "unlabeled": 19858
+    },
+    "classes_per_depth": [
+      13,
+      38,
+      136,
+      500
+    ],
+    "source_hashes": {
+      "catalog": "9b0d4f28286c4402c7728e95ce6368dd28bdbb823bb7ba6d5b48b6694848f62c",
+      "train_gold": "3a28fcd0ce92de31edac2c4f542e24cd9a4024b2c01e762ead5f8aae90ca8a03",
+      "taxonomy": "aeb6d7ed977ca6dc7525460e7ba9a5187d1c74f2b6ad0e201bfcbf5cc9db872f",
+      "test_queries": "f84351cf432b1d7923a236a609c481d842cc34ea26504ebae0d6f180bd13e60f"
+    },
+    "per_class_counts": {
+      "train": {
+        "min": 18,
+        "max": 171
+      },
+      "valid": {
+        "min": 2,
+        "max": 19
+      }
+    },
+    "input_manifest_sha256": "287286180c37198b277a5e9ad7934813b19e58c9958cb18a101c4b358c7a7ad9",
+    "query_metadata_excluded": true,
+    "duplicate_query_signatures_between_partitions": 0
+  },
+  "input_bundle_crc_and_hashes_verified": true,
+  "extracted_cli_verify_passed": true,
+  "split": {
+    "train": 18000,
+    "valid": 2000,
+    "unlabeled": 19858
+  },
+  "query_input_fields": [
+    "reviews.text"
+  ],
+  "catalog_text_in_bundle": false,
+  "input_files": [
+    "configs/query_category_ssl_colab.json",
+    "docs/Query_category_SSL_Colab.md",
+    "environment/requirements-query-category-ssl-colab.txt",
+    "input/labels.json",
+    "input/queries.json",
+    "input/splits.json",
+    "input/taxonomy.json",
+    "input_manifest.json",
+    "scripts/query_category_ssl_colab.py",
+    "src/review_matching/__init__.py",
+    "src/review_matching/category_hierarchy.py",
+    "src/review_matching/query_category_ssl.py"
+  ],
+  "product_cleanup": {
+    "status": "deleted_and_verified_absent",
+    "product_only_files": [
+      {
+        "path": "src/review_matching/category_path.py",
+        "bytes": 37954,
+        "sha256": "f80d73951ec036f9f6683b0c0f95b04c68234aea422976ef6adac45f6304c9de"
+      },
+      {
+        "path": "scripts/category_path_colab.py",
+        "bytes": 3439,
+        "sha256": "b933a487bb10b77749873fa1b0edaaa78b2323d3115b34722855e819d068fa09"
+      },
+      {
+        "path": "scripts/prepare_category_path_colab.py",
+        "bytes": 5474,
+        "sha256": "5714939a131bbf84ee546b6b5732d40c52454651b7734b796b536593bbb327d4"
+      },
+      {
+        "path": "configs/category_path_colab.json",
+        "bytes": 1154,
+        "sha256": "91d8e9482e44cab9e0d39cc52802b83b787ef1aa3d6b970bc6190d977af8790c"
+      },
+      {
+        "path": "notebooks/10_category_path_deberta_colab.ipynb",
+        "bytes": 15265,
+        "sha256": "539f37c7fbd44719bdc1bc15cbd0a30fa72079797f5d70c58fb733641c524d6e"
+      },
+      {
+        "path": "environment/requirements-category-path-colab.txt",
+        "bytes": 130,
+        "sha256": "2118efba570b1863fa3b027a8a8da51bdef94e863ea1a1a06a2ed449ee242dec"
+      },
+      {
+        "path": "docs/Category_path_Colab.md",
+        "bytes": 7163,
+        "sha256": "4557c5743cc37fea8289b24f99470008fb52bca1daa3e208d0294d75c7ca9a1d"
+      },
+      {
+        "path": "tests/test_category_path.py",
+        "bytes": 12308,
+        "sha256": "4298fac0318419ffbe427c7d94e5ab3aa5f99cf927c7145f0a269e1072b2758d"
+      },
+      {
+        "path": "reports/category_path_colab_preflight_20261109.json",
+        "bytes": 2327,
+        "sha256": "f60102fae0fda514cefff07f21b6612b25f87d24e282b400be3392b637603652"
+      },
+      {
+        "path": "runs/category_path_colab_upload.zip",
+        "bytes": 26386834,
+        "sha256": "4dc91bdff408ca6807fad3c8d0bc2801cbf9ec6e659d7afae5d537b85d63e19d"
+      },
+      {
+        "path": "runs/category_path_colab_upload.receipt.json",
+        "bytes": 921,
+        "sha256": "ea08f31604a12bdb08c3a55e427521295827b37107cd40b7b004a612c0369add"
+      },
+      {
+        "path": "src/review_matching/__pycache__/category_path.cpython-312.pyc",
+        "bytes": 65034,
+        "sha256": "57716cda09b99904055c4fbec0a8003c8c1ea18e73ab019b01835e62fa5f21ab"
+      },
+      {
+        "path": "tests/__pycache__/test_category_path.cpython-312.pyc",
+        "bytes": 24542,
+        "sha256": "2c303bf1727f78b67ebd155c4965761a2579405ed4bfb553109ca9ef7a4c712b"
+      }
+    ],
+    "shared_definitions_preserved": [
+      "PathHead",
+      "PathTaxonomy",
+      "capture_rng",
+      "checkpoint_training",
+      "classification_metrics",
+      "digest",
+      "gradient_norm",
+      "optimizer_for",
+      "padded_groups",
+      "read_json",
+      "resolve_dtype",
+      "restore_rng",
+      "save_checkpoint",
+      "scheduler_for",
+      "seed_runtime",
+      "sha256",
+      "stratified_split",
+      "write_json"
+    ],
+    "shared_text_only_changes": [
+      "product count key renamed to neutral examples",
+      "stratification error message uses example instead of product"
+    ]
+  },
+  "python_files_compiled": [
+    "src/review_matching/category_hierarchy.py",
+    "src/review_matching/query_category_ssl.py",
+    "scripts/query_category_ssl_colab.py",
+    "scripts/prepare_query_category_ssl_colab.py",
+    "tests/test_category_hierarchy.py",
+    "tests/test_query_category_ssl.py"
+  ],
+  "notebook_code_cells_compiled": 9,
+  "tests": {
+    "query_ssl_offline": {
+      "passed": 9
+    },
+    "shared_hierarchy_math": {
+      "passed": 3
+    }
+  },
+  "test_evidence": [
+    "Tiny real DebertaV2Model full-backbone forward/loss/backward",
+    "Gradient reaches every review and backbone/head",
+    "Detached teacher, pseudo NLL and soft KL, no-confident-label skip",
+    "SSL mid-epoch resume exactly reproduces uninterrupted model weights",
+    "Prediction export matches probabilities, no gold overrides",
+    "Shared hierarchy/loss/checkpoint calculations unchanged during extraction"
+  ],
+  "not_run": [
+    "Full DeBERTa-v3-large weights/tokenizer inference",
+    "CUDA AMP/VRAM and runtime measurement",
+    "Full-data training/validation accuracy",
+    "Retrieval stage-2 fine-tuning"
+  ],
+  "scope": "Query classifier 18k/2k development validation. Not an independent retrieval holdout or Kaggle score.",
+  "resume_note": "Use rebuilt ZIP with a new RUN_ID; cleanup changes code/bundle identity for older runs."
+}

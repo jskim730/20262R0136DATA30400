@@ -1,0 +1,180 @@
+{
+  "date": "2026-11-16",
+  "scope": "Design-only; saved-candidate fusion arithmetic, no retriever or GNN training/inference.",
+  "current_fusion_screen": {
+    "queries": 2000,
+    "sources": "epoch5 MaxSim Top300 and BM25 Top100; absent rank contributes zero; catalog order breaks ties",
+    "selection_metric": "recall@200, then recall@10",
+    "union_coverage": 0.96,
+    "trials": [
+      {
+        "rrf_c": 20,
+        "bm25_weight": 0.1,
+        "recall@10": 0.551,
+        "recall@100": 0.889,
+        "recall@200": 0.9355
+      },
+      {
+        "rrf_c": 20,
+        "bm25_weight": 0.2,
+        "recall@10": 0.565,
+        "recall@100": 0.8935,
+        "recall@200": 0.9375
+      },
+      {
+        "rrf_c": 20,
+        "bm25_weight": 0.3,
+        "recall@10": 0.5835,
+        "recall@100": 0.8885,
+        "recall@200": 0.9335
+      },
+      {
+        "rrf_c": 20,
+        "bm25_weight": 0.4,
+        "recall@10": 0.595,
+        "recall@100": 0.8845,
+        "recall@200": 0.931
+      },
+      {
+        "rrf_c": 20,
+        "bm25_weight": 0.5,
+        "recall@10": 0.584,
+        "recall@100": 0.878,
+        "recall@200": 0.9305
+      },
+      {
+        "rrf_c": 60,
+        "bm25_weight": 0.1,
+        "recall@10": 0.5645,
+        "recall@100": 0.882,
+        "recall@200": 0.9345
+      },
+      {
+        "rrf_c": 60,
+        "bm25_weight": 0.2,
+        "recall@10": 0.5745,
+        "recall@100": 0.8935,
+        "recall@200": 0.936
+      },
+      {
+        "rrf_c": 60,
+        "bm25_weight": 0.3,
+        "recall@10": 0.576,
+        "recall@100": 0.8915,
+        "recall@200": 0.9355
+      },
+      {
+        "rrf_c": 60,
+        "bm25_weight": 0.4,
+        "recall@10": 0.581,
+        "recall@100": 0.886,
+        "recall@200": 0.934
+      },
+      {
+        "rrf_c": 60,
+        "bm25_weight": 0.5,
+        "recall@10": 0.5695,
+        "recall@100": 0.876,
+        "recall@200": 0.9305
+      }
+    ],
+    "selected": {
+      "rrf_c": 20,
+      "bm25_weight": 0.2,
+      "recall@10": 0.565,
+      "recall@100": 0.8935,
+      "recall@200": 0.9375
+    },
+    "caveat": "Exploratory selection on previously reused validation. Not Top500 candidates, not final reranker quality."
+  },
+  "historical_gnn": {
+    "source": "runs/gnrr_catalog_20261107/summary.json",
+    "graph_scope": "catalog",
+    "candidate_depth": 200,
+    "metrics": {
+      "hybrid_80_20": {
+        "inner": {
+          "queries": 1600,
+          "recall@1": 0.349375,
+          "recall@5": 0.565625,
+          "recall@10": 0.655,
+          "mrr@10": 0.4427735615079365,
+          "hits@10": 1048
+        },
+        "outer": {
+          "queries": 4000,
+          "recall@1": 0.3295,
+          "recall@5": 0.5575,
+          "recall@10": 0.6565,
+          "mrr@10": 0.4269824404761905,
+          "hits@10": 2626
+        }
+      },
+      "fixed_product_gnn": {
+        "inner": {
+          "queries": 1600,
+          "recall@1": 0.3525,
+          "recall@5": 0.565625,
+          "recall@10": 0.665625,
+          "mrr@10": 0.4452606646825397,
+          "hits@10": 1065
+        },
+        "outer": {
+          "queries": 4000,
+          "recall@1": 0.3385,
+          "recall@5": 0.56225,
+          "recall@10": 0.6625,
+          "mrr@10": 0.4368982142857143,
+          "hits@10": 2650
+        }
+      },
+      "matched_mlp": {
+        "inner": {
+          "queries": 1600,
+          "recall@1": 0.36,
+          "recall@5": 0.568125,
+          "recall@10": 0.675625,
+          "mrr@10": 0.45188442460317463,
+          "hits@10": 1081
+        },
+        "outer": {
+          "queries": 4000,
+          "recall@1": 0.352,
+          "recall@5": 0.57675,
+          "recall@10": 0.67225,
+          "mrr@10": 0.44906597222222217,
+          "hits@10": 2689
+        }
+      },
+      "induced_gcn": {
+        "inner": {
+          "queries": 1600,
+          "recall@1": 0.35625,
+          "recall@5": 0.576875,
+          "recall@10": 0.670625,
+          "mrr@10": 0.45083978174603173,
+          "hits@10": 1073
+        },
+        "outer": {
+          "queries": 4000,
+          "recall@1": 0.344,
+          "recall@5": 0.57375,
+          "recall@10": 0.67025,
+          "mrr@10": 0.44389414682539685,
+          "hits@10": 2681
+        }
+      }
+    },
+    "caveat": "E5-based old split; does not establish current Contriever GNN quality or dataset eligibility. Reuse algorithm only."
+  },
+  "verification": {
+    "independent_dictionary_fusion_replay": true,
+    "query_order_verified": true,
+    "validation05_sha256": "ab7035cc5dea827f91ccc1d12ba9e0da95f08405fc9674b153c686bde1ba917a",
+    "selected_hits": {
+      "10": 1130,
+      "100": 1787,
+      "200": 1875
+    }
+  }
+}

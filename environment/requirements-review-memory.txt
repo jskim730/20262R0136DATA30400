@@ -1,0 +1,3 @@
+# CPU post-processing for review memory. No torch, transformer, tokenizer download, or GPU.
+numpy>=1.26,<3
+scipy>=1.10,<2

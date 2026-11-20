@@ -1,5 +1,7 @@
 # 전처리 데이터 + E5-large baseline
 
+> 과거 E5 v2 임베딩 절차를 기록한 문서다. 전용 노트북을 정리했고 기존 전체 임베딩과 검증 결과를 보존한다.
+
 2026-11-05. 새 baseline의 encoder는 `intfloat/e5-large-v2`다. 이번 단계는 frozen
 encoder 추론이며, 집계 방식 선택이나 MLP 학습을 실행하지 않는다.
 

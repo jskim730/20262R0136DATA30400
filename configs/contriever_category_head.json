@@ -1,0 +1,34 @@
+{
+  "hybrid_config": "configs/contriever_hybrid.json",
+  "validation_run": "runs/contriever_hybrid_validation_20261117",
+  "seed": 42,
+  "source_depths": [300, 300, 500],
+  "training": {
+    "epochs": 3,
+    "batch_size": 256,
+    "learning_rate": 0.0001,
+    "weight_decay": 0.01,
+    "prefix_loss_weight": 1.0
+  },
+  "candidates": {
+    "tail_depth": 500,
+    "budgets": {"100": 10, "200": 20},
+    "vote_depth": 20,
+    "prefix_depth": 2,
+    "top_prefixes": 3,
+    "min_parent_mass": 0.75,
+    "min_product_mass": 0.50
+  },
+  "smoke": {
+    "train_queries": 24,
+    "development_pool": 30,
+    "validation_queries": 4,
+    "source_depths": [20, 20, 25],
+    "ltr_rounds": 4,
+    "epochs": 2,
+    "batch_size": 8,
+    "tail_depth": 24,
+    "budgets": {"8": 2, "12": 3},
+    "vote_depth": 6
+  }
+}

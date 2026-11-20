@@ -1,0 +1,11 @@
+{
+  "hybrid_config": "configs/contriever_hybrid.json",
+  "validation_run": "runs/contriever_hybrid_validation_20261117",
+  "assets": "runs/contriever_hybrid_kaggle_assets_20261117",
+  "stage2_member": "weights_epoch_04_q18000.pt",
+  "epoch8_depth": 300,
+  "ltr_bm25_depth": 100,
+  "prediction_batch": 64,
+  "test_queries": 19858,
+  "catalog_size": 50000
+}

@@ -1,0 +1,46 @@
+{
+  "metric": "Recall@10",
+  "reported_on_kst": "2026-11-06",
+  "evidence_source": "User-reported scores in the project chat",
+  "verification": "user_reported; not independently checked online",
+  "generation_receipt": "reports/submissions_processed_20261106.json",
+  "submissions": {
+    "bm25": {
+      "run_id": "bm25_processed_20261106_test_full",
+      "submission_file": "runs/bm25_processed_20261106_test_full/bm25_submission.csv",
+      "submission_sha256": "3960909fd6d35a32a8dccb4495386c40526708af738ecee7317cea70ee2e2817",
+      "kaggle_recall_at_10": 0.42149,
+      "kaggle_submission_id": null,
+      "leaderboard_split": null
+    },
+    "dense_e5_large_top2": {
+      "run_id": "dense_e5_large_top2_20261106_test_full",
+      "submission_file": "runs/dense_e5_large_top2_20261106_test_full/dense_top2_submission.csv",
+      "submission_sha256": "a8cb4c107252ed0cc4b7426d60f9d10d669feb895918c878df48a3303d9a8a9a",
+      "kaggle_recall_at_10": 0.51082,
+      "kaggle_submission_id": null,
+      "leaderboard_split": null
+    },
+    "dense_lora_e5_large_top3": {
+      "run_id": "dense_lora_e5_large_top3_20261106_test_full",
+      "submission_file": "runs/dense_lora_e5_large_top3_20261106_test_full/lora_e5_large_top3_submission.csv",
+      "submission_sha256": "cfd8909e64413ab32830b4895df7a89e7645f0f7e06ed29359a5590bd51685ed",
+      "generation_receipt": "runs/dense_lora_e5_large_top3_20261106_test_full/summary.json",
+      "kaggle_recall_at_10": 0.62856,
+      "kaggle_submission_id": null,
+      "leaderboard_split": null
+    },
+    "lora_e5_large_top3_bm25_minmax_80_20": {
+      "run_id": "lora_bm25_minmax_80_20_20261106_test_full",
+      "method": "score_minmax_w0.2",
+      "submission_file": "runs/lora_bm25_minmax_80_20_20261106_test_full/lora_e5_top3_bm25_minmax_80_20_submission.csv",
+      "submission_sha256": "e3a579566de2c76135f47f133339e849399381e7d76fad1561fc07a0fad2f148",
+      "generation_receipt": "runs/lora_bm25_minmax_80_20_20261106_test_full/summary.json",
+      "development_receipt": "runs/lora_bm25_fusion_full_20261106/summary.json",
+      "development_recall_at_10_all_20000": 0.6572,
+      "kaggle_recall_at_10": 0.66602,
+      "kaggle_submission_id": null,
+      "leaderboard_split": null
+    }
+  }
+}

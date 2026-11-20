@@ -1,0 +1,17 @@
+{
+  "model_id": "colbert-ir/colbertv2.0",
+  "revision": "c1e84128e85ef755c096a95bdb06b47793b13acf",
+  "split": {"folds": 5, "validation_fraction": 0.1, "seed": 42, "fold": 0},
+  "product_fields": ["title", "store", "features", "description"],
+  "query_length": 128,
+  "document_length": 300,
+  "encode_batch": 16,
+  "query_batch": 4,
+  "document_batch": 256,
+  "precision": "float16",
+  "bootstrap_samples": 10000,
+  "references": {
+    "e5_v1": "reference/colbert_outer/e5_v1",
+    "contriever": "reference/colbert_outer/contriever"
+  }
+}

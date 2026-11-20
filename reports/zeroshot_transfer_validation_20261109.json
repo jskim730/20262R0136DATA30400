@@ -1,0 +1,16 @@
+{
+  "bundle_code_unchanged": true,
+  "export_zip_crc": "pass",
+  "archive_files": 40,
+  "restored_progress_bytes_equal": true,
+  "renamed_upload": "pass",
+  "repeated_restore_preserves_newer_progress": true,
+  "isolated_resume_cli_verify": true,
+  "saved_dtype": "torch.float16",
+  "saved_batch_plan": {
+    "512": 32,
+    "1024": 16,
+    "2048": 128
+  },
+  "gpu_full_resume_executed": false
+}

@@ -1,0 +1,30 @@
+{
+  "date": "2026-11-10",
+  "source": "User-provided Colab T4 log",
+  "runtime_measured_locally": false,
+  "observed_updates": [
+    {
+      "update": 1,
+      "elapsed_minutes": 0.6
+    },
+    {
+      "update": 25,
+      "elapsed_minutes": 13.9
+    },
+    {
+      "update": 50,
+      "elapsed_minutes": 27.0
+    }
+  ],
+  "estimated_seconds_per_update_1_to_50": 32.326530612244895,
+  "projected_supervised_hours_excluding_validation_and_save": 25.27755102040816,
+  "recommended_config": "configs\\query_category_ssl_deberta_base_colab.json",
+  "config_changes": [
+    "model.model_id",
+    "model.revision",
+    "training.microbatch"
+  ],
+  "base_throughput_and_accuracy": "Not measured",
+  "base_model_source": "https://huggingface.co/microsoft/deberta-v3-base",
+  "base_revision_source": "https://huggingface.co/microsoft/deberta-v3-base/commit/8ccc9b6f36199bec6961081d44eb72fb3f7353f3"
+}

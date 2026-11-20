@@ -1,0 +1,24 @@
+{
+  "base_config": "configs/contriever_maxsim_server.json",
+  "init": "runs/contriever_maxsim_chunk8_eval16_epoch8.tar.gz",
+  "init_member_sha256": "f43dfcf952d909593730ef00ebcdd254157d1ada3947231dd0908de7e57127e4",
+  "training_seed": 42,
+  "category": {"query_weight": 0.03, "doc_weight": 0.03},
+  "training": {
+    "precision": "float32", "encode_chunk": 8, "epochs": 6,
+    "lora_lr": 0.00001, "head_lr": 0.00015
+  },
+  "evaluation": {"select_k": 200, "save_k": 500, "encode_batch": 16},
+  "stage2": {
+    "source_depth": 500,
+    "negative_count": 31,
+    "rrf_constant": 20,
+    "bm25_weight": 0.2,
+    "dense_hard_cutoff": 20,
+    "hard_depth": 100,
+    "boundary_rank": 200,
+    "same_path_depth": 20,
+    "bm25_cache_dir": "runs/contriever_stage2_bm25_cache",
+    "progress_every": 100
+  }
+}

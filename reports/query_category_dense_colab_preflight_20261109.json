@@ -1,0 +1,42 @@
+{
+  "date_kst": "2026-11-09",
+  "status": "local_preflight_passed",
+  "upload": {
+    "path": "C:\\Users\\carpe\\Final project\\runs\\query_category_dense_colab_upload.zip",
+    "bytes": 237200787,
+    "sha256": "b072ca524dc5403934f8b20538219d6a570b8ca072385dcf2870f55ba55d8a03",
+    "bundle_sha256": "d34c0e11c093b67453f90f4d9924b04c21f22c21a45ccf7ff7e810c7c102b27f",
+    "query_count": 2000,
+    "catalog_count": 50000,
+    "split_sizes": {
+      "calibration": 1000,
+      "evaluation": 1000
+    },
+    "cached_reference": {
+      "calibration_recall@10": 0.611,
+      "evaluation_recall@10": 0.613
+    }
+  },
+  "validation": {
+    "unit_tests_passed": 7,
+    "model_test": "Random tiny BERT with real PEFT adapter, offline CPU float32",
+    "ranking": "Top-3 candidate-dependent scores and catalog-order ties checked against independent NumPy calculation",
+    "mixture": "[B,5,D] with [B,1,D], normalized; zero-vector mixtures rejected",
+    "resume": "Interrupted chunk encoding matched uninterrupted embeddings exactly",
+    "notebook": "All code cells parsed; execution outputs cleared",
+    "portable_cli_verify_from_other_cwd": true,
+    "zip_crc_and_file_hashes": true
+  },
+  "not_verified": [
+    "Real pretrained E5-large GPU re-encoding",
+    "CUDA FP16/BF16 smoke inference",
+    "Dense category augmentation accuracy gains or duration"
+  ],
+  "files": {
+    "notebooks/11_query_category_dense_colab.ipynb": "1e818def117da7e7cb3de7fe073a240e2e007f524ea2c1aa2e95ea245854d6c1",
+    "src/review_matching/query_category_dense.py": "3cf824b4df50ab237ba418da63027b5ce5f9e7d49ba8974ae59266bd2da1ed18",
+    "scripts/query_category_dense_colab.py": "6e7d834f1ac99522228417fb878a7d572856f0bb443a47ff33b7ff9044736207",
+    "scripts/prepare_query_category_dense_colab.py": "199f9916f96ed451a50d9e6018ae80a33ac3f33986b626cb81e789490829c1f4",
+    "configs/query_category_dense_colab.json": "36e07bbe0e42f5fd0c3aacd98ad23c4c4a458861b3f8c54adf194ab823d87ecb"
+  }
+}
