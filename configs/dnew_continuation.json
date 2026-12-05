@@ -1,0 +1,25 @@
+{
+  "expansion_config": "configs/modernbert_document_expansion.json",
+  "stage2_rrf_config": "configs/contriever_stage2_rrf.json",
+  "parent_run": "runs/docexp_d_new",
+  "parent_epoch": 3,
+  "parent_sha256": "605bfa4fb9ea4fdea3942d5fc7eeb3023620e0f5705f58986b9bcb6335fc3bd6",
+  "mining_run": "runs/modernbert_mine_titan",
+  "train_score_run": "runs/dnew_step1_train_e3_20261128_gpu12",
+  "stage2_test_run": "runs/dnew_stage2_rrf_test_candidates",
+  "test_score_run": "runs/dnew_stage2_rrf_test_e3",
+  "test_score_sha256": "005dc2ed5203ad7a1bf8a6ae30b455f32dc8ddabd2f95139f9ea5233b5d5a452",
+  "clean_teacher_run": "runs/dnew_stage2_rrf_test_e3_clean_teacher",
+  "temperature": 0.8879816680611835,
+  "column_strength": 2.0,
+  "ssl_weight": 1.0,
+  "mixed_fraction": 0.25,
+  "ssl_buckets": [[2, 10, 3], [11, 30, 2], [31, 100, 1], [101, 200, 1]],
+  "train_queries": 18000,
+  "smoke_updates": 2,
+  "training": {
+    "epochs": 1,
+    "learning_rate": 0.000005,
+    "microbatch_queries": 1
+  }
+}

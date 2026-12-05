@@ -42,7 +42,11 @@ def resolve_encoder_config(config):
     if "encoder_manifest" in config:
         path = resolve(config["encoder_run"]) / config["encoder_manifest"]
         if not path.is_file():
-            raise ValueError("Processed encoder artifacts missing. Run scripts/encode.py --config configs/encoder_e5_base_v2.json --full --run-id encoder_processed first.")
+            raise ValueError(
+                f"Processed encoder artifacts missing at {path}. Generate compatible embeddings with "
+                "scripts/encode.py --config <encoder-config> --full --run-id <encoder-run>, "
+                "then set encoder_run to that run in the LTR config."
+            )
         manifest = read_json(path)
         if manifest.get("status") != "verified" or not manifest.get("full"):
             raise ValueError("LTR requires a complete processed-data encoder run")

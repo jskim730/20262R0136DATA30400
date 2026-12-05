@@ -194,9 +194,24 @@ def aggregation_catalog_source(path, execution):
     return {"directory": path, "block": block, "identity": fingerprint(receipt)}
 
 
+class LeadingReviews:
+    """Score only the first `count` (>= 3) reviews of queries padded to five for encoding."""
+
+    def __init__(self, cache, count):
+        if not 3 <= count <= 5:
+            raise ValueError("Top-3 review aggregation needs three to five real reviews")
+        self.cache, self.count, self.tile = cache, count, cache.tile
+
+    def queries(self, rows):
+        return self.cache.queries(rows)
+
+    def score(self, reviews, query_mask, selection):
+        return self.cache.score(reviews[:, :self.count], query_mask[:, :self.count], selection)
+
+
 @torch.inference_mode()
 def rank_maxsim(args, data, device, stage1, checkpoint, depth, path, identity, *,
-                full_finetuning=False, with_scores=False, profile=None):
+                full_finetuning=False, with_scores=False, profile=None, reviews_used=5):
     ranked, done = load_progress(path, identity, len(data.queries), depth, len(data.catalog))
     if with_scores:
         ranked_scores = np.zeros(ranked.shape, dtype=np.float32)
@@ -221,6 +236,8 @@ def rank_maxsim(args, data, device, stage1, checkpoint, depth, path, identity, *
     log("maxsim_encode_catalog", run=path.stem, products=len(data.catalog), resume_queries=done,
         catalog_device=placement)
     cache = CatalogCache(model, tokens, stage1, device, torch.float32, placement)
+    if reviews_used != 5:
+        cache = LeadingReviews(cache, reviews_used)
     if profile is not None:
         if device.type == "cuda":
             torch.cuda.synchronize(device)

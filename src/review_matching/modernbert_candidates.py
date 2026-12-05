@@ -15,6 +15,7 @@ from .contriever_hybrid import hybrid_candidates, rank_bm25
 from .contriever_hybrid_evaluation import archived_validation
 from .contriever_hybrid_kaggle import FIT, load_member, test_lexical
 from .contriever_maxsim_data import fingerprint
+from .contriever_maxsim_training import log
 from .contriever_stage2_training import initial_weights, model_contract
 from .contriever_submission import load_contriever_data, load_progress, load_stage1, rank_maxsim
 from .dense_experiment import check_hashes, read_json, resolve, write_json
@@ -211,6 +212,100 @@ class Retrieval:
             raise ValueError("The Stage 2 test checkpoint must match the archived development ranks")
         identity["stage2"] = hashlib.sha256(load_member(resolve(options["stage2_archive"]), stage2_name)).hexdigest()
         return ranked[:, :depth], lexical, sources, identity
+
+    def load_development_rrf(self, folder, depth):
+        """Load a portable development candidate snapshot in the pinned catalog order."""
+        receipt = read_json(folder / "summary.json")
+        if (receipt["schema"] != 1 or receipt["retrieval"] != self.identity
+                or not 10 <= depth <= receipt["depth"]):
+            raise ValueError("Development RRF snapshot differs from the pinned inputs or requested depth")
+        hashes = {"rrf_rows.npz": receipt["artifact_sha256"]["rrf_rows.npz"]}
+        check_hashes(folder, hashes)
+        with np.load(folder / "rrf_rows.npz", allow_pickle=False) as saved:
+            rows = saved["rows"]
+            if (not np.array_equal(saved["query_rows"], self.valid)
+                    or not valid_rows(rows, len(self.valid), receipt["depth"], len(self.data.catalog))):
+                raise ValueError("Development RRF rows do not match the pinned split and catalog")
+        return rows[:, :depth], {"retrieval": self.identity, "snapshot": fingerprint(receipt), **hashes}
+
+    def direct_test_data(self, smoke):
+        data = self.data
+        if smoke:
+            nq, nc = (self.hybrid["smoke"][key] for key in ("queries", "catalog"))
+            data = SimpleNamespace(**{**vars(data), "queries": data.queries[:nq], "query_ids": data.query_ids[:nq],
+                                      "catalog": data.catalog[:nc], "catalog_ids": data.catalog_ids[:nc]})
+        elif (len(data.queries), len(data.catalog)) != (self.kaggle["test_queries"], self.kaggle["catalog_size"]):
+            raise ValueError("Processed inputs differ from the pinned test set and catalog")
+        return data
+
+    def load_test_candidate_run(self, folder, depth, smoke):
+        """Reuse the natural RRF order of a completed direct ModernBERT submission."""
+        data = self.direct_test_data(smoke)
+        receipt = read_json(folder / "execution.json")
+        summary = read_json(folder / "summary.json")
+        identity = fingerprint(receipt)
+        width = receipt["depth"]
+        count, catalog_size = len(data.queries), len(data.catalog)
+        if (receipt["mode"] != "submit-epoch" or receipt["retrieval"] != self.identity
+                or receipt["smoke"] != smoke or summary["identity"] != identity
+                or summary["status"] != "complete" or summary["depth"] != width
+                or summary["queries"] != count or not 10 <= depth <= width):
+            raise ValueError("Use a completed direct ModernBERT submission with matching RRF inputs and depth")
+        name = "test_candidates.npz"
+        digest = summary["artifact_sha256"][name]
+        check_hashes(folder, {name: digest})
+        with np.load(folder / name, allow_pickle=False) as saved:
+            rows = saved["rows"]
+            if (not valid_rows(rows, count, width, catalog_size)
+                    or saved["query_ids"].tolist() != data.query_ids
+                    or saved["catalog_ids"].tolist() != data.catalog_ids):
+                raise ValueError("Saved RRF candidates differ from the pinned test query or catalog order")
+        log("modernbert_test_candidates_reused", source=str(folder), queries=count, depth=depth)
+        return data, rows[:, :depth], {"run_identity": identity, "sha256": digest}
+
+    def direct_test_rrf(self, args, device, output, depth, identity):
+        """Build Stage 1 epoch 5 + BM25 candidates for direct per-epoch submission."""
+        data = self.direct_test_data(args.smoke)
+        n, nc = len(data.queries), len(data.catalog)
+        dense_depth = min(nc, self.fusion["dense_depth"])
+        lexical_depth = min(nc, self.fusion["bm25_depth"])
+        if not 10 <= depth <= dense_depth:
+            raise ValueError(f"Direct submission depth must be between 10 and {dense_depth}")
+        lexical = None
+        assets = resolve(self.kaggle["assets"])
+        if args.test_source_run:
+            source = resolve(args.test_source_run)
+            execution = read_json(source / "execution.json")
+            completed = read_json(source / "summary.json")
+            if (completed["status"] != "complete" or execution["smoke"] != args.smoke
+                    or execution["variant"] not in ("rrf", "both")
+                    or execution["inputs"] != data.hashes or execution["fusion"] != self.fusion
+                    or execution["bm25_policy"] != self.policy
+                    or execution["checkpoint_sha256"]["5"] != self.identity["epoch5"]
+                    or (execution["queries"], execution["catalog"]) != (n, nc)):
+                raise ValueError("Saved epoch-5 test source does not match this run")
+            source_id = fingerprint(execution)
+            dense, done = load_progress(source / "epoch5_ranks.npz", source_id, n, dense_depth, nc)
+            if done != n:
+                raise ValueError(f"Test epoch-5 rankings are incomplete ({done}/{n})")
+            log("modernbert_maxsim_cache_reused", source=str(source), queries=n)
+            lexical_path = source / "bm25_ranks.npz"
+            if lexical_path.is_file():
+                lexical, done = load_progress(lexical_path, source_id, n, lexical_depth, nc)
+                if done != n:
+                    raise ValueError(f"Test BM25 rankings are incomplete ({done}/{n})")
+                log("modernbert_bm25_cache_reused", source=str(lexical_path), queries=n)
+            elif source.parent.name == "runs" and not (assets / "bm25_test.npz").is_file():
+                source_assets = source.parent.parent / execution["config"]["assets"]
+                if (source_assets / "bm25_test.npz").is_file():
+                    assets = source_assets
+        else:
+            dense = rank_maxsim(args, data, device, self.stage1, self.checkpoints[5][0], dense_depth,
+                                output / "epoch5_ranks.npz", identity)
+        if lexical is None:
+            lexical, _ = test_lexical(data, self.kaggle, self.policy, lexical_depth,
+                                      assets, output, identity, args.smoke)
+        return data, self.fuse(dense, lexical, depth)
 
     def test_sources(self, args, device, output, depth, expected_stage2):
         assets = resolve(self.kaggle["assets"])

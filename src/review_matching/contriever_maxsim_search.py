@@ -7,9 +7,11 @@ import torch
 
 from .bm25 import deterministic_top_k
 from .contriever_maxsim_data import sample_candidates
-from .contriever_maxsim_model import encode_padded, encode_pooled, score_tile, select_by_score
+from .contriever_maxsim_model import (encode_padded, encode_pooled, encode_projected_pool, score_tile,
+                                    select_by_score)
 from .dense import rank_batch
 from .lora_model import retrieval_scores
+from .maxsim import pooled_scores
 from .maxsim_experiment import atomic_npz
 
 
@@ -51,20 +53,33 @@ class CatalogCache:
         self.dtype = dtype
         self.tile = config["evaluation"]["doc_tile"]
         self.encode_batch = config["evaluation"]["encode_batch"]
+        self.scoring = config.get("scoring", "maxsim")
         location = device if catalog_device == "gpu" else torch.device("cpu")
-        # CUDA always uses compact storage, even when Pascal scores in FP32.
-        storage_dtype = torch.float16 if device.type == "cuda" else torch.float32
-        self.products, self.mask = encode_padded(model, tokens, tokens.products, config["doc_length"],
-                                                self.encode_batch, device, location, dtype, storage_dtype)
+        if self.scoring == "pooled":
+            self.products = encode_projected_pool(model, tokens, tokens.products, config["doc_length"],
+                                                  self.encode_batch, device, location, dtype)
+            self.mask = None
+        else:
+            # CUDA MaxSim uses compact storage, even when Pascal scores in FP32.
+            storage_dtype = torch.float16 if device.type == "cuda" else torch.float32
+            self.products, self.mask = encode_padded(model, tokens, tokens.products, config["doc_length"],
+                                                    self.encode_batch, device, location, dtype, storage_dtype)
 
     def queries(self, rows):
         review_rows = self.tokens.review_rows(rows).ravel()
-        vectors, mask = encode_padded(self.model, self.tokens, [self.tokens.reviews[i] for i in review_rows],
+        reviews = [self.tokens.reviews[i] for i in review_rows]
+        if self.scoring == "pooled":
+            vectors = encode_projected_pool(self.model, self.tokens, reviews, self.config["query_length"],
+                                            self.encode_batch, self.device, self.device, self.dtype)
+            return vectors.view(len(rows), 5, -1), None
+        vectors, mask = encode_padded(self.model, self.tokens, reviews,
                                       self.config["query_length"], self.encode_batch, self.device,
                                       self.device, self.dtype, self.dtype)
         return vectors.view(len(rows), 5, *vectors.shape[1:]), mask.view(len(rows), 5, -1)
 
     def score(self, reviews, query_mask, selection):
+        if self.scoring == "pooled":
+            return pooled_scores(reviews, self.products[selection].to(self.device))
         docs = self.products[selection].to(device=self.device, dtype=self.dtype)
         mask = self.mask[selection].to(self.device)
         return score_tile(reviews, query_mask, docs, mask)
@@ -79,6 +94,13 @@ def metrics(ranks, select_k):
     return {"queries": len(ranks), **{f"recall@{k}": float((ranks <= k).mean())
                                      for k in sorted({10, 100, 200, 300, select_k})},
             "mrr@10": float(np.where(ranks <= 10, 1.0 / ranks, 0).mean())}
+
+
+def log_catalog_cache(cache, log):
+    vectors, mask = cache.products, cache.mask
+    size = vectors.nbytes + (0 if mask is None else mask.nbytes)
+    log("catalog_cache", scoring=cache.scoring, shape=list(vectors.shape), dtype=str(vectors.dtype),
+        device=str(vectors.device), bytes=size)
 
 
 @torch.inference_mode()
@@ -104,6 +126,8 @@ def evaluate(model, tokens, data, config, device, dtype, catalog_device, path, i
         started = time.perf_counter()
         log("validation_encode", products=len(tokens.products), resume_queries=done)
         cache = CatalogCache(model, tokens, config, device, dtype, catalog_device)
+        if len(rows) < config.get("validation_count", len(rows)) or cache.scoring == "pooled":
+            log_catalog_cache(cache, log)
         batch = settings["query_batch"]
         last_save = done
         for start in range(done, len(rows), batch):
@@ -150,7 +174,8 @@ def mine(model, tokens, data, config, device, dtype, catalog_device, dense, path
             glob = data.eligible(np.union1d(dense[i], data.bm25[i]), query)
             same = data.eligible(data.same_path[data.labels[query]], query)
             combined = np.union1d(glob, same)
-            scores = cache.candidates(reviews[j:j + 1], masks[j:j + 1], combined)[0]
+            mask = None if masks is None else masks[j:j + 1]
+            scores = cache.candidates(reviews[j:j + 1], mask, combined)[0]
             if not np.isfinite(scores).all():
                 raise FloatingPointError("Non-finite mining scores")
             global_pool[i, :len(glob)] = select_by_score(scores[np.searchsorted(combined, glob)], glob, len(glob))

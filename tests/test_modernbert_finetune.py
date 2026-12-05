@@ -14,15 +14,211 @@ from transformers import ModernBertConfig, ModernBertForSequenceClassification
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from review_matching.category_hierarchy import seed_runtime
 from review_matching.contriever_hybrid_kaggle import predict_lambda
+from review_matching.contriever_maxsim_data import fingerprint
 from review_matching.contriever_stage2_mining import fusion_rank
-from review_matching.modernbert_candidates import rrf_scores, without_gold
-from review_matching.modernbert_experiment import train, write_test_results
+from review_matching.dense_experiment import read_json, write_json
+from review_matching.encoder_data import file_sha256
+from review_matching.maxsim_experiment import atomic_npz
+from review_matching.modernbert_candidates import Retrieval, rrf_scores, without_gold
+from review_matching.modernbert_experiment import (compare_epochs, score_train_epoch, settings_for, submit_epoch,
+                                                  train, write_test_results)
 from review_matching.modernbert_ranking import Features, append_logits, fit_ltr, oof_ltr, order_fusion
 from review_matching.modernbert_training import (PairScorer, calibrate_microbatch, probe_microbatch, sample_group,
                                                 train_model, update_batch)
 
 
 class ModernBertTests(unittest.TestCase):
+    def test_direct_submission_candidate_cache_checks_order_and_hash(self):
+        rows = np.arange(23, -1, -1, dtype=np.int32).reshape(2, 12)
+        data = SimpleNamespace(query_ids=["q1", "q2"], queries=[{}, {}], catalog_ids=list(range(24)),
+                               catalog=list(range(24)))
+        retrieval = Retrieval.__new__(Retrieval)
+        retrieval.identity = {"split": "pinned"}
+        retrieval.direct_test_data = lambda smoke: data
+        receipt = {"mode": "submit-epoch", "retrieval": retrieval.identity, "smoke": False, "depth": 12}
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory)
+            path = folder / "test_candidates.npz"
+            atomic_npz(path, rows=rows, query_ids=data.query_ids, catalog_ids=data.catalog_ids)
+            summary = {"status": "complete", "depth": 12, "queries": 2, "identity": fingerprint(receipt),
+                       "artifact_sha256": {path.name: file_sha256(path)}}
+            write_json(folder / "execution.json", receipt)
+            write_json(folder / "summary.json", summary)
+            _, cached, source = retrieval.load_test_candidate_run(folder, 10, False)
+            np.testing.assert_array_equal(cached, rows[:, :10])
+            self.assertEqual(source["sha256"], summary["artifact_sha256"][path.name])
+            atomic_npz(path, rows=rows, query_ids=data.query_ids[::-1], catalog_ids=data.catalog_ids)
+            with self.assertRaisesRegex(ValueError, "Artifact hash mismatch"):
+                retrieval.load_test_candidate_run(folder, 10, False)
+            summary["artifact_sha256"][path.name] = file_sha256(path)
+            write_json(folder / "summary.json", summary)
+            with self.assertRaisesRegex(ValueError, "query or catalog order"):
+                retrieval.load_test_candidate_run(folder, 10, False)
+
+    def test_development_rrf_snapshot_checks_split_and_preserves_prefix(self):
+        retrieval = Retrieval.__new__(Retrieval)
+        retrieval.valid = np.array([7, 4])
+        retrieval.identity = {"split": "pinned"}
+        retrieval.data = SimpleNamespace(catalog=list(range(20)))
+        rows = np.array([np.arange(12), np.arange(11, -1, -1)], dtype=np.int32)
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory)
+            path = folder / "rrf_rows.npz"
+            receipt = {"schema": 1, "depth": 12, "retrieval": retrieval.identity}
+            for query_rows in (retrieval.valid, retrieval.valid[::-1]):
+                atomic_npz(path, query_rows=query_rows, rows=rows)
+                receipt["artifact_sha256"] = {path.name: file_sha256(path)}
+                write_json(folder / "summary.json", receipt)
+                if np.array_equal(query_rows, retrieval.valid):
+                    loaded, _ = retrieval.load_development_rrf(folder, 10)
+                    np.testing.assert_array_equal(loaded, rows[:, :10])
+                else:
+                    with self.assertRaisesRegex(ValueError, "pinned split"):
+                        retrieval.load_development_rrf(folder, 10)
+
+    def test_epoch_comparison_keeps_candidate_misses_in_recall(self):
+        rows = np.tile(np.arange(12, dtype=np.int32), (3, 1))
+        retrieval = SimpleNamespace(valid=np.arange(3), gold=np.array([0, 0, 12]),
+                                    load_development_rrf=lambda folder, depth: (rows[:, :depth], "sources"),
+                                    data=SimpleNamespace(train=[{}, {}, {}]))
+        initial = np.tile(-np.arange(12, dtype=np.float32), (3, 1))
+        initial[0, 0] = -10.5
+        continued = initial[[1, 0, 2]]
+        logits = iter((initial, continued))
+        config = {"seed": 42, "scoring": {"precision": "float32", "bootstrap_samples": 100}}
+        args = SimpleNamespace(train_run="base", epoch=1, compare_run=["stage2"], compare_epoch=1, top_k=12,
+                               dev_split="select", dev_candidates="snapshot", offline=True, resume=False, smoke=False)
+
+        def matrix(candidates, path, identity):
+            np.testing.assert_array_equal(candidates, rows)
+            scores = next(logits)
+            atomic_npz(path, scores=scores)
+            return scores
+
+        with tempfile.TemporaryDirectory() as directory:
+            base = Path(directory)
+            checkpoint = {"identity": "train", "epochs": [{"sha256": "hash"}]}
+            with patch("review_matching.modernbert_experiment.training_run",
+                       side_effect=[(base / "base", checkpoint), (base / "stage2", checkpoint)]), \
+                    patch("review_matching.modernbert_experiment.dev_halves",
+                          return_value=(np.arange(3), np.array([], dtype=int))), \
+                    patch("review_matching.modernbert_experiment.load_model",
+                          return_value=(None, SimpleNamespace(name_or_path=directory))), \
+                    patch("review_matching.modernbert_experiment.load_epoch", return_value="hash"), \
+                    patch("review_matching.modernbert_experiment.scorer_for",
+                          return_value=SimpleNamespace(matrix=matrix)):
+                compare_epochs(config, args, retrieval, {}, None, torch.device("cpu"), base / "comparison", {})
+            summary = read_json(base / "comparison" / "summary.json")
+            self.assertAlmostEqual(summary["candidate_recall"], 2 / 3)
+            self.assertAlmostEqual(summary["metrics"]["continued_1"]["recall@10"], 1 / 3)
+            self.assertEqual(summary["recovered_from_initial_rank_11_30"], {"continued_1": 1})
+            delta = summary["paired"]["continued_1_vs_initial"]
+            self.assertEqual((delta["new_hits"], delta["new_misses"], delta["both_miss"]), (1, 1, 1))
+
+    def test_training_epoch_scores_keep_gold_and_negatives_aligned(self):
+        data = SimpleNamespace(train=[{"query_id": f"q{i}"} for i in range(4)],
+                               catalog=[{"title": f"item {i}"} for i in range(5)],
+                               catalog_ids=[f"i{i}" for i in range(5)])
+        train_rows = np.array([3, 1, 0])
+        negatives = np.array([[4, 0, 1], [3, 0, 2], [0, 1, 2]], dtype=np.int32)
+        retrieval = SimpleNamespace(data=data, identity={"split": "pinned"}, gold=np.array([3, 1, 4, 2]),
+                                    stage1={"product_fields": ["title"]},
+                                    load_mining=lambda *args: (train_rows, negatives, "cache-hash"))
+        config = {"seed": 42, "scoring": {"precision": "float32"}}
+        args = SimpleNamespace(epoch=2, mining_run="unused", top_k=2, smoke=False, resume=False,
+                               offline=True, cpu_threads=4)
+        devices = ["cuda:0", "cuda:1"]
+
+        def parallel(job, queries, rows, products, path, worker_devices):
+            self.assertEqual([query["query_id"] for query in queries], ["q3", "q1", "q0"])
+            self.assertEqual(worker_devices, devices)
+            self.assertEqual(job["epoch"], 2)
+            np.testing.assert_array_equal(rows, [[2, 4, 0], [1, 3, 0], [3, 0, 1]])
+            logits = rows.astype(np.float32)
+            atomic_npz(path, scores=logits)
+            return logits, "epoch2-hash", {"tokenizer.json": "tokenizer-hash"}
+
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory)
+            checkpoint_summary = {"epochs": [{"sha256": "unused"}, {"sha256": "epoch2-hash"}]}
+            output = folder / "result"
+            runtime = {"score_devices": devices}
+            with patch("review_matching.modernbert_experiment.training_run",
+                       return_value=(folder, checkpoint_summary)), \
+                    patch("review_matching.modernbert_experiment.parallel_epoch_logits", side_effect=parallel) as score:
+                write_json(folder / "execution.json", {"mining_sha256": "different-cache"})
+                with self.assertRaisesRegex(ValueError, "mining cache recorded"):
+                    score_train_epoch(config, args, retrieval, {}, None, torch.device("cpu"), output, runtime)
+                self.assertFalse(output.exists())
+                write_json(folder / "execution.json", {"mining_sha256": "cache-hash"})
+                score_train_epoch(config, args, retrieval, {}, None, torch.device("cpu"), output, runtime)
+                args.resume = True
+                score_train_epoch(config, args, retrieval, {}, None, torch.device("cpu"), output, runtime)
+                score.assert_called_once()
+            with np.load(output / "train_candidates.npz", allow_pickle=False) as saved:
+                np.testing.assert_array_equal(saved["query_rows"], train_rows)
+                np.testing.assert_array_equal(saved["rows"][:, 0], retrieval.gold[train_rows])
+            summary = read_json(output / "summary.json")
+            self.assertEqual((summary["pairs"], summary["gold_column"]), (9, 0))
+
+    def test_direct_submission_uses_only_epoch_two_checkpoint(self):
+        spec = {"id": "synthetic"}
+        rows = np.array([np.arange(12)], dtype=np.int32)
+        data = SimpleNamespace(query_ids=["q0"], queries=[{}], catalog_ids=[f"i{i}" for i in range(12)],
+                               catalog=list(range(12)))
+        retrieval = SimpleNamespace(data=data, identity={"split": "pinned"}, fusion={"dense_depth": 12},
+                                    stage1={"evaluation": {}}, direct_test_rrf=lambda *args: (data, rows))
+        model = torch.nn.Linear(1, 1)
+        logits = np.array([[0, 1, 1, 3, 4, 5, 6, 7, 8, 9, 10, 11]], dtype=np.float32)
+        config = {"scoring": {"precision": "float32"}}
+
+        def score(candidates, path, identity):
+            np.testing.assert_array_equal(candidates, rows)
+            atomic_npz(path, scores=logits)
+            return logits
+
+        with tempfile.TemporaryDirectory() as directory:
+            base = Path(directory)
+            folder = base / "train"
+            folder.mkdir()
+            receipt = {"model": spec, "retrieval": retrieval.identity, "smoke": False, "training": {"epochs": 2}}
+            identity = fingerprint(receipt)
+            checkpoint = folder / "epoch_02.pt"
+            torch.save({"identity": identity, "epoch": 2, "model": model.state_dict()}, checkpoint)
+            write_json(folder / "execution.json", receipt)
+            write_json(folder / "summary.json", {"identity": identity, "epochs": [
+                {"epoch": 1, "file": "epoch_01.pt", "sha256": "unused"},
+                {"epoch": 2, "file": checkpoint.name, "sha256": file_sha256(checkpoint)},
+            ]})
+            args = SimpleNamespace(train_run=str(folder), epoch=2, top_k=12, catalog_device=None, smoke=False,
+                                   test_source_run=None, offline=True, resume=False)
+            output = base / "result"
+            with patch("review_matching.modernbert_experiment.load_model",
+                       return_value=(model, SimpleNamespace(name_or_path=str(base)))), \
+                    patch("review_matching.modernbert_experiment.scorer_for",
+                          return_value=SimpleNamespace(matrix=score)):
+                submit_epoch(config, args, retrieval, spec, None, torch.device("cpu"), output, {})
+            result = read_json(output / "summary.json")
+            self.assertEqual(result["epoch"], 2)
+            self.assertEqual(result["pairs"], 12)
+            self.assertEqual(result["csv"], "modernbert_epoch_02_submission.csv")
+            csv = (output / result["csv"]).read_text(encoding="utf-8").splitlines()
+            self.assertEqual(csv[1], "q0,i11,i10,i9,i8,i7,i6,i5,i4,i3,i1")
+            self.assertEqual(list(output.glob("*.csv")), [output / result["csv"]])
+
+    def test_epoch_zero_setting_can_override_default_and_legacy_configs(self):
+        config = read_json(Path(__file__).resolve().parents[1] / "configs" / "modernbert_finetune.json")
+        args = SimpleNamespace(precision=None, microbatch_queries=None, batch_size=None, include_union=False,
+                               auto_microbatch=False, epoch_zero=None)
+        self.assertFalse(settings_for(config, args)["scoring"]["include_epoch_zero"])
+        args.epoch_zero = True
+        self.assertTrue(settings_for(config, args)["scoring"]["include_epoch_zero"])
+        del config["scoring"]["include_epoch_zero"]
+        args.epoch_zero = None
+        self.assertNotIn("include_epoch_zero", settings_for(config, args)["scoring"])
+        args.epoch_zero = False
+        self.assertFalse(settings_for(config, args)["scoring"]["include_epoch_zero"])
+
     def test_auto_microbatch_prefers_throughput_and_restores_training_state(self):
         model = torch.nn.Linear(1, 1)
         initial = model.weight.detach().clone()

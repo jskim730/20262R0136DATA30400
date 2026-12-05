@@ -1,0 +1,23 @@
+{
+  "seed": 42,
+  "overlap_rates": [0.2, 0.35, 0.45, 0.55],
+  "fit_overlap": 0.45,
+  "pool_depth": 200,
+  "memory_depth": 10,
+  "bootstrap_samples": 10000,
+  "cohort_run": "runs/modernbert_dev_rrf_top200_20261125",
+  "catalog_bm25_config": "runs/bm25_processed_20261106_test_full/config.json",
+  "tfidf_config": "configs/review_memory.json",
+  "review_bm25": {
+    "k1": 1.2,
+    "b": 0.75,
+    "lowercase": true,
+    "token_pattern": "[a-z0-9]{2,}",
+    "product_fields": ["title"],
+    "query_weighting": "log"
+  },
+  "logistic_l2": 1.0,
+  "null_probes": 2000,
+  "null_bins": 100000,
+  "shift_probe_reviews": 1
+}

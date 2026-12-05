@@ -1,0 +1,14 @@
+{
+  "score_record": "reports/modernbert_epoch2_kaggle_20261124.json",
+  "memory_config": "configs/review_memory.json",
+  "seed": 42,
+  "null_acceptance_rate": 0.005,
+  "memory_support_depth": 30,
+  "single_review_neighbors": 3,
+  "min_distinct_review_votes": 2,
+  "train_score_run": "runs/modernbert_train_epoch2_k200_titan12",
+  "dev_candidate_run": "runs/modernbert_dev_rrf_top200_20261125",
+  "dev_score_run": "runs/modernbert_stage2_titan_dev_select",
+  "temperatures": [1.0, 2.0],
+  "strengths": [0.0, 0.5, 1.0, 2.0, 4.0]
+}

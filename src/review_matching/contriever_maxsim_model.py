@@ -11,7 +11,7 @@ from .category_hierarchy import PathHead
 from .dense_experiment import resolve
 from .lora_model import attach_lora, listwise_loss
 from .ltr_training import autocast
-from .maxsim import maxsim_scores, top3_reviews
+from .maxsim import maxsim_scores, pool_content, pooled_scores, top3_reviews
 from .zeroshot_biencoder import load_encoder
 
 
@@ -76,13 +76,17 @@ def train_losses(model, tokens, query, candidates, label, config, device, dtype)
 
 def losses_for_rows(model, tokens, review_rows, product_rows, label, config, device, dtype):
     chunk = config["training"]["encode_chunk"]
+    use_pooled = config.get("scoring", "maxsim") == "pooled"
     review_parts, means, lengths = [], [], []
     for start in range(0, len(review_rows), chunk):
         features = tokens.batch(review_rows[start:start + chunk], device)
         vectors, content, mean = model.encode(features, dtype)
-        review_parts.append(vectors[content])
+        if use_pooled:
+            review_parts.append(pool_content(vectors, content))
+        else:
+            review_parts.append(vectors[content])
+            lengths.extend(content.sum(1).tolist())
         means.append(mean)
-        lengths.extend(content.sum(1).tolist())
     review = torch.cat(review_parts)
     scores = []
     doc_gold_mean = None
@@ -91,7 +95,10 @@ def losses_for_rows(model, tokens, review_rows, product_rows, label, config, dev
         vectors, content, mean = model.encode(features, dtype, pooled=start == 0)
         if start == 0:
             doc_gold_mean = mean[:1]
-        scores.append(top3_reviews(maxsim_scores(review, lengths, vectors, content)))
+        if use_pooled:
+            scores.append(pooled_scores(review[None], pool_content(vectors, content))[0])
+        else:
+            scores.append(top3_reviews(maxsim_scores(review, lengths, vectors, content)))
     ranking = listwise_loss(torch.cat(scores)[None, :], config["temperature"])
     target = torch.tensor([label], device=device, dtype=torch.long)
     # The joint path NLL sums four conditional CEs; divide by four for the level mean.
@@ -142,6 +149,23 @@ def encode_padded(model, tokens, rows, limit, batch_size, device, storage_device
         vectors.index_copy_(0, indices, output)
         mask.index_copy_(0, indices, valid)
     return vectors, mask
+
+
+@torch.inference_mode()
+def encode_projected_pool(model, tokens, rows, limit, batch_size, device, storage_device, dtype):
+    if max(len(ids) for ids, _ in rows) > limit:
+        raise ValueError("Tokenized input exceeds configured length")
+    vectors = torch.empty((len(rows), model.projection.out_features), device=storage_device,
+                          dtype=torch.float32)
+    order = sorted(range(len(rows)), key=lambda i: len(rows[i][0]))
+    for start in range(0, len(order), batch_size):
+        selected = order[start:start + batch_size]
+        batch = tokens.batch([rows[i] for i in selected], device)
+        output, valid, _ = model.encode(batch, dtype, pooled=False)
+        pooled = pool_content(output, valid).to(storage_device)
+        indices = torch.as_tensor(selected, dtype=torch.long, device=storage_device)
+        vectors.index_copy_(0, indices, pooled)
+    return vectors
 
 
 @torch.inference_mode()

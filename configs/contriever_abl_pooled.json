@@ -1,0 +1,119 @@
+{
+  "seed": 42,
+  "data_dir": "data/processed/contriever",
+  "data_manifest_sha256": "54b9edcb86841f91041735607b00fb94bf9a1981da738ec775143ff9afcb1e26",
+  "split_sha256": "f9f603d34b0efa778d700d5721670f449406a72f7fcd47d9150c7e392cfbb756",
+  "validation_count": 2000,
+  "bm25_run": "runs/bm25_v3_fixed_20261104_full",
+  "model_id": "facebook/contriever-msmarco",
+  "revision": "abe8c1493371369031bcb1e02acb754cf4e162fa",
+  "cache_dir": "cache/huggingface",
+  "product_fields": [
+    "title",
+    "store",
+    "features",
+    "description"
+  ],
+  "query_length": 192,
+  "doc_length": 384,
+  "projection_dim": 128,
+  "lora": {
+    "r": 8,
+    "lora_alpha": 16,
+    "lora_dropout": 0.05,
+    "target_modules": [
+      "query",
+      "value"
+    ],
+    "bias": "none"
+  },
+  "category": {
+    "head_hidden_dim": 512,
+    "head_dropout": 0.1,
+    "query_weight": 0.1,
+    "doc_weight": 0.1
+  },
+  "temperature": 0.05,
+  "curriculum": [
+    {
+      "through_epoch": 2,
+      "random": 4,
+      "bm25": 3,
+      "bm25_ranks": [
+        31,
+        100
+      ],
+      "dense": 0,
+      "same": 0
+    },
+    {
+      "through_epoch": 4,
+      "random": 2,
+      "bm25": 2,
+      "bm25_ranks": [
+        1,
+        30
+      ],
+      "dense": 3,
+      "same": 0
+    },
+    {
+      "through_epoch": 8,
+      "random": 1,
+      "bm25": 1,
+      "bm25_ranks": [
+        1,
+        30
+      ],
+      "dense": 2,
+      "same": 3
+    }
+  ],
+  "mining": {
+    "source_depth": 100,
+    "dense_ranks": [
+      11,
+      100
+    ],
+    "global_depth": 20,
+    "same_depth": 10,
+    "probe_count": 128
+  },
+  "training": {
+    "precision": "auto",
+    "cpu_threads": 4,
+    "effective_batch": 32,
+    "encode_chunk": 8,
+    "lora_lr": 2e-05,
+    "head_lr": 0.0003,
+    "warmup_fraction": 0.1,
+    "weight_decay": 0.01,
+    "log_every": 10,
+    "checkpoint_every": 50,
+    "max_epochs": 8,
+    "until_epoch": 6
+  },
+  "evaluation": {
+    "epochs": [
+      2,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "select_k": 200,
+    "save_k": 300,
+    "encode_batch": 16,
+    "query_batch": 2,
+    "doc_tile": 96,
+    "progress_every": 40,
+    "catalog_device": "gpu"
+  },
+  "smoke": {
+    "train_queries": 4,
+    "validation_queries": 4,
+    "catalog_prefix": 384
+  },
+  "scoring": "pooled"
+}

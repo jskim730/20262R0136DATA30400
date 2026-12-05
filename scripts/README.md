@@ -25,15 +25,17 @@ project root. Scripts never push to GitHub or upload Kaggle submissions.
 - `encode.py --config <encoder-config> --limit 32`: smoke-test a configured
   encoder. Full runs save a verified `encoder_artifacts.json`. With a GPU
   config, measured batching preserves per-review FP32 vectors.
-- `dense.py --full`: compare mean/max/top2/medoid with source-verified processed
-  vectors. The historical default uses the retained `encoder_e5_large_processed` run.
+- `dense.py --config <dense-config> --full`: compare mean/max/top2/medoid with
+  source-verified processed vectors. The default config records the historical E5 v2
+  experiment and its embeddings have been retired.
 - `submit_dense.py`, `check_dense_lengths.py`, `check_dense_topm.py`: configurable
   submission/diagnostic tools. Their dated default plans describe historical raw
   runs and require new compatible configs/artifacts for current data.
 - `ltr.py prepare|cv|refit|predict`: shared candidate generation and frozen LTR.
   `mlp.py`/`run_mlp.sh` select MLP-only AWS conditions; `lambdamart.py` selects
-  local CPU LambdaMART. Regenerate processed embeddings/caches first; old caches
-  are rejected. `compare_ltr.py export|compare` checks identical cache/split identity.
+  local CPU LambdaMART. For `prepare`, pass a config with compatible processed
+  embeddings to build a new cache. The default records the historical E5 v2 inputs.
+  `compare_ltr.py export|compare` checks identical cache/split identity.
 - `review_memory.py --base-csv <test-submission.csv> --run-id <new-ID>`: add the gold
   product of each test query's most similar labeled query (review TF-IDF) at rank 10
   when absent. CPU, NumPy/SciPy only (`environment/requirements-review-memory.txt`).
@@ -42,8 +44,14 @@ project root. Scripts never push to GitHub or upload Kaggle submissions.
   PyTorch/CUDA, Git revision and disk. Setup does not install packages.
 - `package_for_aws.py`: produce a code-only ZIP under `dist/`; no data, vectors,
   credentials, logs or notebook outputs are included.
-- `run_final.sh`: reserved final reproduction entry point, currently exits with
-  an explicit not-implemented message.
+- `dense_ablation_titan.sh`: source for the TITAN ablation launcher. The existing
+  deployment installs a copy at `logs/dense_ablation_titan.sh`; the collector
+  checks that copy against the source in `scripts/` using the remote receipt.
+- `fusion_calibration_exploration.py`: rerun the R2_FULL ranking export from
+  saved scores and calibration. See [R2_FULL replay](../docs/R2_FULL_재현.md).
+- `run_final.sh replay|rescore --run-id <new-ID>`: reproduce the selected
+  R2_FULL Top-500 CSV or rescore its candidates with the trained checkpoint.
+  Both call `final_submission.py`. See [required assets and commands](../docs/R2_FULL_재현.md).
 
 Notebook subprocesses should use `sys.executable`; shell wrappers accept
 `PYTHON_BIN` so execution uses the selected kernel. Historical development-stage

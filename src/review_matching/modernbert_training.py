@@ -25,6 +25,10 @@ def array_digest(array):
     return hashlib.sha256(np.ascontiguousarray(array).view(np.uint8)).hexdigest()
 
 
+def score_cache_identity(items, offsets, shape, settings, identity):
+    return fingerprint([identity, list(shape), array_digest(items), array_digest(offsets), settings])
+
+
 def amp(device, precision):
     if precision == "float32":
         return nullcontext()
@@ -108,20 +112,25 @@ def truncation_profile(tokenizer, queries, products, rows, gold, max_length):
 
 
 def update_batch(model, optimizer, scheduler, data, indices, settings, epoch, seed, device, *, diagnose=False,
-                 pad_to_limit=False):
+                 pad_to_limit=False, observe=None):
     optimizer.zero_grad(set_to_none=True)
     totals = torch.zeros((), device=device)
     truncation = np.zeros(2, dtype=np.int64)
     k = settings["group_size"]
+    group_loss = getattr(data, "group_loss", None)
     for start in range(0, len(indices), settings["microbatch_queries"]):
         part = indices[start:start + settings["microbatch_queries"]]
         padding = {"pad_to_limit": True} if pad_to_limit else {}
         encoded, labels, clipped = data.batch(part, settings, epoch, seed, device, **padding)
+        if observe is not None:
+            observe()
         with amp(device, settings["precision"]):
             logits = model(**encoded).logits
         if logits.shape != (len(part) * k, 1):
             raise ValueError("Expected one scalar logit per query-product pair")
-        loss = F.cross_entropy(logits.view(len(part), k).float(), labels, reduction="sum") / len(indices)
+        logits = logits.view(len(part), k).float()
+        loss = (F.cross_entropy(logits, labels, reduction="sum") if group_loss is None
+                else group_loss(logits, labels)) / len(indices)
         loss.backward()
         totals += loss.detach()
         truncation += clipped
@@ -231,25 +240,41 @@ def train_model(model, pairs, settings, seed, device, output, identity, resume):
                                                     ("epoch", "cursor", "step", "history", "stats"))
         restore_rng(saved["rng"])
         del saved
+    profile = getattr(pairs, "profile", None)
+    label_counts = getattr(pairs, "label_counts", None)
+    if profile is not None and device.type == "cuda":
+        torch.cuda.reset_peak_memory_stats(device)
     model.train()
     while epoch <= settings["epochs"]:
-        order = np.random.default_rng(np.random.SeedSequence([seed, epoch])).permutation(len(pairs.train))
+        sampling_epoch = epoch + settings.get("sampling_epoch_offset", 0)
+        order = np.random.default_rng(np.random.SeedSequence([seed, sampling_epoch])).permutation(len(pairs.train))
         while cursor < len(order):
             indices = order[cursor:cursor + effective]
             started = perf_counter()
             diagnose = steps_done % settings["log_every"] == 0
-            loss, clipped, norms = update_batch(model, optimizer, scheduler, pairs, indices, settings, epoch,
-                                                 seed, device, diagnose=diagnose)
+            loss, clipped, norms = update_batch(model, optimizer, scheduler, pairs, indices, settings, sampling_epoch,
+                                                 seed, device, diagnose=diagnose,
+                                                 observe=None if profile is None else
+                                                 lambda: profile(stats.setdefault("input_profile", {})))
             stats["seconds"] += perf_counter() - started
-            stats["positives"] += len(indices)
-            stats["negatives"] += len(indices) * (settings["group_size"] - 1)
+            if label_counts is None:
+                stats["positives"] += len(indices)
+                stats["negatives"] += len(indices) * (settings["group_size"] - 1)
+            else:
+                for key, count in label_counts(indices, settings["group_size"]).items():
+                    stats[key] = stats.get(key, 0) + count
             stats["clipped_positives"] += int(clipped[0])
             stats["clipped_negatives"] += int(clipped[1])
             steps_done += 1
             cursor += len(indices)
+            if profile is not None and device.type == "cuda":
+                for name, value in (("peak_allocated_bytes", torch.cuda.max_memory_allocated(device)),
+                                    ("peak_reserved_bytes", torch.cuda.max_memory_reserved(device))):
+                    stats[name] = max(stats.get(name, 0), value)
             if diagnose:
                 log("modernbert_train", epoch=epoch, step=steps_done, loss=loss, gradient_norms=norms,
-                    pairs_per_second=(stats["positives"] + stats["negatives"]) / stats["seconds"])
+                    pairs_per_second=(stats["positives"] + stats["negatives"]
+                                      + stats.get("unlabeled_pairs", 0)) / stats["seconds"])
             if steps_done % settings["checkpoint_every"] == 0 or cursor == len(order):
                 save_checkpoint(last, {"identity": identity, "epoch": epoch, "cursor": cursor, "step": steps_done,
                                        "history": history, "stats": stats, "rng": capture_rng(),
@@ -259,7 +284,7 @@ def train_model(model, pairs, settings, seed, device, output, identity, resume):
         save_checkpoint(weights, {"identity": identity, "epoch": epoch, "model": model.state_dict()})
         history = [*history, {"epoch": epoch, "file": weights.name, "sha256": file_sha256(weights), **stats}]
         epoch, cursor = epoch + 1, 0
-        stats = dict.fromkeys(stats, 0)
+        stats = dict.fromkeys((key for key in stats if key != "input_profile"), 0)
     save_json(output / "summary.json", {"identity": identity, "epochs": history, "steps": steps_done})
 
 
@@ -288,7 +313,7 @@ class PairScorer:
         return np.split(flat, offsets[1:-1])
 
     def _cached(self, items, offsets, shape, path, identity):
-        identity = fingerprint([identity, list(shape), array_digest(items), array_digest(offsets), self.settings])
+        identity = score_cache_identity(items, offsets, shape, self.settings, identity)
         scores = np.full(shape, np.nan, dtype=np.float32)
         count = len(offsets) - 1
         done, seconds = 0, 0.0
