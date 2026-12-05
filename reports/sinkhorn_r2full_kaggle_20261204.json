@@ -1,0 +1,47 @@
+{
+  "arm": "R2_FULL",
+  "epoch": 1,
+  "metric": "Recall@10",
+  "verification": "user_reported",
+  "reported_on_kst": "2026-12-04",
+  "pre_registration": "docs/Sinkhorn_할당_사전등록.md",
+  "run": "runs/sinkhorn_r2full_top500_20261204",
+  "submission_file": "runs/sinkhorn_r2full_top500_20261204/r2full_top500_sinkhorn.csv",
+  "submission_sha256": "64b86346c9b88fa5330cbed11254abe80230e2d0b23a1e21bacfb4f4349cfdbb",
+  "kaggle_recall_at_10": 0.83986,
+  "T_F": 1.3741944196909293,
+  "sinkhorn": {
+    "capacity": 1.0,
+    "tolerance": 1e-06,
+    "max_iterations": 5000
+  },
+  "references": {
+    "strength_2_top500": 0.85386,
+    "strength_3_top500_lb_selected": 0.85768
+  },
+  "gate": {
+    "pass_threshold": 0.85586,
+    "noise_floor": 0.85386,
+    "decision": "rejected",
+    "delta_vs_strength_2_pp": -1.4,
+    "delta_vs_strength_3_pp": -1.782
+  },
+  "label_free_diagnostics": {
+    "top1_duplicate_excess": 3790,
+    "versus_strength": {
+      "2": {
+        "top1_duplicate_excess": 2665,
+        "top1_changed": 2206,
+        "top10_set_changed": 16694
+      },
+      "3": {
+        "top1_duplicate_excess": 2046,
+        "top1_changed": 3530,
+        "top10_set_changed": 18655
+      }
+    },
+    "items_penalized": 3544,
+    "spearman_log_v_vs_neg_log1p_mass": 0.44364281696393937
+  },
+  "report_only_top200_csv_not_submitted": "caa7488896fe2369d0f1c4981bd4ace29cc615340411f23402abc25a082135cf"
+}

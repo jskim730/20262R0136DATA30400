@@ -1,0 +1,14 @@
+{
+  "document_expansion_config": "configs/modernbert_document_expansion.json",
+  "stage2_rrf_config": "configs/contriever_stage2_rrf.json",
+  "training_config": "configs/dnew_continuation_full.json",
+  "train_run": "runs/dnew_e3_continuation_matched_R2_FULL",
+  "base_candidates": "runs/dnew_stage2_rrf_test_candidates",
+  "expansion": "runs/dnew_stage2_rrf_test_top500_20261203",
+  "base_scores": "runs/dnew_e3_r2full_stage2_test",
+  "tail_scores": "runs/dnew_e3_r2full_stage2_test_201_500",
+  "calibration_run": "runs/r2full_k10_fusion_calibration_20261203",
+  "calibration_sha256": "776074f47ebddf40168bd6a54eb79ca6cc605cbb2500829dd7738db47feb2147",
+  "result_record": "reports/dnew_r2full_kaggle_20261204.json",
+  "result_id": "dnew_r2full_kaggle_top500_fusion_then_column_norm_strength_3_20261204"
+}

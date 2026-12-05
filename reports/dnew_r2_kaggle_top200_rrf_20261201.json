@@ -1,0 +1,103 @@
+{
+  "run_id": "dnew_r2_kaggle_top200_rrf_20261201",
+  "arm": "R2",
+  "epoch": 1,
+  "reported_on_kst": "2026-12-01",
+  "metric": "Recall@10",
+  "verification": "user_reported",
+  "leaderboard_split": null,
+  "kaggle_submission_id": null,
+  "candidate_depth": 200,
+  "queries": 19858,
+  "config": "configs/modernbert_document_expansion.json",
+  "config_sha256": "161b06ccca18352304f9196bb98d1806d0a88b7f152d0c7711ae861a79161b15",
+  "data_manifest_sha256": "ed057f0086d39b4547c48a8539d7773b381ee8c7b6f1657c4f98ed74565a5a69",
+  "retrieval_inputs": {
+    "catalog_sha256": "9b0d4f28286c4402c7728e95ce6368dd28bdbb823bb7ba6d5b48b6694848f62c",
+    "train_gold_sha256": "3a28fcd0ce92de31edac2c4f542e24cd9a4024b2c01e762ead5f8aae90ca8a03",
+    "test_queries_sha256": "f84351cf432b1d7923a236a609c481d842cc34ea26504ebae0d6f180bd13e60f"
+  },
+  "candidate_source": "c90f8079130d45dac128e2559a7f1c7c180234486202411c8d6b2b2a6e5c8e48",
+  "stage2_rrf": {
+    "constant": 60,
+    "weights": {
+      "epoch5": 0.5,
+      "bm25": 0.2,
+      "stage2": 0.3
+    },
+    "stage2_sha256": "9a2f8afb8b03692cec25ca1374760258d3bb37cd664f1e3599c5e2c1556a28b6"
+  },
+  "checkpoint_sha256": "f607d7e428fb8cec1b9ee0a21fc54769bb9a36d92dab6ccd449580e5e67206ad",
+  "score_inputs": {
+    "test": {
+      "run": "runs/dnew_e3_r2_stage2_test_20261130",
+      "scores_sha256": "ecc1f0323d7521e7cb680a4f93d086383fd2904d9002e9800cc945a352888373",
+      "cohort_source": "c90f8079130d45dac128e2559a7f1c7c180234486202411c8d6b2b2a6e5c8e48"
+    },
+    "fit": {
+      "run": "runs/dnew_e3_r12_stage2_dev_20261129_R2_fit",
+      "scores_sha256": "14607020e45910d6c12633c662d65903b2e486a2a54dcb3218c4f2db9b91ee07",
+      "cohort_source": "c7d0e070b2165a8932151baa1e1f5fb07a0778d38987e7c7e9c32f9577d0753b"
+    },
+    "assessment": {
+      "run": "runs/dnew_e3_r12_stage2_dev_20261129_R2_assessment",
+      "scores_sha256": "e949adb348f34f47dcccae9cc0d0656d639cc7eff064bf74324b9326c811492e",
+      "cohort_source": "c7d0e070b2165a8932151baa1e1f5fb07a0778d38987e7c7e9c32f9577d0753b"
+    }
+  },
+  "column_normalization": {
+    "temperature": 0.7760220220094972,
+    "strength": 2
+  },
+  "fusion": {
+    "method": "ce_text_time_rrf",
+    "idf_source": "references",
+    "fit_overlap": 0.45
+  },
+  "submissions": {
+    "column_norm_fusion": {
+      "run_id": "dnew_r2_kaggle_top200_rrf_column_norm_fusion_20261201",
+      "kaggle_recall_at_10": 0.84399,
+      "submission_file": "runs/dnew_r2_kaggle_top200_rrf_20261201/column_norm_fusion.csv",
+      "submission_sha256": "178d8e8e1d1a109963c3e5c1c8c1cb510ee48f77e3834de0241810fdedc6599a",
+      "artifact_validation": {
+        "rows": 19858,
+        "columns": 11,
+        "query_order_verified": true,
+        "unique_candidate_ids_per_row": 10
+      }
+    },
+    "raw": {
+      "run_id": "dnew_r2_kaggle_top200_rrf_raw_20261202",
+      "reported_on_kst": "2026-12-02",
+      "kaggle_recall_at_10": 0.80048,
+      "submission_file": "runs/dnew_r2_kaggle_top200_rrf_20261201/raw.csv",
+      "submission_sha256": "7a8bd9cad234c6c7c70171fb7b3aa804622f8488eb76f2cf2a71cb753e4aa13e",
+      "artifact_validation": {
+        "rows": 19858,
+        "columns": 11,
+        "query_order_verified": true,
+        "unique_candidate_ids_per_row": 10
+      },
+      "comparisons": {
+        "R3_RAW": {
+          "report": "reports/dnew_r3raw_kaggle_top200_20261130.json",
+          "recall_at_10": 0.80219,
+          "gain_over_r2_percentage_points": 0.171
+        },
+        "R3": {
+          "report": "reports/dnew_r3_kaggle_top200_rrf_20261202.json",
+          "recall_at_10": 0.80883,
+          "gain_over_r2_percentage_points": 0.835
+        }
+      }
+    }
+  },
+  "comparison_to_k5": {
+    "report": "reports/dnew_r3raw_kaggle_top300_rrf_20261201.json",
+    "kaggle_recall_at_10": 0.8457,
+    "candidate_depth": 300,
+    "delta_percentage_points": -0.171,
+    "note": "R2 and K5 differ in checkpoint and candidate depth."
+  }
+}

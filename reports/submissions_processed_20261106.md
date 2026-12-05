@@ -25,10 +25,11 @@ LoRA와 BM25를 결합한 제출은 쿼리마다 카탈로그 전체의 점수�
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/bm25.py --config configs/bm25.json --datasets test_queries --full --run-id bm25_processed_20261106_test_full
-.\.venv\Scripts\python.exe scripts/submit_dense.py --config configs/dense_e5_large_top2_submission.json --full --run-id dense_e5_large_top2_20261106_test_full
+.\.venv\Scripts\python.exe scripts/submit_dense.py --config runs/dense_e5_large_top2_20261106_test_full/config.json --full --run-id dense_e5_large_top2_reproduction
 ```
 
 기존 run은 덮어쓰지 않으므로 재현할 때는 새 run-id를 지정한다.
+E5-large 명령은 보관된 설정과 당시의 호환 임베딩 및 개발 평가 산출물이 필요하다.
 
 ## 초기 BM25 및 frozen E5 제출의 검증
 

@@ -1,0 +1,16 @@
+{
+  "options": "configs/fusion_calibration_exploration.json",
+  "sweep_from": "runs/r2full_k10_fusion_calibration_20261203",
+  "baseline_sweep": "runs/r2full_top200_k10_adjustment_sweep_20261203",
+  "depth_export": "runs/r2full_k10_depths_20261204",
+  "expansion": "runs/dnew_stage2_rrf_test_top500_20261203",
+  "tail_scores": "runs/dnew_e3_r2full_stage2_test_201_500",
+  "primary_depth": 500,
+  "report_only_depths": [200],
+  "reference_strengths": [2.0, 3.0],
+  "sinkhorn": {
+    "capacity": 1.0,
+    "tolerance": 1e-6,
+    "max_iterations": 5000
+  }
+}

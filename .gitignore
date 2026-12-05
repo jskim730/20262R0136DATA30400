@@ -5,11 +5,14 @@
 !/data/raw/README.md
 /data/processed/*
 !/data/processed/README.md
+/data/reproduction/
 /runs/*
 !/runs/README.md
 /cache/
 /.cache/
 /tmp/
+/logs/
+/*submission*.csv
 
 # Local environment snapshots, environment-specific paths and private logs.
 /environment/*.local.json

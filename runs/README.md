@@ -3,11 +3,12 @@
 Use one new `runs/<run_id>/` directory per experiment. Do not overwrite previous
 results. Generated contents are ignored by Git.
 
-Once experiments begin, each run should save its resolved config, seed, source
-Git commit (and whether the working tree was dirty), data hashes, runtime versions,
-metrics, logs, checkpoints and predictions. These are future logging requirements;
-no run or automated training logger has been implemented yet.
+Check `execution.json` and `summary.json` for each run's inputs, versions, hashes
+and metrics. Keep these receipts with the checkpoints, score arrays and predictions
+they identify. When moving a run between machines, preserve the run directory name
+because experiment configs use it to locate inputs.
 
 Copy small, reviewed summaries to `reports/experiments.csv`. Preserve required
-final checkpoints externally and document their download links and checksums
-before submitting the final repository.
+checkpoints and large input artifacts alongside the receipts. See the
+[R2_FULL replay guide](../docs/R2_FULL_재현.md) for the files needed to reproduce
+the Top-500 submission from saved scores.

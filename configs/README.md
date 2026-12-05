@@ -22,41 +22,26 @@ raw-input scores. Historical runs include immutable config/code/data provenance.
 Dated interaction plans remain historical and must be copied with new compatible
 references before a new experiment.
 
-`encoder_e5_large_v2.json` and `lora_e5_large.json` retain the historical
-frozen and LoRA experiment settings. The verified embeddings still supply
-the dense and LTR configurations below. `encoder_gpu.json` controls precision,
-SDPA batch profiling and tokenization chunks for the shared encoder.
-The E5-base preset records the earlier comparison, and the BGE preset remains available.
+`encoder_e5_base_v2.json`, `encoder_e5_large_v2.json`, and `lora_e5_large.json`
+record historical experiments. `encoder_gpu.json` controls precision, SDPA batch
+profiling and tokenization chunks for the shared encoder.
 
-`dense_four_methods.json` expects `runs/encoder_e5_large_processed/encoder_artifacts.json`
-and the existing byte-identical processed BM25 reference.
-The four methods, scoring, seed-42 screening IDs and bootstrap settings are unchanged.
-`dense_e5_large_aggregations.json` is the explicit E5-large mean/max/top2/top3
-comparison. It reuses the same CPU float32 exact scorer and existing top-m
-function, shares one similarity multiplication, and writes a separate run.
-Use `python scripts/dense.py --config configs/dense_e5_large_aggregations.json
---full --run-id <new-ID>`. Screening is part of the development set, not holdout.
-Dated dense submission/top-m/diagnostic configs pin historical raw artifacts;
-they are retained for provenance and fail source validation against current data.
-New comparisons/submissions require copied configs with compatible processed runs.
+`dense_four_methods.json`, `dense_e5_large_aggregations.json`, and
+`ltr_candidates.json` record the Dense and LTR setups that used the retired E5 v2
+embeddings. Dated Dense submission, top-m, and diagnostic plans also record
+historical inputs. New runs need explicit configs with compatible processed vectors
+and source manifests. `ltr_candidates.json` documents the label-free dense@1000
+and BM25@1000 union. CV, refit, and predict verify cache provenance.
 
-`dense_e5_large_top2_submission.json` pins the verified processed E5-large run
-and the Top-2 development result (R@10=0.49105). Generate the full test CSV with
-`python scripts/submit_dense.py --config configs/dense_e5_large_top2_submission.json --full`.
-It checks the selected result/scorer hashes and replays 32 development queries
-before label-free test retrieval. It does not upload to Kaggle.
-
-`ltr_candidates.json` uses the verified full `encoder_e5_large_processed` run and
-`bm25.json`, building a label-free dense@1000/BM25@1000 union. Source hashes and
-ID/order/shape checks reject raw vectors. Candidate summaries record canonical
-policy/data identity; CV/refit/predict reject old or mismatched caches.
+The E5-large Top-2 submission settings are preserved in the
+[original run config](../runs/dense_e5_large_top2_20261106_test_full/config.json).
 `ltr_experiments.json`, `ltr_lambdamart_local.json`, and `ltr_mlp_aws.json` preserve
 model, loss, split, seed and optimization settings. Generate fresh processed
 caches and train fresh models. See `docs/LTR_실험과_AWS_실행.md`.
 
 Removed development-stage configs and code are preserved in
-`runs/preprocessing_transition_20261104/legacy_code.zip`. Measured historical
-reports and run artifacts are retained under their original names.
+`runs/preprocessing_transition_20261104/legacy_code.zip`. Historical reports,
+submission CSVs, and run metadata are retained under their original names.
 
 For current Contriever experiments use `contriever_maxsim_server.json` and
 `zeroshot_biencoder.json`. See [Contriever MaxSim](../docs/Contriever_MaxSim_Curriculum.md).

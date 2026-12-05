@@ -1,0 +1,223 @@
+{
+  "arm": "R2_FULL",
+  "epoch": 1,
+  "metric": "Recall@10",
+  "verification": "user_reported",
+  "leaderboard_split": null,
+  "kaggle_submission_id": null,
+  "queries": 19858,
+  "reported_submissions": 15,
+  "config": "configs/modernbert_document_expansion.json",
+  "config_sha256": "161b06ccca18352304f9196bb98d1806d0a88b7f152d0c7711ae861a79161b15",
+  "data_manifest_sha256": "ed057f0086d39b4547c48a8539d7773b381ee8c7b6f1657c4f98ed74565a5a69",
+  "training_seed": 42,
+  "checkpoint_sha256": "51f65f0522df3cd20aff8251f0906b856f86c172e5cec2d9e90a1b09a6d43032",
+  "calibration": {
+    "dev_source": "R2 out-of-sample probe",
+    "fusion_method": "ce_text_time_rrf",
+    "T": 0.7760220220094972,
+    "T_F": 1.3741944196909293
+  },
+  "score_inputs": {
+    "top200": {
+      "run": "runs/dnew_e3_r2full_stage2_test",
+      "sha256": "81830537bb18a89511255a368bd6e2121d9adf6963ae9b91aee1b1aa2e74045c",
+      "candidate_source": "c90f8079130d45dac128e2559a7f1c7c180234486202411c8d6b2b2a6e5c8e48"
+    },
+    "201_500": {
+      "run": "runs/dnew_e3_r2full_stage2_test_201_500",
+      "sha256": "ef878d0638c91c4d0ed5c5306fa4476169e43bc3165eb15c8aaf5577e9cd8537",
+      "candidate_source": "5ded8c15536db90d6b3d68e0060627ad8cfe4157b245387c0b87d40823dde951"
+    },
+    "top500_candidate_source": "ad5c06c5c839cd55789493408ad260d9221ebc3cdd4e73dd285fc1e4f9eaff5d"
+  },
+  "pre_registered_top200_primary": {
+    "score": 0.84479,
+    "threshold_for_top300": 0.84599,
+    "passed": false
+  },
+  "best_reported_exploratory_submission": "dnew_r2full_kaggle_top500_fusion_then_column_norm_strength_3_20261204",
+  "no_score_reported_for": {
+    "candidate_depths": [
+      300,
+      400
+    ],
+    "top500_fusion_first_strength": 4
+  },
+  "submissions": {
+    "dnew_r2full_kaggle_top200_raw_20261203": {
+      "run_id": "dnew_r2full_kaggle_top200_raw_20261203",
+      "reported_on_kst": "2026-12-03",
+      "candidate_depth": 200,
+      "order": "CE",
+      "kaggle_recall_at_10": 0.81105,
+      "submission_file": "runs/r2full_kaggle_top200_rrf/raw.csv",
+      "submission_sha256": "ab0598ad7eb402b428ba22568f7dc3a20e9ba19ecd5c5135a252415a81014866",
+      "export_receipt": "runs/r2full_kaggle_top200_rrf/summary.json"
+    },
+    "dnew_r2full_kaggle_top200_raw_fusion_20261203": {
+      "run_id": "dnew_r2full_kaggle_top200_raw_fusion_20261203",
+      "reported_on_kst": "2026-12-03",
+      "candidate_depth": 200,
+      "order": "CE -> F",
+      "kaggle_recall_at_10": 0.8311,
+      "submission_file": "runs/r2full_kaggle_top200_rrf/raw_fusion.csv",
+      "submission_sha256": "541cf74d7c3b2e6c8530404073883da1e65d4693b6179b2ec418243e77dc6e1d",
+      "export_receipt": "runs/r2full_kaggle_top200_rrf/summary.json"
+    },
+    "dnew_r2full_kaggle_top200_column_norm_20261203": {
+      "run_id": "dnew_r2full_kaggle_top200_column_norm_20261203",
+      "reported_on_kst": "2026-12-03",
+      "candidate_depth": 200,
+      "order": "CE -> column norm",
+      "kaggle_recall_at_10": 0.83361,
+      "submission_file": "runs/r2full_kaggle_top200_rrf/column_norm.csv",
+      "submission_sha256": "2a3500705271e1ba15769d816aeee4a7e26e37b307292dcbbda1ad9eb489a187",
+      "export_receipt": "runs/r2full_kaggle_top200_rrf/summary.json",
+      "column_norm_temperature": 0.7760220220094972,
+      "column_norm_strength": 2
+    },
+    "dnew_r2full_kaggle_top200_column_norm_fusion_20261203": {
+      "run_id": "dnew_r2full_kaggle_top200_column_norm_fusion_20261203",
+      "reported_on_kst": "2026-12-03",
+      "candidate_depth": 200,
+      "order": "CE -> column norm -> F",
+      "kaggle_recall_at_10": 0.84479,
+      "submission_file": "runs/r2full_kaggle_top200_rrf/column_norm_fusion.csv",
+      "submission_sha256": "fd4fd5f336d3072012aadcd804c0dd3acc8dbebdd41e9d126bc2b18033df2a7f",
+      "export_receipt": "runs/r2full_kaggle_top200_rrf/summary.json",
+      "column_norm_temperature": 0.7760220220094972,
+      "column_norm_strength": 2
+    },
+    "dnew_r2full_kaggle_top200_fusion_then_column_norm_strength_2_20261203": {
+      "run_id": "dnew_r2full_kaggle_top200_fusion_then_column_norm_strength_2_20261203",
+      "reported_on_kst": "2026-12-03",
+      "candidate_depth": 200,
+      "order": "CE -> F -> column norm",
+      "kaggle_recall_at_10": 0.84771,
+      "submission_file": "runs/r2full_k10_fusion_calibration_20261203/r2full_top200_fusion_then_column_norm.csv",
+      "submission_sha256": "43a60235dac9bf57272c059739df2cdbdc9ecd3de08a8fc3f1e96bd6709ffa67",
+      "export_receipt": "runs/r2full_k10_fusion_calibration_20261203/summary.json",
+      "column_norm_temperature": 1.3741944196909293,
+      "column_norm_strength": 2
+    },
+    "dnew_r2full_kaggle_top200_ce_first_temperature_085x_20261203": {
+      "run_id": "dnew_r2full_kaggle_top200_ce_first_temperature_085x_20261203",
+      "reported_on_kst": "2026-12-03",
+      "candidate_depth": 200,
+      "order": "CE -> column norm -> F",
+      "kaggle_recall_at_10": 0.84499,
+      "submission_file": "runs/r2full_k10_fusion_calibration_20261203/r2full_ce_first_tuned.csv",
+      "submission_sha256": "7b6b25836b9772e30ced11eff85c9cb2f84f4e811918d7cfe34dcffabf086138",
+      "export_receipt": "runs/r2full_k10_fusion_calibration_20261203/summary.json",
+      "column_norm_temperature": 0.6596187187080726,
+      "column_norm_strength": 2
+    },
+    "dnew_r2full_kaggle_top200_fusion_first_temperature_085x_20261203": {
+      "run_id": "dnew_r2full_kaggle_top200_fusion_first_temperature_085x_20261203",
+      "reported_on_kst": "2026-12-03",
+      "candidate_depth": 200,
+      "order": "CE -> F -> column norm",
+      "kaggle_recall_at_10": 0.84741,
+      "submission_file": "runs/r2full_top200_k10_adjustment_sweep_20261203/temperature_0.85x.csv",
+      "submission_sha256": "4759a7cc3f422845a61af18a2801e4cb00d5116adc2279775eaa54042f32f918",
+      "export_receipt": "runs/r2full_top200_k10_adjustment_sweep_20261203/summary.json",
+      "column_norm_temperature": 1.1680652567372898,
+      "column_norm_strength": 2
+    },
+    "dnew_r2full_kaggle_top200_fusion_first_temperature_115x_20261203": {
+      "run_id": "dnew_r2full_kaggle_top200_fusion_first_temperature_115x_20261203",
+      "reported_on_kst": "2026-12-03",
+      "candidate_depth": 200,
+      "order": "CE -> F -> column norm",
+      "kaggle_recall_at_10": 0.8464,
+      "submission_file": "runs/r2full_top200_k10_adjustment_sweep_20261203/temperature_1.15x.csv",
+      "submission_sha256": "b2173e3aa718ee9b8028616322b2ff093eed4c5e17e31cc122980d80e6c41086",
+      "export_receipt": "runs/r2full_top200_k10_adjustment_sweep_20261203/summary.json",
+      "column_norm_temperature": 1.5803235826445685,
+      "column_norm_strength": 2
+    },
+    "dnew_r2full_kaggle_top200_fusion_then_column_norm_strength_1p5_20261203": {
+      "run_id": "dnew_r2full_kaggle_top200_fusion_then_column_norm_strength_1p5_20261203",
+      "reported_on_kst": "2026-12-03",
+      "candidate_depth": 200,
+      "order": "CE -> F -> column norm",
+      "kaggle_recall_at_10": 0.84419,
+      "submission_file": "runs/r2full_top200_k10_adjustment_sweep_20261203/strength_1.5.csv",
+      "submission_sha256": "82f1fa98fbce9cb39a2f3fa3858cc804dc63550b79dad4fb10febe50418e8a50",
+      "export_receipt": "runs/r2full_top200_k10_adjustment_sweep_20261203/summary.json",
+      "column_norm_temperature": 1.3741944196909293,
+      "column_norm_strength": 1.5
+    },
+    "dnew_r2full_kaggle_top200_fusion_then_column_norm_strength_2p5_20261203": {
+      "run_id": "dnew_r2full_kaggle_top200_fusion_then_column_norm_strength_2p5_20261203",
+      "reported_on_kst": "2026-12-03",
+      "candidate_depth": 200,
+      "order": "CE -> F -> column norm",
+      "kaggle_recall_at_10": 0.84902,
+      "submission_file": "runs/r2full_top200_k10_adjustment_sweep_20261203/strength_2.5.csv",
+      "submission_sha256": "94c7649a1cccab30592c24fc5d16257079676430ee705681c9dba900eb22c02b",
+      "export_receipt": "runs/r2full_top200_k10_adjustment_sweep_20261203/summary.json",
+      "column_norm_temperature": 1.3741944196909293,
+      "column_norm_strength": 2.5
+    },
+    "dnew_r2full_kaggle_top500_fusion_then_column_norm_strength_2_20261204": {
+      "run_id": "dnew_r2full_kaggle_top500_fusion_then_column_norm_strength_2_20261204",
+      "reported_on_kst": "2026-12-04",
+      "candidate_depth": 500,
+      "order": "CE -> F -> column norm",
+      "kaggle_recall_at_10": 0.85386,
+      "submission_file": "runs/r2full_k10_depths_20261204/r2full_top500_fusion_then_column_norm_strength_2.csv",
+      "submission_sha256": "7c9a607d0d1d164e2b39fc3173b6d5db48c0df2d8c75486c42e22d04a6921e43",
+      "export_receipt": "runs/r2full_k10_depths_20261204/summary.json",
+      "column_norm_temperature": 1.3741944196909293,
+      "column_norm_strength": 2
+    },
+    "dnew_r2full_kaggle_top500_fusion_then_column_norm_strength_2p5_20261204": {
+      "run_id": "dnew_r2full_kaggle_top500_fusion_then_column_norm_strength_2p5_20261204",
+      "reported_on_kst": "2026-12-04",
+      "candidate_depth": 500,
+      "order": "CE -> F -> column norm",
+      "kaggle_recall_at_10": 0.85607,
+      "submission_file": "runs/r2full_k10_depths_20261204/r2full_top500_fusion_then_column_norm_strength_2.5.csv",
+      "submission_sha256": "9bd8697a45d19890d5bdf7ebe189c449150e12e43290f4010857e7a6b454aace",
+      "export_receipt": "runs/r2full_k10_depths_20261204/summary.json",
+      "column_norm_temperature": 1.3741944196909293,
+      "column_norm_strength": 2.5
+    },
+    "dnew_r2full_kaggle_top500_fusion_then_column_norm_strength_3_20261204": {
+      "run_id": "dnew_r2full_kaggle_top500_fusion_then_column_norm_strength_3_20261204",
+      "reported_on_kst": "2026-12-04",
+      "candidate_depth": 500,
+      "order": "CE -> F -> column norm",
+      "kaggle_recall_at_10": 0.85768,
+      "submission_file": "runs/r2full_k10_depths_20261204/r2full_top500_fusion_then_column_norm_strength_3.csv",
+      "submission_sha256": "fa1385f4b17493316381c48b5cabafdd11e3bc2ac291c47f6966a5524a513209",
+      "export_receipt": "runs/r2full_k10_depths_20261204/summary.json",
+      "column_norm_temperature": 1.3741944196909293,
+      "column_norm_strength": 3
+    },
+    "dnew_r2full_kaggle_top500_fusion_then_column_norm_strength_3p5_20261204": {
+      "run_id": "dnew_r2full_kaggle_top500_fusion_then_column_norm_strength_3p5_20261204",
+      "reported_on_kst": "2026-12-04",
+      "candidate_depth": 500,
+      "order": "CE -> F -> column norm",
+      "kaggle_recall_at_10": 0.85648,
+      "submission_file": "runs/r2full_top500_strength_followup_20261204/r2full_top500_fusion_then_column_norm_strength_3.5.csv",
+      "submission_sha256": "c639512f599260bf172b6bd43af2c6d3c00bb7f3db42928b1f3e2176886529fe",
+      "export_receipt": "runs/r2full_top500_strength_followup_20261204/summary.json",
+      "column_norm_temperature": 1.3741944196909293,
+      "column_norm_strength": 3.5
+    },
+    "dnew_r2full_kaggle_top500_raw_20261204": {
+      "run_id": "dnew_r2full_kaggle_top500_raw_20261204",
+      "reported_on_kst": "2026-12-04",
+      "candidate_depth": 500,
+      "order": "CE",
+      "kaggle_recall_at_10": 0.80924,
+      "submission_file": "runs/r2full_k10_depths_20261204/r2full_top500_raw.csv",
+      "submission_sha256": "38e76fb0f20653d44e6b8c1a039b744e96e2777e53709a89dfe7d3a0d2ec0ee9",
+      "export_receipt": "runs/r2full_k10_depths_20261204/summary.json"
+    }
+  }
+}

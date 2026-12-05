@@ -1,0 +1,87 @@
+{
+  "run_id": "dnew_r3raw_kaggle_top300_rrf_20261201",
+  "arm": "R3_RAW",
+  "epoch": 1,
+  "metric": "Recall@10",
+  "queries": 19858,
+  "stage2_rrf": {
+    "constant": 60,
+    "weights": {
+      "epoch5": 0.5,
+      "bm25": 0.2,
+      "stage2": 0.3
+    },
+    "stage2_sha256": "9a2f8afb8b03692cec25ca1374760258d3bb37cd664f1e3599c5e2c1556a28b6"
+  },
+  "candidate_source": "3e6eca63a8df363c811a3f3e9605194d96662fca76e62675eda87be8ecdebc71",
+  "data_manifest_sha256": "54b9edcb86841f91041735607b00fb94bf9a1981da738ec775143ff9afcb1e26",
+  "checkpoint_sha256": "8f8cade054c10f1dcbf22f1a8d134f3548970d5bec9b706f6dc80648bae71fed",
+  "base_score_run": "runs/dnew_e3_r3raw_stage2_test_20261129",
+  "base_scores_sha256": "32a0fc22d4ff355739e64a7b53da8d144aac44f58e283cdda980b4e2a634c383",
+  "tail_score_run": "runs/dnew_e3_r3raw_stage2_test_201_300_20261129",
+  "tail_scores_sha256": "85ae77aa5843e0c932c36125ae48f255e4d2198d4f1ee77a4bfcd3ea9aba5bf1",
+  "reported_on_kst": "2026-12-01",
+  "verification": "user_reported",
+  "leaderboard_split": null,
+  "kaggle_submission_id": null,
+  "candidate_depth": 300,
+  "design": "docs/R3_RAW_이후_실험설계.md (P0, pre-registered K5/K6)",
+  "column_normalization": {
+    "temperature": 0.7609190582276761,
+    "strength": 2
+  },
+  "fusion": {
+    "method": "ce_text_time_rrf",
+    "idf_source": "references",
+    "rrf_feature": "-log1p(Stage 2 RRF column)",
+    "fit": "dev probe fit+assessment, 45% overlap",
+    "standardized_coefficients": {
+      "ce_rank": 0.5964,
+      "logit_gap": 1.6866,
+      "reference": -0.9664,
+      "text": 0.4132,
+      "time": 0.2006,
+      "rrf": 0.51,
+      "bias": -8.6233
+    }
+  },
+  "control_run": {
+    "run": "runs/dnew_r3raw_top300_control_20261201",
+    "method": "ce_text_time",
+    "reproduces": "reports/dnew_r3raw_kaggle_top300_20261201.json artifact hashes (all four CSVs identical)"
+  },
+  "submissions": {
+    "K5_column_norm_fusion_rrf": {
+      "run_id": "dnew_r3raw_kaggle_top300_rrf_column_norm_fusion_20261201",
+      "kaggle_recall_at_10": 0.8457,
+      "submission_file": "runs/dnew_r3raw_top300_rrf_20261201/column_norm_fusion.csv",
+      "submission_sha256": "0f779bb9fb52e8b78f0bacc6d42f0eb72f58a13a4c198a95b9fd77d435fd94f9",
+      "baseline_recall_at_10": 0.83563,
+      "baseline_submission_file": "runs/dnew_r3raw_kaggle_top300_20261201/column_norm_fusion.csv",
+      "delta_percentage_points": 1.007,
+      "preregistered_adoption_threshold_pp": 0.5,
+      "adopted": true
+    },
+    "K6_raw_fusion_rrf": {
+      "run_id": "dnew_r3raw_kaggle_top300_rrf_raw_fusion_20261201",
+      "kaggle_recall_at_10": 0.83029,
+      "submission_file": "runs/dnew_r3raw_top300_rrf_20261201/raw_fusion.csv",
+      "submission_sha256": "e956a9a191af24c1b723dfd52eab05c9d3025c92bbc78035c9ec276e4b0b4f3a",
+      "baseline_recall_at_10": 0.80138,
+      "baseline_submission_file": "runs/dnew_r3raw_kaggle_top300_20261201/raw.csv",
+      "delta_percentage_points": 2.891,
+      "note": "Baseline is pure CE (no F). R3_RAW raw + ce_text_time was never submitted, so RRF's own share of this gain is not isolated."
+    }
+  },
+  "column_norm_gain_with_rrf_fusion_pp": 1.541,
+  "dev_assessment_45pct": {
+    "ce_text_time": 0.675,
+    "ce_text_time_rrf": 0.707,
+    "new_hits": 47,
+    "new_misses": 15,
+    "paired_bootstrap_95_interval": [
+      0.017,
+      0.047
+    ]
+  }
+}

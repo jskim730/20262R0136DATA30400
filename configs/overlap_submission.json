@@ -1,0 +1,12 @@
+{
+  "method": "ce_text_time",
+  "idf_source": "references",
+  "probe_config": "configs/modernbert_overlap_probe.json",
+  "score_run": "runs/modernbert_overlap_probe_epoch2_k200",
+  "test_score_run": "runs/modernbert_test_epoch2_k200_3gpu",
+  "test_logits": "test_epoch_02_logits.npz",
+  "column_norm": {"temperature": 1.0, "strength": 2.0},
+  "baseline_csv": "runs/modernbert_epoch2_postprocess_20261126/column_norm.csv",
+  "pure_ce_csv": "runs/modernbert_test_epoch2_k200_submission_20261124/modernbert_epoch_02_submission.csv",
+  "best_csv": "runs/modernbert_epoch2_postprocess_20261126/column_norm_memory.csv"
+}

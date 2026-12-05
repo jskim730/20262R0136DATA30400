@@ -1,0 +1,157 @@
+{
+  "run_id": "overlap_submission_20261127",
+  "reported_on_kst": "2026-11-27",
+  "metric": "Recall@10",
+  "verification": "user_reported",
+  "leaderboard_split": null,
+  "baseline_record": "reports/modernbert_epoch2_postprocess_kaggle_20261126.json",
+  "baseline_kaggle_recall_at_10": 0.74347,
+  "baseline_submission": "runs/modernbert_epoch2_postprocess_20261126/column_norm.csv",
+  "previous_best_kaggle_recall_at_10": 0.74368,
+  "method": {
+    "summary": "Column-normalized ModernBERT epoch 2 Top-200 reranked by a logistic that adds sibling-review evidence from the training product's own five reviews (5 vs 5).",
+    "fit": "Refit on all 2,000 development probes (3 probe reviews, 2 reference reviews) at 45% simulated overlap; runs/modernbert_overlap_probe_epoch2_k200 scored on aikusrv03.",
+    "simulation_record": "runs/modernbert_overlap_fusion_epoch2_k200",
+    "code": "src/review_matching/overlap_submission.py",
+    "config": "configs/overlap_submission.json",
+    "docs": "docs/ModernBERT_겹침_모의실험.md"
+  },
+  "submissions": {
+    "ce_time": {
+      "kaggle_recall_at_10": 0.77923,
+      "kaggle_submission_id": null,
+      "features": [
+        "ce_log_rank",
+        "ce_logit_gap",
+        "reference_available",
+        "time_bank_logtail"
+      ],
+      "submission_file": "runs/overlap_submission_ce_time_20261127/overlap_submission.csv",
+      "submission_sha256": "8d8b70e02b72f422c0e3b8559fa6bee13345023e02c1c2097dca3f8a9902e3d7",
+      "changed_top10_sets_vs_baseline": 16297,
+      "delta_vs_baseline_percentage_points": 3.576
+    },
+    "ce_text_time": {
+      "kaggle_recall_at_10": 0.79856,
+      "kaggle_submission_id": null,
+      "features": [
+        "ce_log_rank",
+        "ce_logit_gap",
+        "reference_available",
+        "review_bank_logtail",
+        "time_bank_logtail"
+      ],
+      "submission_file": "runs/overlap_submission_ce_text_time_20261127/overlap_submission.csv",
+      "submission_sha256": "04426f3830e310f864299f8e0f87caba626696506d1fb89577d0b7d837095ba9",
+      "changed_top10_sets_vs_baseline": 16530,
+      "delta_vs_baseline_percentage_points": 5.509
+    },
+    "ce_text_time_no_column_norm": {
+      "kaggle_recall_at_10": 0.77379,
+      "kaggle_submission_id": null,
+      "note": "Same fusion on the pure CE order (no column normalization).",
+      "features": [
+        "ce_log_rank",
+        "ce_logit_gap",
+        "reference_available",
+        "review_bank_logtail",
+        "time_bank_logtail"
+      ],
+      "variant": {
+        "column_norm": false,
+        "idf_source": "all",
+        "baseline_csv": "modernbert_epoch_02_submission.csv"
+      },
+      "submission_file": "runs/overlap_submission_ce_text_time_nocn_20261127/overlap_submission.csv",
+      "submission_sha256": "d8f2803e8b66c965ad9ada12b0b261b03955f273aed826fa451936c968680f3f",
+      "changed_top10_sets_vs_own_baseline": 16748,
+      "own_baseline_kaggle_recall_at_10": 0.71185,
+      "delta_vs_own_baseline_percentage_points": 6.194
+    },
+    "ce_text": {
+      "kaggle_recall_at_10": 0.76503,
+      "kaggle_submission_id": null,
+      "note": "Column norm + review TF-IDF bank tail only (no time).",
+      "features": [
+        "ce_log_rank",
+        "ce_logit_gap",
+        "reference_available",
+        "review_bank_logtail"
+      ],
+      "variant": {
+        "column_norm": true,
+        "idf_source": "all",
+        "baseline_csv": "runs/modernbert_epoch2_postprocess_20261126/column_norm.csv"
+      },
+      "submission_file": "runs/overlap_submission_ce_text_20261127/overlap_submission.csv",
+      "submission_sha256": "2558bcfc9d47c39d2a311dc71adb98b2d6800afece48ab08de21d523760d7be7",
+      "changed_top10_sets_vs_own_baseline": 14675,
+      "own_baseline_kaggle_recall_at_10": 0.74347,
+      "delta_vs_own_baseline_percentage_points": 2.156
+    },
+    "ce_text_time_train_idf": {
+      "kaggle_recall_at_10": 0.79897,
+      "kaggle_submission_id": null,
+      "note": "Same as ce_text_time, but test TF-IDF vocabulary/IDF fitted on the 20,000 training references only (no dependence on other test queries).",
+      "features": [
+        "ce_log_rank",
+        "ce_logit_gap",
+        "reference_available",
+        "review_bank_logtail",
+        "time_bank_logtail"
+      ],
+      "variant": {
+        "column_norm": true,
+        "idf_source": "references",
+        "baseline_csv": "runs/modernbert_epoch2_postprocess_20261126/column_norm.csv"
+      },
+      "submission_file": "runs/overlap_submission_ce_text_time_trainidf_20261127/overlap_submission.csv",
+      "submission_sha256": "a9b31d6377e52a7e504c81ed1f62392a259c06b28bcaf691c6a6f6e8804cf717",
+      "changed_top10_sets_vs_own_baseline": 16541,
+      "own_baseline_kaggle_recall_at_10": 0.74347,
+      "delta_vs_own_baseline_percentage_points": 5.55
+    },
+    "ce_text_time_no_column_norm_train_idf": {
+      "kaggle_recall_at_10": 0.77449,
+      "kaggle_submission_id": null,
+      "note": "Pure CE order (no column normalization) + ce_text_time, test TF-IDF fitted on training references only.",
+      "features": [
+        "ce_log_rank",
+        "ce_logit_gap",
+        "reference_available",
+        "review_bank_logtail",
+        "time_bank_logtail"
+      ],
+      "variant": {
+        "column_norm": false,
+        "idf_source": "references",
+        "baseline_csv": "modernbert_epoch_02_submission.csv"
+      },
+      "submission_file": "runs/overlap_submission_ce_text_time_nocn_trainidf_20261127/overlap_submission.csv",
+      "submission_sha256": "cfeac84f9f1be65548558e723f34d03ef1ab83773bc908c364f96c22fc255e94",
+      "changed_top10_sets_vs_own_baseline": 16776,
+      "own_baseline_kaggle_recall_at_10": 0.71185,
+      "delta_vs_own_baseline_percentage_points": 6.264
+    }
+  },
+  "development_prediction": {
+    "note": "3-review probes on the assessment half at 45% overlap, versus pure CE without column normalization.",
+    "ce_time_delta_percentage_points": 3.7,
+    "ce_text_time_delta_percentage_points": 3.4
+  },
+  "interpretation": "Time evidence transferred as predicted (+3.6pp vs +3.7pp). Review-text evidence added +1.9pp on Kaggle although it was not significant in the 3-vs-2 simulation. Five reviews on each side make TF-IDF review matching far more informative, so the simulation understates text evidence.",
+  "eligibility": "Uses only the project's ModernBERT, Stage 1 Contriever, BM25 and TF-IDF; no E5 inputs.",
+  "ablation_findings": {
+    "column_norm_on_top_of_sibling_evidence_pp": 2.477,
+    "sibling_evidence_without_column_norm_pp": 6.194,
+    "text_only_vs_time_only_pp": -1.42,
+    "text_plus_time_vs_sum_of_singles_pp": {
+      "combined": 5.509,
+      "sum": 5.732
+    },
+    "train_only_idf_vs_shared_idf_pp": 0.041,
+    "reported_on_kst": "2026-11-27",
+    "column_norm_on_top_of_sibling_evidence_train_idf_pp": 2.448,
+    "train_only_idf_vs_shared_idf_without_column_norm_pp": 0.07
+  }
+}

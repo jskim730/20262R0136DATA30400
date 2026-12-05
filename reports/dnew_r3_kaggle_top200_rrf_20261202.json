@@ -1,0 +1,118 @@
+{
+  "run_id": "dnew_r3_kaggle_top200_rrf_20261202",
+  "arm": "R3",
+  "epoch": 1,
+  "reported_on_kst": "2026-12-02",
+  "metric": "Recall@10",
+  "verification": "user_reported",
+  "kaggle_submission_id": null,
+  "leaderboard_split": null,
+  "config": "configs/modernbert_document_expansion.json",
+  "config_sha256": "161b06ccca18352304f9196bb98d1806d0a88b7f152d0c7711ae861a79161b15",
+  "data_manifest_sha256": "ed057f0086d39b4547c48a8539d7773b381ee8c7b6f1657c4f98ed74565a5a69",
+  "candidate_depth": 200,
+  "queries": 19858,
+  "candidate_source": "c90f8079130d45dac128e2559a7f1c7c180234486202411c8d6b2b2a6e5c8e48",
+  "stage2_rrf": {
+    "constant": 60,
+    "weights": {
+      "epoch5": 0.5,
+      "bm25": 0.2,
+      "stage2": 0.3
+    },
+    "stage2_sha256": "9a2f8afb8b03692cec25ca1374760258d3bb37cd664f1e3599c5e2c1556a28b6"
+  },
+  "checkpoint_sha256": "adb609eb188fd8a16bbf0be8949894d952706e2b7ca07631b6ef6767bb2e5d14",
+  "score_inputs": {
+    "test": {
+      "run": "runs/dnew_e3_r3_stage2_test_after_r2",
+      "scores_sha256": "ecec7498c176f72bb3d43a0152ac2f61bc9de42d3ee6a67b2d39bd43e5b32af4",
+      "cohort_source": "c90f8079130d45dac128e2559a7f1c7c180234486202411c8d6b2b2a6e5c8e48"
+    },
+    "fit": {
+      "run": "runs/dnew_e3_r3_stage2_dev_20261129_fit",
+      "scores_sha256": "dd54f510a94cad532480321e2ed18c57c0479d3075382d43fe5bacc81c661c7f",
+      "cohort_source": "c7d0e070b2165a8932151baa1e1f5fb07a0778d38987e7c7e9c32f9577d0753b"
+    },
+    "assessment": {
+      "run": "runs/dnew_e3_r3_stage2_dev_20261129_assessment",
+      "scores_sha256": "1fa436182cb91c7c126910eed959b592f0d561d4aa770333ff0756dc42e73b7c",
+      "cohort_source": "c7d0e070b2165a8932151baa1e1f5fb07a0778d38987e7c7e9c32f9577d0753b"
+    }
+  },
+  "column_normalization": {
+    "temperature": 0.755528267905479,
+    "strength": 2
+  },
+  "fusion": {
+    "method": "ce_text_time_rrf",
+    "idf_source": "references",
+    "fit_overlap": 0.45
+  },
+  "submissions": {
+    "raw": {
+      "run_id": "dnew_r3_kaggle_top200_rrf_raw_20261202",
+      "kaggle_recall_at_10": 0.80883,
+      "submission_file": "runs/dnew_r3_kaggle_top200_rrf_20261202/raw.csv",
+      "submission_sha256": "b474e1356ba09f39b95b14920ece814970aacee897383c59115d19d7f57436c1",
+      "artifact_validation": {
+        "rows": 19858,
+        "columns": 11,
+        "query_order_verified": true,
+        "unique_catalog_ids_per_row": 10
+      },
+      "comparisons": {
+        "R3_RAW_raw": {
+          "report": "reports/dnew_r3raw_kaggle_top200_20261130.json",
+          "recall_at_10": 0.80219,
+          "delta_percentage_points": 0.664,
+          "candidate_depth": 200
+        }
+      }
+    },
+    "column_norm_fusion": {
+      "run_id": "dnew_r3_kaggle_top200_rrf_column_norm_fusion_20261202",
+      "kaggle_recall_at_10": 0.84479,
+      "submission_file": "runs/dnew_r3_kaggle_top200_rrf_20261202/column_norm_fusion.csv",
+      "submission_sha256": "43fe13df236160a1dd2cea4225d51948f44508c64bfd4ae868ff7b75e20545ab",
+      "artifact_validation": {
+        "rows": 19858,
+        "columns": 11,
+        "query_order_verified": true,
+        "unique_catalog_ids_per_row": 10
+      },
+      "comparisons": {
+        "R2": {
+          "report": "reports/dnew_r2_kaggle_top200_rrf_20261201.json",
+          "recall_at_10": 0.84399,
+          "delta_percentage_points": 0.08,
+          "candidate_depth": 200
+        },
+        "R3_RAW": {
+          "report": "reports/dnew_r3raw_kaggle_top200_rrf_20261201.json",
+          "recall_at_10": 0.84358,
+          "delta_percentage_points": 0.121,
+          "candidate_depth": 200
+        },
+        "R3_RAW_top300": {
+          "report": "reports/dnew_r3raw_kaggle_top300_rrf_20261201.json",
+          "recall_at_10": 0.8457,
+          "delta_percentage_points": -0.091,
+          "candidate_depth": 300
+        }
+      }
+    }
+  },
+  "unlabeled_test_concentration": {
+    "R3_RAW": {
+      "raw_top1_duplicate_excess": 5029,
+      "column_norm_top1_duplicate_excess": 2694,
+      "mean_top10_replacements_from_column_norm": 1.9224997482123074
+    },
+    "R3": {
+      "raw_top1_duplicate_excess": 4788,
+      "column_norm_top1_duplicate_excess": 2620,
+      "mean_top10_replacements_from_column_norm": 1.8544667136670359
+    }
+  }
+}

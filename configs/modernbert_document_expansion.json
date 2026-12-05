@@ -1,0 +1,38 @@
+{
+  "base_config": "configs/modernbert_finetune.json",
+  "probe_config": "configs/modernbert_overlap_probe.json",
+  "mining_run": "runs/modernbert_mine_titan",
+  "parent_run": "runs/modernbert_train_from_titan",
+  "probe_run": "runs/modernbert_overlap_probe_epoch2_k200",
+  "fusion_run": "runs/modernbert_overlap_fusion_epoch2_k200",
+  "test_candidate_run": "runs/modernbert_test_epoch2_k200_3gpu",
+  "five_review_baseline": "runs/modernbert_stage2_titan_dev_select",
+  "max_length": 2048,
+  "smoke_length": 64,
+  "smoke_depth": 12,
+  "reference_token_limit": 512,
+  "query_review_probabilities": [
+    0.1875,
+    0.375,
+    0.1875,
+    0.25
+  ],
+  "pilot": {
+    "epochs": 1,
+    "learning_rate": 5e-06
+  },
+  "main": {
+    "epochs": 3,
+    "learning_rate": 1e-05
+  },
+  "scoring": {
+    "precision": "float32",
+    "batch_size": 8,
+    "query_block": 8,
+    "save_every_queries": 64
+  },
+  "column_strength": 2,
+  "noninferiority_margin": 0.01,
+  "transition_margin": 2.21,
+  "folds": 5
+}

@@ -1,0 +1,85 @@
+{
+  "run_id": "dnew_r3raw_kaggle_top200_rrf_20261201",
+  "arm": "R3_RAW",
+  "epoch": 1,
+  "reported_on_kst": "2026-12-01",
+  "metric": "Recall@10",
+  "verification": "user_reported",
+  "leaderboard_split": null,
+  "kaggle_submission_id": null,
+  "candidate_depth": 200,
+  "queries": 19858,
+  "config": "configs/modernbert_document_expansion.json",
+  "config_sha256": "161b06ccca18352304f9196bb98d1806d0a88b7f152d0c7711ae861a79161b15",
+  "data_manifest_sha256": "ed057f0086d39b4547c48a8539d7773b381ee8c7b6f1657c4f98ed74565a5a69",
+  "retrieval_inputs": {
+    "catalog_sha256": "9b0d4f28286c4402c7728e95ce6368dd28bdbb823bb7ba6d5b48b6694848f62c",
+    "train_gold_sha256": "3a28fcd0ce92de31edac2c4f542e24cd9a4024b2c01e762ead5f8aae90ca8a03",
+    "test_queries_sha256": "f84351cf432b1d7923a236a609c481d842cc34ea26504ebae0d6f180bd13e60f"
+  },
+  "candidate_source": "c90f8079130d45dac128e2559a7f1c7c180234486202411c8d6b2b2a6e5c8e48",
+  "stage2_rrf": {
+    "constant": 60,
+    "weights": {
+      "epoch5": 0.5,
+      "bm25": 0.2,
+      "stage2": 0.3
+    },
+    "stage2_sha256": "9a2f8afb8b03692cec25ca1374760258d3bb37cd664f1e3599c5e2c1556a28b6"
+  },
+  "checkpoint_sha256": "8f8cade054c10f1dcbf22f1a8d134f3548970d5bec9b706f6dc80648bae71fed",
+  "score_inputs": {
+    "test": {
+      "run": "runs/dnew_e3_r3raw_stage2_test_20261129",
+      "scores_sha256": "32a0fc22d4ff355739e64a7b53da8d144aac44f58e283cdda980b4e2a634c383",
+      "cohort_source": "c90f8079130d45dac128e2559a7f1c7c180234486202411c8d6b2b2a6e5c8e48"
+    },
+    "fit": {
+      "run": "runs/dnew_e3_r3raw_stage2_dev_20261129_fit",
+      "scores_sha256": "cda710cd7e2b15061d76600dab41d0337a824da6c046e7d6b075e81713c152f1",
+      "cohort_source": "c7d0e070b2165a8932151baa1e1f5fb07a0778d38987e7c7e9c32f9577d0753b"
+    },
+    "assessment": {
+      "run": "runs/dnew_e3_r3raw_stage2_dev_20261129_assessment",
+      "scores_sha256": "cca5277d051e844552562332b3dd8439a145227f313e2671592937e4dd76735d",
+      "cohort_source": "c7d0e070b2165a8932151baa1e1f5fb07a0778d38987e7c7e9c32f9577d0753b"
+    }
+  },
+  "column_normalization": {
+    "temperature": 0.7609190582276761,
+    "strength": 2
+  },
+  "fusion": {
+    "method": "ce_text_time_rrf",
+    "idf_source": "references",
+    "fit_overlap": 0.45
+  },
+  "submissions": {
+    "column_norm_fusion": {
+      "run_id": "dnew_r3raw_kaggle_top200_rrf_column_norm_fusion_20261201",
+      "kaggle_recall_at_10": 0.84358,
+      "submission_file": "runs/dnew_r3raw_kaggle_top200_rrf_20261201/column_norm_fusion.csv",
+      "submission_sha256": "2f8c571f18135fa447b74f0600abeb55cf7a560bfa7da6c639edf6f80127f265",
+      "artifact_validation": {
+        "rows": 19858,
+        "columns": 11,
+        "query_order_verified": true,
+        "unique_candidate_ids_per_row": 10
+      }
+    }
+  },
+  "matched_comparisons": {
+    "r2_top200_minus_r3raw_top200": {
+      "report": "reports/dnew_r2_kaggle_top200_rrf_20261201.json",
+      "kaggle_recall_at_10": 0.84399,
+      "delta_percentage_points": 0.041,
+      "note": "Identical Top-200 candidate rows and fusion procedure, with per-model calibration on the same dev cohorts."
+    },
+    "r3raw_top300_minus_top200": {
+      "report": "reports/dnew_r3raw_kaggle_top300_rrf_20261201.json",
+      "kaggle_recall_at_10": 0.8457,
+      "delta_percentage_points": 0.212,
+      "note": "Same checkpoint, base Top-200 scores and dev calibration. Column normalization is recomputed over each candidate pool."
+    }
+  }
+}

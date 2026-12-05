@@ -1,0 +1,5 @@
+{
+  "constant": 60,
+  "weights": {"epoch5": 0.5, "bm25": 0.2, "stage2": 0.3},
+  "stage2_sha256": "9a2f8afb8b03692cec25ca1374760258d3bb37cd664f1e3599c5e2c1556a28b6"
+}

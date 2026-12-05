@@ -99,7 +99,7 @@ Model card만으로는 근거가 부족하므로 논문과 GitHub README를 함�
 
 ## 6. 프로젝트 영향
 
-- E5 v2 전용 노트북과 Qwen reranker 실행 경로는 정리했다. 기존 E5 벡터와 설정, Qwen 점수는 과거 결과 검증에 사용한다.
+- E5 v2 전용 노트북, 주요 E5 v2 벡터·가중치·LTR 캐시, Qwen reranker 실행 경로를 정리했다. 과거 제출 CSV, 지표, 실행 설정과 입력 출처 기록은 보존했다.
 - BGE embedding preset은 별도로 적격성 확인이 필요하다.
 - 현재 최고 제출(LoRA E5 + BM25 fusion)은 E5-v2 기반이다. 승인 모델로 전환할 경우 해당 모델에서 LoRA를 다시 학습하고 임베딩·후보·fusion 점수를 재생성한다. 기존 stage-two hard-negative pool의 same-path/global-dense 후보는 E5-v2 LoRA 임베딩으로 채굴했으므로, 새 모델의 학습에 쓰려면 승인된 retriever로 다시 채굴한다. BM25는 독립 대조군으로 사용할 수 있다. [Stage-two pool 생성 기록](../reports/hard_negative_stage2_20261110.md)
 - 기존 `preprocessing.json`은 E5-base-v2 토크나이저로 [UNK] 표기를 정규화한다. 새 Contriever 학습은 기존 세 JSON과 해시가 일치하는 [Contriever 전처리 결과](../reports/preprocessing_contriever_20261114.md)를 읽는다.

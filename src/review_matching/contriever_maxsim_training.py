@@ -46,6 +46,8 @@ def runtime_dtype(device, precision):
 
 
 def validate_config(config):
+    if config.get("scoring", "maxsim") not in ("maxsim", "pooled"):
+        raise ValueError("Expected scoring to be maxsim or pooled")
     train = config["training"]
     evaluation = config["evaluation"]
     stages = config["curriculum"]
@@ -77,6 +79,58 @@ def frozen_results(encoder, tokens, data, config, device, path, identity, *, syn
         dense, ranks = frozen_search(encoder, data, tokens, config, device, log, sync_batches=sync_batches)
         atomic_npz(path, identity=identity, dense=dense, gold_ranks=ranks, query_rows=data.valid)
     return dense, metrics(ranks, config["evaluation"]["select_k"])
+
+
+def check_frozen_source(source, config, inputs):
+    previous = read_json(source / "config.json")
+    for field in ("seed", "data_dir", "data_manifest_sha256", "split_sha256", "validation_count",
+                  "bm25_run", "model_id", "revision", "product_fields", "query_length", "doc_length",
+                  "mining"):
+        if previous.get(field) != config[field]:
+            raise ValueError(f"Frozen source differs in {field}")
+    if previous.get("evaluation", {}).get("select_k") != config["evaluation"]["select_k"]:
+        raise ValueError("Frozen source differs in evaluation.select_k")
+    if read_json(source / "inputs.json") != inputs:
+        raise ValueError("Frozen source differs in inputs.json")
+
+
+def reuse_frozen(source, path, config, data, identity):
+    check_frozen_source(source, config, data.identity)
+    origin = source / "frozen.npz"
+    source_sha = file_sha256(origin)
+    with np.load(origin, allow_pickle=False) as archive:
+        arrays = {key: archive[key] for key in ("dense", "gold_ranks", "query_rows")}
+        source_identity = archive["identity"].item()
+    dense, ranks, rows = (arrays[key] for key in ("dense", "gold_ranks", "query_rows"))
+    if (dense.shape != (len(data.train), config["mining"]["source_depth"])
+            or ranks.shape != data.valid.shape or not np.array_equal(rows, data.valid)
+            or any(array.dtype.kind not in "iu" for array in arrays.values())
+            or np.any((dense < 0) | (dense >= len(data.catalog)))
+            or np.any((ranks < 1) | (ranks > len(data.catalog)))):
+        raise ValueError("Frozen source arrays do not match the training and validation rows")
+
+    def verify_copy(target):
+        with np.load(target, allow_pickle=False) as copy:
+            if copy["identity"].item() != identity:
+                raise ValueError("Frozen copy identity differs")
+            for key, original in arrays.items():
+                saved = copy[key]
+                if (original.dtype != saved.dtype or original.shape != saved.shape
+                        or original.tobytes() != saved.tobytes()):
+                    raise ValueError(f"Frozen copy differs in {key}")
+
+    if path.exists():
+        verify_copy(path)
+    else:
+        staged = path.with_name("frozen.reuse.npz")
+        atomic_npz(staged, identity=identity, **arrays)
+        try:
+            verify_copy(staged)
+            staged.replace(path)
+        finally:
+            staged.unlink(missing_ok=True)
+    return {"source": str(source), "source_sha256": source_sha, "source_identity": source_identity,
+            "new_identity": identity, "copy_sha256": file_sha256(path)}
 
 
 def diagnose_gradients(model, tokens, data, candidates, config, device):
@@ -172,13 +226,19 @@ def train_epoch(model, tokens, data, config, device, dtype, epoch, stage, pools,
 
 def run(config, args, data, device, dtype, catalog_device):
     train = config["training"]
-    stop = args.until_epoch or train["until_epoch"]
+    stop = train["until_epoch"] if args.until_epoch is None else args.until_epoch
     if not 1 <= stop <= train["max_epochs"]:
         raise ValueError("--until-epoch must fall within the configured schedule")
     epochs = [1, 3, 5] if args.smoke else list(range(1, train["max_epochs"] + 1))
     eval_epochs = set(epochs if args.smoke else config["evaluation"]["epochs"])
     effective_batch = min(2, len(data.train)) if args.smoke else train["effective_batch"]
     output = run_directory(args.run_id)
+    execution_path = output / "execution.json"
+    frozen_source = resolve(args.frozen_from).resolve() if args.frozen_from is not None else None
+    if frozen_source is not None:
+        if frozen_source == output.resolve():
+            raise ValueError("--frozen-from must reference a different run")
+        check_frozen_source(frozen_source, config, data.identity)
     last_path = output / "last.pt"
     identity = fingerprint({"config": config, "inputs": data.identity, "smoke": args.smoke, "dtype": str(dtype),
                             "device": str(device), "torch": torch.__version__})
@@ -234,6 +294,17 @@ def run(config, args, data, device, dtype, catalog_device):
     frozen_path = output / "frozen.npz"
     if (state["epoch_index"] or state["cursor"]) and not frozen_path.is_file():
         raise FileNotFoundError("Restore frozen.npz from the run before resuming training")
+    if frozen_source is not None:
+        receipt = reuse_frozen(frozen_source, frozen_path, config, data, identity)
+        execution = read_json(execution_path) if execution_path.exists() else {}
+        recorded = execution.get("frozen_from")
+        if recorded is not None and recorded != receipt:
+            raise ValueError("Frozen source differs from the recorded execution")
+        execution["frozen_from"] = receipt
+        staged = execution_path.with_suffix(".tmp.json")
+        write_json(staged, execution)
+        staged.replace(execution_path)
+        log("frozen_reused", **receipt)
     dense, baseline = frozen_results(encoder, tokens, data, config, device, frozen_path, identity,
                                      sync_batches=args.sync_frozen_batches)
     log("frozen_baseline", **baseline)
@@ -249,7 +320,7 @@ def run(config, args, data, device, dtype, catalog_device):
     selected_k = config["evaluation"]["select_k"]
     for index in range(state["epoch_index"], len(epochs)):
         epoch = epochs[index]
-        if not args.smoke and epoch > stop:
+        if (not args.smoke or args.until_epoch is not None) and epoch > stop:
             break
         stage = next(s for s in config["curriculum"] if epoch <= s["through_epoch"])
         if stage["same"] and global_pool is None:
@@ -284,10 +355,12 @@ def run(config, args, data, device, dtype, catalog_device):
         state["epoch_index"] = index + 1
         state["cursor"] = 0
         save()
-    write_json(output / "summary.json", {"completed_epochs": epochs[:state["epoch_index"]],
-              "best_epoch": state["best_epoch"], "selection_metric": f"recall@{selected_k}",
-              "validation": state["history"], "frozen": baseline, "updates": state["updates"],
-              "precision": str(dtype), "smoke": args.smoke})
+    summary = {"completed_epochs": epochs[:state["epoch_index"]], "best_epoch": state["best_epoch"],
+               "selection_metric": f"recall@{selected_k}", "validation": state["history"],
+               "frozen": baseline, "updates": state["updates"], "precision": str(dtype), "smoke": args.smoke}
+    if config["category"]["query_weight"] == config["category"]["doc_weight"] == 0:
+        summary["category_loss"] = "query_ce and doc_ce are computed and logged with zero gradient contribution"
+    write_json(output / "summary.json", summary)
     log("complete", output=str(output), best_epoch=state["best_epoch"], updates=state["updates"])
 
 
@@ -299,6 +372,8 @@ def main():
     parser.add_argument("--catalog-device", choices=("cpu", "gpu"))
     parser.add_argument("--until-epoch", type=int)
     parser.add_argument("--resume", action="store_true")
+    parser.add_argument("--frozen-from", type=Path, metavar="RUN_DIR",
+                        help="Reuse the frozen pool from a run with matching frozen inputs")
     parser.add_argument("--smoke", action="store_true")
     parser.add_argument("--check-data", action="store_true")
     parser.add_argument("--sync-frozen-batches", action="store_true",
@@ -311,6 +386,8 @@ def main():
     probe = args.probe_frozen_products
     if args.probe_replay_prefix and probe is None:
         parser.error("--probe-replay-prefix requires --probe-frozen-products")
+    if args.frozen_from is not None and (probe is not None or args.check_data):
+        parser.error("--frozen-from requires a training run")
     if probe is not None and (args.run_id or args.resume or args.smoke or args.check_data or args.until_epoch is not None):
         parser.error("The frozen product probe uses full data and runs independently of training")
     if not args.check_data and probe is None and not args.run_id:

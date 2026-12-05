@@ -1,0 +1,36 @@
+{
+  "run_id": "modernbert_epoch2_postprocess_20261126",
+  "reported_on_kst": "2026-11-26",
+  "metric": "Recall@10",
+  "verification": "user_reported",
+  "leaderboard_split": null,
+  "baseline_record": "reports/modernbert_epoch2_kaggle_20261124.json",
+  "baseline_kaggle_recall_at_10": 0.71185,
+  "baseline_sha256": "936b182c57658d38eae602ad281a2e23e69e31c50f341b0b15bbb6c81e5af961",
+  "run_summary": "runs/modernbert_epoch2_postprocess_20261126/summary.json",
+  "postprocessing_data_manifest": "data/processed/manifest.json",
+  "submissions": {
+    "column_norm": {
+      "kaggle_recall_at_10": 0.74347,
+      "kaggle_submission_id": null,
+      "submission_file": "runs/modernbert_epoch2_postprocess_20261126/column_norm.csv",
+      "submission_sha256": "3bd19704fa87c1e6d931a2587185e1bb82cdc4141a4efdd03da63cfee215459a",
+      "delta_vs_baseline_percentage_points": 3.162
+    },
+    "memory_supported": {
+      "kaggle_recall_at_10": 0.71205,
+      "kaggle_submission_id": null,
+      "submission_file": "runs/modernbert_epoch2_postprocess_20261126/memory_supported.csv",
+      "submission_sha256": "217733f77469e23c20cf18b2f0550685855b56923c3d56637ec852a23bfc5d5b",
+      "delta_vs_baseline_percentage_points": 0.02
+    },
+    "column_norm_memory": {
+      "kaggle_recall_at_10": 0.74368,
+      "kaggle_submission_id": null,
+      "submission_file": "runs/modernbert_epoch2_postprocess_20261126/column_norm_memory.csv",
+      "submission_sha256": "bee03ef90ff830df6f66eafe5eaf8875060c51d49b6fd9c55293281765bf0ab3",
+      "delta_vs_baseline_percentage_points": 3.183
+    }
+  },
+  "combined_vs_column_norm_percentage_points": 0.021
+}

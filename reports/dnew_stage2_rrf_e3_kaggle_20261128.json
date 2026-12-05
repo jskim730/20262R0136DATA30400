@@ -1,0 +1,76 @@
+{
+  "run_id": "dnew_stage2_rrf_kaggle_e3_column_norm_20261128",
+  "reported_on_kst": "2026-11-28",
+  "metric": "Recall@10",
+  "verification": "user_reported",
+  "leaderboard_split": null,
+  "kaggle_submission_id": null,
+  "kaggle_recall_at_10": 0.8171,
+  "submission_file": "runs/dnew_stage2_rrf_kaggle_e3_column_norm_20261128/column_norm.csv",
+  "submission_sha256": "d58c06c7421f45dea9cd733b250592e38827f15b0b5b83a7facc1776eb469b21",
+  "checkpoint_sha256": "605bfa4fb9ea4fdea3942d5fc7eeb3023620e0f5705f58986b9bcb6335fc3bd6",
+  "stage2_rrf": {
+    "constant": 60,
+    "weights": {
+      "epoch5": 0.5,
+      "bm25": 0.2,
+      "stage2": 0.3
+    },
+    "stage2_sha256": "9a2f8afb8b03692cec25ca1374760258d3bb37cd664f1e3599c5e2c1556a28b6"
+  },
+  "score_run": "runs/dnew_stage2_rrf_test_e3",
+  "column_normalization": {
+    "temperature": 0.8879816680611835,
+    "strength": 2
+  },
+  "previous_best": {
+    "kaggle_recall_at_10": 0.79897,
+    "record": "reports/overlap_submission_kaggle_20261127.json",
+    "variant": "ce_text_time_train_idf"
+  },
+  "delta_vs_previous_best_percentage_points": 1.813,
+  "same_checkpoint_raw": {
+    "submission_file": "runs/dnew_stage2_rrf_kaggle_e3/raw.csv",
+    "submission_sha256": "da2671dde42d6bf610399e837abac7cf2568628bbae1868a745edc0c6c172eea",
+    "kaggle_recall_at_10": 0.78759,
+    "verification": "user_reported"
+  },
+  "fusion_submissions": {
+    "method": "ce_text_time",
+    "idf_source": "references",
+    "run": "runs/dnew_stage2_rrf_kaggle_e3_fusion_20261128",
+    "reproduction_gate": "runs/dnew_stage2_rrf_kaggle_e3_fusion_20261128/reproduction_gate.json",
+    "raw_fusion": {
+      "comparison": "K1",
+      "verification": "user_reported",
+      "reported_on_kst": "2026-11-28",
+      "leaderboard_split": null,
+      "kaggle_submission_id": null,
+      "kaggle_recall_at_10": 0.79685,
+      "baseline_recall_at_10": 0.78759,
+      "delta_percentage_points": 0.926,
+      "submission_file": "runs/dnew_stage2_rrf_kaggle_e3_fusion_20261128/raw_fusion.csv",
+      "submission_sha256": "2928d9251683045f6c93ad606a10bfa34db7d9622c468e21daf95eda25cc0b0d"
+    },
+    "column_norm_fusion": {
+      "comparison": "K2",
+      "verification": "user_reported",
+      "reported_on_kst": "2026-11-28",
+      "leaderboard_split": null,
+      "kaggle_submission_id": null,
+      "kaggle_recall_at_10": 0.82425,
+      "baseline_recall_at_10": 0.81710,
+      "delta_percentage_points": 0.715,
+      "submission_file": "runs/dnew_stage2_rrf_kaggle_e3_fusion_20261128/column_norm_fusion.csv",
+      "submission_sha256": "1944da68ef67f77849e9fd5bc753523225454a8f5e0ecccab99653544f21ff9e"
+    },
+    "column_norm_effect_with_fusion_percentage_points": 2.740
+  },
+  "top10_membership_changed_vs_raw": 18467,
+  "artifact_validation": {
+    "rows": 19858,
+    "columns": 11,
+    "query_order_verified": true,
+    "unique_catalog_ids_per_row": 10
+  }
+}

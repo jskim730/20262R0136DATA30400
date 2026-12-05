@@ -1,6 +1,7 @@
 """Token-level scoring for five reviews and a shared set of product candidates."""
 
 import torch
+from torch.nn import functional as F
 
 
 def maxsim_scores(query_tokens, review_lengths, product_tokens, product_mask):
@@ -25,3 +26,15 @@ def maxsim_scores(query_tokens, review_lengths, product_tokens, product_mask):
 def top3_reviews(scores):
     """Keep the three highest scoring reviews independently for each product."""
     return scores.topk(3, dim=-1).values.mean(dim=-1)
+
+
+def pool_content(tokens, mask):
+    """Mean normalized content tokens [..., L, D] and normalize again in FP32."""
+    mean = tokens.float().masked_fill(~mask[..., None], 0).sum(-2)
+    return F.normalize(mean / mask.sum(-1, keepdim=True), dim=-1)
+
+
+def pooled_scores(reviews, products):
+    """Score unit vectors [B, 5, D] against [C, D], aggregating to [B, C]."""
+    similarities = reviews @ products.T
+    return top3_reviews(similarities.transpose(1, 2))

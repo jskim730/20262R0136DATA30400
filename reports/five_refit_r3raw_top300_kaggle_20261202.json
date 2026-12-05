@@ -1,0 +1,79 @@
+{
+  "run_id": "five_refit_r3raw_top300_20261202",
+  "arm": "R3_RAW",
+  "epoch": 1,
+  "reported_on_kst": "2026-12-02",
+  "metric": "Recall@10",
+  "verification": "user_reported",
+  "kaggle_submission_id": null,
+  "leaderboard_split": null,
+  "config": "configs/modernbert_document_expansion.json",
+  "config_sha256": "161b06ccca18352304f9196bb98d1806d0a88b7f152d0c7711ae861a79161b15",
+  "candidate_depth": 300,
+  "queries": 19858,
+  "design": "docs/R3_RAW_이후_실험설계.md section 11 (pre-registered K11)",
+  "script": "runs/five_refit_r3raw_top300_20261202/five_refit.py",
+  "five_review_scores": {
+    "run": "runs/dnew_e3_r3raw_stage2_five_20261202",
+    "scores_sha256": "632fc4f84d4004742848c87c6a93d27981d48c7206f51220a18ea371610e1230",
+    "host": "aikusrv04 (6x TITAN Xp)"
+  },
+  "refit": {
+    "fixed": "reference, text, time coefficients from K5",
+    "refit": "CE rank, logit gap, RRF, intercept on five-review dev",
+    "K5_params": [
+      0.5963734123830251,
+      1.686565977628675,
+      -0.9663562578985153,
+      0.413194196664157,
+      0.2005882544030046,
+      0.5100358770023898,
+      -8.62325591661614
+    ],
+    "S_params": [
+      0.38943422323595267,
+      1.6415774266496552,
+      -0.9663562578985153,
+      0.413194196664157,
+      0.2005882544030046,
+      0.6555196869148409,
+      -8.426153038227273
+    ],
+    "T": 0.7609190582276761
+  },
+  "five_dev": {
+    "ce_only": 0.6475,
+    "K5_F": 0.709,
+    "S_crossfit": 0.7185,
+    "S_vs_K5_interval": [
+      0.0025,
+      0.017
+    ],
+    "new_hits": 37,
+    "new_misses": 18
+  },
+  "reproduces_K5": true,
+  "test_label_free": {
+    "top10_replacements_S_vs_A": 1.0903414241111895,
+    "top1_changed_S_vs_A": 2999,
+    "S_top1_dup_excess": 3122
+  },
+  "submission": {
+    "file": "runs/five_refit_r3raw_top300_20261202/S_column_norm_fusion_five_refit.csv",
+    "submission_sha256": "9b13ba84130d7a8f27afea469bc440b0c6784401f75eb0a275fdd0a86cb901d1",
+    "kaggle_recall_at_10": 0.84147,
+    "artifact_validation": {
+      "rows": 19858,
+      "columns": 11,
+      "unique_catalog_ids_per_row": 10
+    }
+  },
+  "comparison": {
+    "K5": {
+      "report": "reports/dnew_r3raw_kaggle_top300_rrf_20261201.json",
+      "recall_at_10": 0.8457,
+      "delta_percentage_points": -0.423
+    }
+  },
+  "verdict": "dev passed (+0.95pp) but Kaggle fell 0.42pp; rejected; K5 remains adopted"
+}

@@ -1,0 +1,68 @@
+{
+  "run_id": "dnew_r3raw_kaggle_top200_20261130",
+  "arm": "R3_RAW",
+  "epoch": 1,
+  "reported_on_kst": "2026-11-30",
+  "metric": "Recall@10",
+  "verification": "user_reported",
+  "leaderboard_split": null,
+  "kaggle_submission_id": null,
+  "candidate_depth": 200,
+  "queries": 19858,
+  "stage2_rrf": {
+    "constant": 60,
+    "weights": {
+      "epoch5": 0.5,
+      "bm25": 0.2,
+      "stage2": 0.3
+    },
+    "stage2_sha256": "9a2f8afb8b03692cec25ca1374760258d3bb37cd664f1e3599c5e2c1556a28b6"
+  },
+  "candidate_source": "c90f8079130d45dac128e2559a7f1c7c180234486202411c8d6b2b2a6e5c8e48",
+  "data_manifest_sha256": "54b9edcb86841f91041735607b00fb94bf9a1981da738ec775143ff9afcb1e26",
+  "checkpoint_sha256": "8f8cade054c10f1dcbf22f1a8d134f3548970d5bec9b706f6dc80648bae71fed",
+  "score_run": "runs/dnew_e3_r3raw_stage2_test_20261129",
+  "test_scores_sha256": "32a0fc22d4ff355739e64a7b53da8d144aac44f58e283cdda980b4e2a634c383",
+  "baseline_report": "reports/dnew_stage2_rrf_e3_kaggle_20261128.json",
+  "column_normalization": {
+    "temperature": 0.7609190582276761,
+    "strength": 2
+  },
+  "fusion": {
+    "method": "ce_text_time",
+    "idf_source": "references"
+  },
+  "submissions": {
+    "raw": {
+      "run_id": "dnew_r3raw_kaggle_top200_raw_20261130",
+      "kaggle_recall_at_10": 0.80219,
+      "submission_file": "runs/dnew_r3raw_kaggle_top200_20261130/r3raw_top200_raw.csv",
+      "submission_sha256": "29c8af10301a157484fd1cc60e159098e55a2a562afe920208882ab386bc76d5",
+      "baseline_recall_at_10": 0.78759,
+      "baseline_submission_file": "runs/dnew_stage2_rrf_kaggle_e3/raw.csv",
+      "delta_percentage_points": 1.46,
+      "artifact_validation": {
+        "rows": 19858,
+        "columns": 11,
+        "query_order_verified": true,
+        "unique_catalog_ids_per_row": 10
+      }
+    },
+    "column_norm_fusion": {
+      "run_id": "dnew_r3raw_kaggle_top200_column_norm_fusion_20261130",
+      "kaggle_recall_at_10": 0.83502,
+      "submission_file": "runs/dnew_r3raw_kaggle_top200_20261130/r3raw_top200_column_norm_fusion.csv",
+      "submission_sha256": "78b887baca7e53c4d13cd269e8e79d8884997bb97a5c2ac5830eca0662d66d0c",
+      "baseline_recall_at_10": 0.82425,
+      "baseline_submission_file": "runs/dnew_stage2_rrf_kaggle_e3_fusion_20261128/column_norm_fusion.csv",
+      "delta_percentage_points": 1.077,
+      "artifact_validation": {
+        "rows": 19858,
+        "columns": 11,
+        "query_order_verified": true,
+        "unique_catalog_ids_per_row": 10
+      }
+    }
+  },
+  "combined_gain_over_raw_percentage_points": 3.283
+}

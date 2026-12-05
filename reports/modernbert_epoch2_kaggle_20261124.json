@@ -1,0 +1,37 @@
+{
+  "run_id": "modernbert_test_epoch2_k200",
+  "run_id_note": "Server run folder not copied locally; the 3-GPU path used run IDs such as modernbert_test_epoch2_k200_3gpu. The local CSV hash below identifies the submitted file.",
+  "reported_on_kst": "2026-11-24",
+  "metric": "Recall@10",
+  "verification": "user_reported",
+  "leaderboard_split": null,
+  "kaggle_recall_at_10": 0.71185,
+  "kaggle_submission_id": null,
+  "submission_file": "runs/modernbert_test_epoch2_k200_submission_20261124/modernbert_epoch_02_submission.csv",
+  "submission_sha256": "936b182c57658d38eae602ad281a2e23e69e31c50f341b0b15bbb6c81e5af961",
+  "method": {
+    "mode": "submit-epoch",
+    "candidate_pool": "Stage 1 epoch 5 MaxSim + BM25 weighted RRF (dense/BM25 depth 500, constant 20, BM25 weight 0.2)",
+    "candidate_depth": 200,
+    "ordering": "pure ModernBERT logit, stable ties in RRF order; no score fusion or post-processing",
+    "model_id": "tomaarsen/reranker-msmarco-ModernBERT-base-lambdaloss",
+    "model_revision": "4590c949adf44d33abcc5e899f7771e1099db27c",
+    "max_length": 1536,
+    "fine_tuning": "configs/modernbert_finetune.json training block; 18,000 Stage 1 train-split queries; sampled CE with 1 gold + 7 RRF negatives; 2 epochs",
+    "epoch": 2,
+    "checkpoint_sha256": "0d61b0a9ee6599c5c35e88054ae3e5874a33d7214b479897615e4f655eb2219d",
+    "pairs": 3971600
+  },
+  "baselines_kaggle_recall_at_10": {
+    "contriever_hybrid_rrf": 0.58193,
+    "contriever_hybrid_lambdamart": 0.63379,
+    "modernbert_zero_shot_rrf_top30": 0.32218
+  },
+  "delta_vs_lambdamart_percentage_points": 7.806,
+  "delta_vs_rrf_percentage_points": 12.992,
+  "development": {
+    "held_out_recall_at_10": null,
+    "note": "No dev select/confirm evaluation of epoch 2 yet. In-sample scores on the 18,000 training queries (runs/modernbert_train_epoch2_k200_titan12, gold forced into a 201-item pool) give R@1 0.38917, R@10 0.72389, MRR@10 0.49051; these are not comparable to test."
+  },
+  "eligibility": "Project review of the public model card (MS MARCO labeled-list, LambdaLoss); not an individually approved checkpoint. See docs/ModernBERT_AWS_파인튜닝_설계.md and reports/reranker_candidates_20261118.md."
+}

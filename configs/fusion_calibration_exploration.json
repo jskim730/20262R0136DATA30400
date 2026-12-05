@@ -1,0 +1,25 @@
+{
+  "config": "configs/modernbert_document_expansion.json",
+  "stage2_rrf_config": "configs/contriever_stage2_rrf.json",
+  "base_candidates": "runs/dnew_stage2_rrf_test_candidates",
+  "stage2_probe_run": "runs/docexp_s2rrf_probe_b0",
+  "stage2_five_run": "runs/docexp_s2rrf_five_candidates_20261127",
+  "temperature_multipliers": [1.0, 0.85, 1.15],
+  "fusion_first_strengths": [2.0, 1.5, 2.5],
+  "assessment_overlap_rates": [0.35, 0.45, 0.55],
+  "r2full": {
+    "train_run": "runs/dnew_e3_continuation_matched_R2_FULL",
+    "base_scores": "runs/dnew_e3_r2full_stage2_test",
+    "fit_scores": "runs/dnew_e3_r12_stage2_dev_20261129_R2_fit",
+    "assessment_scores": "runs/dnew_e3_r12_stage2_dev_20261129_R2_assessment",
+    "reference": "runs/r2full_kaggle_top200_rrf/summary.json"
+  },
+  "k10": {
+    "base_scores": "runs/dnew_e3_r3raw_stage2_test_20261129",
+    "tail_scores": "runs/dnew_e3_r3raw_stage2_test_201_300_20261129",
+    "expansion": "runs/dnew_stage2_rrf_test_top300_20261129",
+    "fit_scores": "runs/dnew_e3_r3raw_stage2_dev_20261129_fit",
+    "assessment_scores": "runs/dnew_e3_r3raw_stage2_dev_20261129_assessment",
+    "reference": "runs/cn_on_fusion_r3raw_top300_20261202/summary.json"
+  }
+}

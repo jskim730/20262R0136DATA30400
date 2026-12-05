@@ -45,7 +45,7 @@ def evaluation_inputs(split, smoke=False):
     return catalog, [queries[i] for i in selected], gold[selected]
 
 
-def load_encoder(model, config, device, dtype, batch_size, cache_dir):
+def load_encoder(model, config, device, dtype, batch_size, cache_dir, *, local_files_only=False):
     settings = EncoderConfig(
         model_id=model["model_id"], revision=model["revision"], pooling=model["pooling"],
         normalize=model["normalize"], query_prefix=model.get("query_prefix", ""),
@@ -53,7 +53,7 @@ def load_encoder(model, config, device, dtype, batch_size, cache_dir):
         max_length=config["max_length"], product_fields=tuple(config["product_fields"]),
         device=device, dtype=dtype, batch_size=batch_size,
     )
-    hub = {"cache_dir": cache_dir, "trust_remote_code": False}
+    hub = {"cache_dir": cache_dir, "trust_remote_code": False, "local_files_only": local_files_only}
     architecture = AutoConfig.from_pretrained(settings.model_id, revision=settings.revision, **hub)
     revision = architecture._commit_hash or settings.revision
     if architecture.model_type != "bert":

@@ -1,0 +1,55 @@
+{
+  "run_id": "cn_on_fusion_r3raw_top300_20261202",
+  "arm": "R3_RAW",
+  "epoch": 1,
+  "reported_on_kst": "2026-12-02",
+  "metric": "Recall@10",
+  "verification": "user_reported",
+  "kaggle_submission_id": null,
+  "leaderboard_split": null,
+  "config": "configs/modernbert_document_expansion.json",
+  "config_sha256": "161b06ccca18352304f9196bb98d1806d0a88b7f152d0c7711ae861a79161b15",
+  "candidate_depth": 300,
+  "queries": 19858,
+  "design": "docs/R3_RAW_이후_실험설계.md section 10 (pre-registered K10)",
+  "script": "runs/cn_on_fusion_r3raw_top300_20261202/cn_on_fusion.py",
+  "inputs_same_as": "reports/dnew_r3raw_kaggle_top300_rrf_20261201.json (K5)",
+  "postprocess": {
+    "order": "F_rrf on raw CE, then column norm on F log-odds",
+    "T": 0.7609190582276761,
+    "T_F": 1.4044883241719301,
+    "T_F_rule": "sigma rule (temperature_for analogue) on dev fit half, 45% overlap",
+    "strength": 2
+  },
+  "reproduction": {
+    "A_equals_K5_sha256": true,
+    "raw_fusion_equals_K6_sha256": true
+  },
+  "test_label_free": {
+    "top1_dup_excess": {
+      "F_only": 4499,
+      "A": 2863,
+      "B": 2672
+    },
+    "top10_replacements_B_vs_A": 0.8340719105650116,
+    "top1_changed_B_vs_A": 2357
+  },
+  "submission": {
+    "file": "runs/cn_on_fusion_r3raw_top300_20261202/B_fusion_then_column_norm.csv",
+    "submission_sha256": "9cd5a97743ddd6c5e9c445b285cd789e839feffb96dd6b28de13a4c063e16f83",
+    "kaggle_recall_at_10": 0.84701,
+    "artifact_validation": {
+      "rows": 19858,
+      "columns": 11,
+      "unique_catalog_ids_per_row": 10
+    }
+  },
+  "comparison": {
+    "K5": {
+      "report": "reports/dnew_r3raw_kaggle_top300_rrf_20261201.json",
+      "recall_at_10": 0.8457,
+      "delta_percentage_points": 0.131
+    }
+  },
+  "verdict": "below the pre-registered +0.5pp adoption bar; K5 remains the adopted pipeline; not reported as an improvement"
+}

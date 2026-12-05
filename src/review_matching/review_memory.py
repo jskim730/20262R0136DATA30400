@@ -93,12 +93,22 @@ def fit_tfidf(bags, min_df, max_df_fraction):
 
     The vocabulary keeps words with min_df <= df <= max_df_fraction * N, in sorted order.
     """
+    vocab, idf = tfidf_vocabulary(bags, min_df, max_df_fraction)
+    return tfidf_rows(bags, vocab, idf), len(vocab)
+
+
+def tfidf_vocabulary(bags, min_df, max_df_fraction):
+    """Fit the fit_tfidf vocabulary {word: column} and IDF weights [V] on [N] bags."""
     doc_freq = Counter()
     for bag in bags:
         doc_freq.update(bag.keys())
     words = sorted(w for w, c in doc_freq.items() if min_df <= c <= max_df_fraction * len(bags))
-    vocab = {word: j for j, word in enumerate(words)}
     idf = np.log((len(bags) + 1) / (np.asarray([doc_freq[w] for w in words], dtype=np.float64) + 1)) + 1
+    return {word: j for j, word in enumerate(words)}, idf
+
+
+def tfidf_rows(bags, vocab, idf):
+    """Bags -> L2-normalized CSR [N, V] under a fitted vocabulary. Unknown words are dropped."""
     rows, cols, values = [], [], []
     for r, bag in enumerate(bags):
         for word, count in bag.items():
@@ -110,7 +120,7 @@ def fit_tfidf(bags, min_df, max_df_fraction):
     matrix = sp.csr_matrix((np.asarray(values, dtype=np.float64), (rows, cols)), shape=(len(bags), len(vocab)))
     norms = np.sqrt(np.asarray(matrix.multiply(matrix).sum(axis=1)).ravel())
     norms[norms == 0] = 1.0
-    return sp.diags(1.0 / norms).dot(matrix).tocsr(), len(vocab)
+    return sp.diags(1.0 / norms).dot(matrix).tocsr()
 
 
 def nearest_rows(queries, memory, k, chunk, exclude=None):

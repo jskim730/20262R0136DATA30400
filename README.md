@@ -52,9 +52,21 @@ python scripts/contriever_maxsim_server.py --check-data
 python scripts/zeroshot_biencoder.py --check-data --models contriever
 ```
 
-E5 v2와 Qwen reranker 실험 결과를 보존한다. 기존 E5 벡터, 체크포인트와 설정은 LTR 및 후보 분석에서 참조한다.
+E5 v2와 Qwen reranker의 과거 실험 결과와 설정을 보존한다. E5 v2의 주요 임베딩, LTR 캐시, LoRA 가중치는 정리했다.
+새 Dense·LTR 실험에는 사용할 인코더와 호환되는 임베딩을 명시한다.
 [Qwen 파일럿 결과](reports/qwen_zeroshot_v2_pilot_20261109.md)를 참고한다.
-`scripts/run_final.sh`는 최종 제출용으로 남겨 둔 진입점이다. GitHub와 Kaggle 업로드는 사용자가 한다.
+
+## 최종 제출 재현
+
+R2_FULL epoch 1의 Stage 2 RRF Top-500 후보에 fusion과 column normalization(strength 3)을 적용한 설정은 사용자 보고 Kaggle Recall@10 **0.85768**을 기록했다. 저장 점수로 CSV를 재현하거나 체크포인트로 다시 채점하는 공통 진입점은 `scripts/run_final.sh`다.
+
+```bash
+bash scripts/run_final.sh replay --run-id final_replay
+```
+
+결과는 `runs/final_replay/submission.csv`에 저장된다. 환경 설치, 별도로 배치할 자산, GPU 채점 명령과 SHA-256은 [R2_FULL 재현 안내](docs/R2_FULL_재현.md)에 있다.
+
+## 과거 실험 기록
 
 과거 성능 기록은 입력 조건과 함께 보존한다. 로컬 개발/OOF 지표는 Kaggle 점수가 아니다.
 
@@ -87,9 +99,11 @@ review/archive/            정리 전 검사 결과 보존
 src/review_matching/       공통 경로·입력 검증·인코더·BM25·실행 기록
 configs/                   공통 seed·경로, 이후 실험 설정
 notebooks/                 환경 검사·데이터 검사·실험 실행 노트북
-scripts/                   환경 점검과 추후 최종 재현 진입점
+scripts/                   환경 점검과 최종 제출 재현 진입점
 environment/               검증한 의존성·환경 기록
 runs/<run_id>/             실행별 로그·checkpoint·예측 (Git 제외)
+logs/                      머신별 실행·수집 로그 (Git 제외)
+dist/                      코드 ZIP·서버에서 가져온 아카이브 (Git 제외)
 reports/                   실험 요약표·그림·최종 보고서
 ```
 
@@ -135,38 +149,21 @@ Notebook instance의 중지·재시작 간 보존 경로는 `/home/ec2-user/Sage
 
 ## 직접 GitHub에 푸시하기
 
-로컬 Git 저장소만 초기화했다. 원격 연결·staging·commit·push는 수행하지 않았다.
-2026-10-28 확인 당시 GitHub 저장소는 비공개이며 비어 있었다.
-
-PowerShell에서 최초 한 번:
+`origin`이 설정된 프로젝트 루트에서 변경 내용을 확인한 뒤 사용자가 직접 커밋하고 푸시한다.
 
 ```powershell
 Set-Location 'C:\Users\carpe\Final project'
-git remote add origin https://github.com/jskim730/20262R0136DATA30400.git
 git remote -v
 git status --short
-git add .
+git add --dry-run --all
+git add --all
 git diff --cached --stat
-git diff --cached
-git commit -m "Initialize project workspace and data audit"
-git push -u origin main
+git diff --cached --check
+git commit -m "Organize experiment code and reproduction instructions"
+git push origin main
 ```
 
-`git add`는 올릴 변경을 선택하고, `git commit`은 로컬 이력을 만든다.
-**`git push`를 실행해야 GitHub에 업로드된다.** 위 명령은 사용자가 직접 실행할 안내다.
-
-이후 작업:
-
-```powershell
-git status --short
-git diff
-git add .
-git diff --cached --stat
-git commit -m "Describe the actual change"
-git push
-```
-
-일부 파일만 올리려면 `git add .` 대신 `git add 파일경로 ...`를 사용한다.
+일부 파일만 올리려면 `git add --all` 대신 `git add -- 파일경로 ...`를 사용한다.
 다른 곳에서 원격 commit을 만들어 push가 거절되면 강제로 덮어쓰지 말고 원격 변경을
 먼저 확인·통합한다. AWS에서 수정한 파일도 먼저 commit/push하고 로컬에서 pull하여
 같은 파일을 양쪽에서 따로 덮어쓰는 일을 피한다.
@@ -186,12 +183,12 @@ GitHub 인증은 Git이 안내하는 로그인 흐름에서 직접 완료한다.
 
 - 포함: 코드, notebook 코드·설명, config, 환경 명세, 감사 통계, 해시 목록,
   실험 요약, 보고서 원본과 필요한 그림.
-- 제외: 원본 데이터·교수님 자료, 가공 데이터, `runs/`, 모델 가중치,
-  cache, 가상환경, machine-specific 환경 기록, 인증정보.
+- 제외: 원본 데이터·교수님 자료, 가공 데이터, `runs/`, `logs/`, `dist/`,
+  모델 가중치, cache, 가상환경, 머신별 환경 기록, 인증정보.
 - notebook 저장 전 출력에 리뷰 원문이나 인증정보가 없는지 확인한다.
   `.gitignore`는 notebook 내부의 출력 셀을 지우지는 않는다.
-- 최종 재현에 필요한 큰 모델·중간 파일은 외부 저장 위치와 다운로드 링크·해시를
-  README에 추가해야 한다. 로컬 `runs/`의 과거 실험 파일은 코드 ZIP에 포함되지 않는다.
+- 별도 머신에서 재현할 때는 원본 데이터와 해당 실행의 입력·산출물을 함께 옮긴다.
+  R2_FULL에 필요한 로컬 파일과 해시는 [재현 안내](docs/R2_FULL_재현.md)에 정리했다.
 
 실험은 `runs/<run_id>/`마다 config·seed·Git commit·코드/데이터 해시·환경·결과를 남긴다.
 BM25의 첫 전체 실행은 작은 요약을 `reports/experiments.csv`에 수동으로 기록했다.
