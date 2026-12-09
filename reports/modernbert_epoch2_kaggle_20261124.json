@@ -33,5 +33,5 @@
     "held_out_recall_at_10": null,
     "note": "No dev select/confirm evaluation of epoch 2 yet. In-sample scores on the 18,000 training queries (runs/modernbert_train_epoch2_k200_titan12, gold forced into a 201-item pool) give R@1 0.38917, R@10 0.72389, MRR@10 0.49051; these are not comparable to test."
   },
-  "eligibility": "Project review of the public model card (MS MARCO labeled-list, LambdaLoss); not an individually approved checkpoint. See docs/ModernBERT_AWS_파인튜닝_설계.md and reports/reranker_candidates_20261118.md."
+  "eligibility": "Project review of the public model card (MS MARCO labeled-list, LambdaLoss); not an individually approved checkpoint. See docs/modernbert_aws_finetuning_design.md and reports/reranker_candidates_20261118.md."
 }

@@ -4,7 +4,7 @@
   "metric": "Recall@10",
   "verification": "user_reported",
   "reported_on_kst": "2026-12-04",
-  "pre_registration": "docs/Sinkhorn_할당_사전등록.md",
+  "pre_registration": "docs/Sinkhorn_assignment_preregistration.md (removed in the cleanup; see commit 5d73d4f)",
   "run": "runs/sinkhorn_r2full_top500_20261204",
   "submission_file": "runs/sinkhorn_r2full_top500_20261204/r2full_top500_sinkhorn.csv",
   "submission_sha256": "64b86346c9b88fa5330cbed11254abe80230e2d0b23a1e21bacfb4f4349cfdbb",

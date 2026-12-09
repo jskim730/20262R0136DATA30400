@@ -187,18 +187,18 @@ def run(config_path, output_dir=None, report_stem=None, download_tokenizer=False
 
 
 def write_report(path,summary):
-    lines = ["# 확정 전처리 데이터 생성 기록", "",
-             "원본 검증 → 기본 cleaning → catalog 중복/장식 정리 → tokenizer-aware 정규화를 단일 코드로 실행했다.",
-             "중간 버전 데이터는 필요하지 않으며, 확정한 데이터의 기대 SHA-256과 세 JSON의 바이트 일치를 검증한다.", "",
-             f"- 출력: `{summary['output_dir']}`", "",
-             "| 대상 | 행 수 | Raw 대비 변경 행 | 기대 해시 일치 |", "|---|---:|---:|---|"]
+    lines = ["# Processed data record", "",
+             "Source verification -> basic cleaning -> catalog duplicate/decoration cleanup -> tokenizer-aware normalisation, run as one program.",
+             "No intermediate dataset versions are read; the three JSON outputs are checked byte-for-byte against the frozen SHA-256 values.", "",
+             f"- Output: `{summary['output_dir']}`", "",
+             "| Dataset | Rows | Rows changed from raw | Frozen hash match |", "|---|---:|---:|---|"]
     for name,s in summary["datasets"].items():
-        lines.append(f"| {name} | {s['rows']:,} | {s['changed_rows_raw_to_final']:,} | 확인 |")
-    lines += ["", "```powershell", r"& .\.venv\Scripts\python.exe scripts/01_preprocess.py", "```", "",
-              "원본은 data/raw/, 결과는 data/processed/이며 일반 검색/인코딩/학습은 전처리 데이터를 기본으로 읽는다.",
-              "최초 tokenizer 파일 준비에는 --download-tokenizer를 사용한다. 고정 revision과 파일 해시를 검증하며 리뷰는 외부로 보내지 않는다.",
-              "기존의 올바른 출력은 검증 후 재사용한다. 독립 재현은 --output-dir data/reproduction --report-stem reports/preprocessing_reproduction으로 실행한다.",
-              "임베딩·검색·학습·튜닝은 수행하지 않았다. 기존 raw 벡터/캐시는 확정 입력과 호환되지 않으므로 다시 만들어야 한다.", ""]
+        lines.append(f"| {name} | {s['rows']:,} | {s['changed_rows_raw_to_final']:,} | yes |")
+    lines += ["", "```bash", "python scripts/01_preprocess.py", "```", "",
+              "Originals are read from data/raw/ and results written to data/processed/; retrieval, encoding and training read the processed data.",
+              "Use --download-tokenizer the first time to fetch the tokenizer files; their revision and file hashes are pinned and no review text leaves the machine.",
+              "A correct existing output is verified and reused. For an independent rebuild use --output-dir data/reproduction --report-stem reports/preprocessing_reproduction.",
+              "No embedding, retrieval, training or tuning happens in this step.", ""]
     path.write_text("\n".join(lines),encoding="utf-8")
 
 

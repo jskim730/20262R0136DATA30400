@@ -14,7 +14,7 @@
     "simulation_record": "runs/modernbert_overlap_fusion_epoch2_k200",
     "code": "src/review_matching/overlap_submission.py",
     "config": "configs/overlap_submission.json",
-    "docs": "docs/ModernBERT_겹침_모의실험.md"
+    "docs": "docs/ModernBERT_overlap_simulation.md (removed in the cleanup; see commit 5d73d4f)"
   },
   "submissions": {
     "ce_time": {

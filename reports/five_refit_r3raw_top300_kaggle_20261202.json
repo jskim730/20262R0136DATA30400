@@ -11,7 +11,7 @@
   "config_sha256": "161b06ccca18352304f9196bb98d1806d0a88b7f152d0c7711ae861a79161b15",
   "candidate_depth": 300,
   "queries": 19858,
-  "design": "docs/R3_RAW_이후_실험설계.md section 11 (pre-registered K11)",
+  "design": "docs/r3raw_followup_design.md section 11 (pre-registered K11)",
   "script": "runs/five_refit_r3raw_top300_20261202/five_refit.py",
   "five_review_scores": {
     "run": "runs/dnew_e3_r3raw_stage2_five_20261202",

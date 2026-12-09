@@ -18,4 +18,4 @@ The pipeline reads these files; keep them byte-identical to reproduce the archiv
 | 3 Final submission | `final_submission.json` |
 
 Keys ending in `_sha256` pin the artifacts a stage reads. After retraining a GPU stage, replace
-them with the new artifacts' hashes (see `docs/R2_FULL_재현.md`).
+them with the new artifacts' hashes (see `docs/reproduction.md`).

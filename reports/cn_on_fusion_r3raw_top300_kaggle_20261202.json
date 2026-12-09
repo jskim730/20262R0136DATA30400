@@ -11,7 +11,7 @@
   "config_sha256": "161b06ccca18352304f9196bb98d1806d0a88b7f152d0c7711ae861a79161b15",
   "candidate_depth": 300,
   "queries": 19858,
-  "design": "docs/R3_RAW_이후_실험설계.md section 10 (pre-registered K10)",
+  "design": "docs/r3raw_followup_design.md section 10 (pre-registered K10)",
   "script": "runs/cn_on_fusion_r3raw_top300_20261202/cn_on_fusion.py",
   "inputs_same_as": "reports/dnew_r3raw_kaggle_top300_rrf_20261201.json (K5)",
   "postprocess": {

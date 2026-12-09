@@ -25,7 +25,7 @@
   "leaderboard_split": null,
   "kaggle_submission_id": null,
   "candidate_depth": 300,
-  "design": "docs/R3_RAW_이후_실험설계.md (P0, pre-registered K5/K6)",
+  "design": "docs/r3raw_followup_design.md (P0, pre-registered K5/K6)",
   "column_normalization": {
     "temperature": 0.7609190582276761,
     "strength": 2

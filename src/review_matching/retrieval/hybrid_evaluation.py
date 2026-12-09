@@ -173,22 +173,22 @@ LABELS = {
     "epoch5_dense": "Stage 1 epoch 5 MaxSim",
     "epoch8_dense": "Stage 1 epoch 8 MaxSim",
     "stage2_final_dense": "Stage 2 epoch 4 MaxSim",
-    "hybrid_default": "기본 hybrid (epoch 5 + BM25, RRF)",
+    "hybrid_default": "Default hybrid (epoch 5 + BM25, RRF)",
     "rrf_epoch5_bm25_100_c20": "Epoch 5 + BM25 Top-100 RRF (c=20)",
     "rrf_epoch5_bm25_100_c60": "Epoch 5 + BM25 Top-100 RRF (c=60)",
     "rrf_epoch5_bm25_500_w03": "Epoch 5 + BM25 Top-500 RRF (BM25 weight=0.30)",
-    "stage2_best_hybrid": "Stage 2 epoch 1 중간 + BM25 (기존 R@200 기준)",
+    "stage2_best_hybrid": "Stage 2 mid-epoch 1 + BM25 (best earlier R@200)",
     "stage2_final_hybrid": "Stage 2 epoch 4 + BM25",
-    "hybrid_90_stage2_10": "기본 hybrid 90 + Stage 2 hybrid 신규 10",
-    "hybrid_80_stage2_20": "기본 hybrid 80 + Stage 2 hybrid 신규 20",
-    "dense_80_bm25_20": "Epoch 5 MaxSim 80 + BM25 신규 20",
-    "rrf_three_checkpoints_c20": "MaxSim 체크포인트 3개 + BM25 RRF (c=20)",
-    "rrf_three_checkpoints_c60": "MaxSim 체크포인트 3개 + BM25 RRF (c=60)",
+    "hybrid_90_stage2_10": "Default hybrid 90 + 10 new from Stage 2 hybrid",
+    "hybrid_80_stage2_20": "Default hybrid 80 + 20 new from Stage 2 hybrid",
+    "dense_80_bm25_20": "Epoch 5 MaxSim 80 + 20 new from BM25",
+    "rrf_three_checkpoints_c20": "Three MaxSim checkpoints + BM25 RRF (c=20)",
+    "rrf_three_checkpoints_c60": "Three MaxSim checkpoints + BM25 RRF (c=60)",
     "minmax_epoch5": "Epoch 5 + BM25 min-max score fusion",
-    "minmax_three_checkpoints": "MaxSim 체크포인트 3개 + BM25 min-max score fusion",
+    "minmax_three_checkpoints": "Three MaxSim checkpoints + BM25 min-max score fusion",
     "lambda_epoch5": "Epoch 5 + BM25 LambdaMART",
-    "lambda_three_checkpoints": "MaxSim 체크포인트 3개 + BM25 LambdaMART",
-    "lambda_three_checkpoints_hub": "MaxSim 체크포인트 3개 + BM25 LambdaMART (상품 등장 횟수 포함)",
+    "lambda_three_checkpoints": "Three MaxSim checkpoints + BM25 LambdaMART",
+    "lambda_three_checkpoints_hub": "Three MaxSim checkpoints + BM25 LambdaMART (with product hub counts)",
 }
 
 
@@ -256,22 +256,22 @@ def evaluate(config, submission, stage1, expected, data, output, identity, args)
                for name, ranks in baseline.items()}
     write_json(output / "metrics.json", metrics)
     report = [
-        "# Contriever hybrid 후보 비교", "",
-        f"기존 검증 쿼리 {len(queries):,}개와 상품 {len(data.catalog):,}개에서 계산한 후보 Recall입니다.", "",
-        "| 방법 | Recall@10 | Recall@50 | Recall@100 |",
+        "# Contriever hybrid candidate comparison", "",
+        f"Candidate recall on {len(queries):,} validation queries over {len(data.catalog):,} products.", "",
+        "| Method | Recall@10 | Recall@50 | Recall@100 |",
         "|---|---:|---:|---:|",
     ]
     report.extend(f"| {LABELS[name]} | " + " | ".join(f"{row[f'recall@{k}']:.2%}" for k in CUTOFFS) + " |"
                   for name, row in metrics.items())
     report.extend([
-        "", "체크포인트 세 개는 Stage 1 epoch 5·8과 Stage 2 epoch 4입니다. "
-        "다중 체크포인트와 score fusion은 저장된 MaxSim 순위와 BM25 Top-100을 사용합니다.",
-        "LambdaMART는 같은 개발셋에서 쿼리 단위 5-fold로 학습하고 검증했습니다.",
-        "Stage 2는 로컬 아카이브에 저장된 검증 시점까지 비교했습니다. "
-        "이 수치는 cross-encoder 적용 전이며 반복 사용한 개발셋에서 측정했습니다.",
+        "", "The three checkpoints are Stage 1 epochs 5 and 8 and Stage 2 epoch 4. "
+        "Multi-checkpoint and score fusion use the saved MaxSim rankings and the BM25 Top-100.",
+        "LambdaMART is trained and evaluated with query-level 5-fold cross-validation on the same development set.",
+        "Stage 2 is compared up to the validation point saved in the local archive. "
+        "These numbers precede the cross-encoder and come from a repeatedly used development set.",
     ] if args.with_lambdamart else [
-        "", "체크포인트 세 개는 Stage 1 epoch 5·8과 Stage 2 epoch 4입니다.",
-        "이 수치는 cross-encoder 적용 전이며 반복 사용한 개발셋에서 측정했습니다.",
+        "", "The three checkpoints are Stage 1 epochs 5 and 8 and Stage 2 epoch 4.",
+        "These numbers precede the cross-encoder and come from a repeatedly used development set.",
     ])
     (output / "comparison.md").write_text("\n".join(report) + "\n", encoding="utf-8")
     return {"queries": len(queries), "catalog": len(data.catalog), "candidates_per_query": depth,

@@ -5,8 +5,8 @@ not an additional training run or a retrieval improvement measurement.
 
 ## Configuration and artifacts
 
-- [Configuration](../configs/hard_negative_stage2.json)
-- [Workflow and array definitions](../docs/Hard_negative_stage2.md)
+- Configuration (`../configs/hard_negative_stage2.json`, removed in the cleanup)
+- Workflow and array definitions (`../docs/Hard_negative_stage2.md`, removed in the cleanup)
 - Output: `runs/hard_negative_stage2_20261110/` (39 files, about 79.38 MiB).
 - Source checkpoint: `lora_e5_large_category_warm_full_05`, selected epoch 3,
   SHA-256 `2db73af7271bd15fa664acb493908ea9ea6cba50dcbbf2759d2ba95247304deb`.

@@ -1,101 +1,90 @@
-# E5 토큰 잘림과 정답 순위 진단
+# E5 token truncation and gold-rank diagnostics
 
-실행일: 2026-11-04 KST. Run: `dense_lengths_20261104_v1`.
+Run date: 2026-11-04 KST. Run: `dense_lengths_20261104_v1`.
 
-**개별 리뷰 잘림만으로 현재 실패 대부분을 설명하기 어렵다. 단순 concat은 새로운 정보 손실이 크다.**
-인코딩 당시와 동일 revision의 tokenizer로 전체 원본을 로컬에서 다시 측정했다.
-새 벡터·검색 결과·모델 가중치는 생성하지 않았다. 성능은 보존된 네 방식의 전체 정답 순위다.
+**Truncation of individual reviews explains few of the current failures. Plain concatenation would lose much more input.**
+All source data was re-measured locally with the tokenizer at the same revision used for encoding.
+No new vectors, retrieval results or model weights were produced. Performance figures are the saved full gold ranks of the four aggregation methods.
 
-## 현재 per-review와 단순 concat의 입력 손실
+## Input loss: current per-review encoding vs plain concatenation
 
-| 측정 | 학습 20,000개 | 테스트 19,858개 |
+| Measure | Train (20,000) | Test (19,858) |
 |---|---:|---:|
-| 개별 리뷰 중 512 tokens 초과 | 1,249/100,000 (1.249%) | 1,603/99,290 (1.614%) |
-| 리뷰 하나라도 잘리는 쿼리 | **983 (4.915%)** | **1,222 (6.154%)** |
-| 5개 리뷰를 concat하면 잘리는 쿼리 | **6,303 (31.515%)** | **6,590 (33.186%)** |
-| concat으로 리뷰 하나 이상이 통째로 사라지는 쿼리 | **4,404 (22.020%)** | **4,660 (23.467%)** |
+| Reviews longer than 512 tokens | 1,249/100,000 (1.249%) | 1,603/99,290 (1.614%) |
+| Queries with at least one truncated review | **983 (4.915%)** | **1,222 (6.154%)** |
+| Queries truncated when the five reviews are concatenated | **6,303 (31.515%)** | **6,590 (33.186%)** |
+| Queries where concatenation drops at least one whole review | **4,404 (22.020%)** | **4,660 (23.467%)** |
 
-원래 순서대로 concat하면 학습의 첫 리뷰 토큰은 96.759%가 남지만 마지막 리뷰 토큰은
-49.424%만 남는다. 테스트에서도 첫 리뷰 96.142%, 마지막 리뷰 46.334%다.
-이는 tokenizer가 실제로 남긴 offset으로 측정한 내용 토큰 비율이며 prefix/special token은 제외한다.
-Concat 자체의 검색 성능을 측정한 값은 아니다.
+Concatenating in the original order keeps 96.759% of the first review's tokens in train but only 49.424% of the last review's; in test, 96.142% and 46.334%.
+These are content-token ratios measured from the offsets the tokenizer actually kept, excluding prefix and special tokens.
+They are not retrieval results for concatenation itself.
 
-따라서 통합 인코딩을 비교할 때 단순 concat과 balanced concat을 함께 두고,
-각 리뷰의 토큰 예산을 맞춘 비교가 필요하다. Per-review 대비 최대 입력 예산 차이도 기록해야 한다.
+A comparison of joint encodings should therefore include both plain and balanced concatenation with per-review token budgets matched, and record the difference in maximum input budget against per-review encoding.
 
-## 상품 쪽 손실
+## Product-side loss
 
-전체 카탈로그의 **5,630개 (11.260%)**, 학습 정답 상품의 **2,078개 (10.390%)**가 잘렸다.
-현재 순서 `title → store → features → description`에서 title/store는 전부 보존되었다.
+**5,630 (11.260%)** of all catalog products and **2,078 (10.390%)** of train gold products are truncated.
+With the current field order `title → store → features → description`, title and store are always kept.
 
-| 상품 필드 | 전체 토큰 보존율 | 일부라도 손실된 상품 | 필드가 통째로 사라진 상품 |
+| Product field | Token retention | Products with partial loss | Products losing the whole field |
 |---|---:|---:|---:|
 | title | 100.000% | 0 | 0 |
 | store | 100.000% | 0 | 0 |
 | features | 99.361% | 796 | 0 |
 | description | 82.475% | 5,055 | 225 |
 
-필드 이름과 값의 토큰을 함께 계산했으며, passage prefix/special token은 제외했다.
-빈 필드는 ‘완전 손실’에 포함하지 않았다. 주된 제거 위치는 description이다.
+Field-name and value tokens are counted together; passage prefix and special tokens are excluded.
+Empty fields are not counted as complete loss. Most truncation falls on the description.
 
-## 같은 개발 쿼리의 교차 그룹
+## Cross groups on the same development queries
 
-| 개별 리뷰 잘림 | 정답 상품 잘림 | 쿼리 수 | 평균 R@10 | Top-2 R@10 | Top-2 R@1000 |
+| Review truncated | Gold product truncated | Queries | Mean R@10 | Top-2 R@10 | Top-2 R@1000 |
 |---|---|---:|---:|---:|---:|
-| 없음 | 없음 | 17,063 | 43.199% | 46.985% | 97.421% |
-| 없음 | 있음 | 1,954 | 46.571% | 47.339% | 98.925% |
-| 있음 | 없음 | 859 | 51.106% | 54.482% | 99.534% |
-| 있음 | 있음 | 124 | 69.355% | 71.774% | 100.000% |
+| no | no | 17,063 | 43.199% | 46.985% | 97.421% |
+| no | yes | 1,954 | 46.571% | 47.339% | 98.925% |
+| yes | no | 859 | 51.106% | 54.482% | 99.534% |
+| yes | yes | 124 | 69.355% | 71.774% | 100.000% |
 
-잘린 그룹의 관측 성능이 더 낮지 않았다. 긴 입력에는 단서가 더 많을 수 있고 상품·리뷰의
-난이도와 길이가 함께 달라지므로, 이 표만으로 잘림의 해로움이나 무해함을 인과적으로 판단하지 않는다.
-실제 효과는 동일 쿼리에서 처리만 바꾼 재인코딩 비교로 측정해야 한다.
+Truncated groups did not perform worse. Longer inputs may carry more clues, and product/review difficulty varies together with length, so this table alone cannot show that truncation is harmful or harmless.
+The real effect has to be measured by re-encoding the same queries with only the truncation handling changed.
 
-Top-2의 top-10 실패 10,501개 중 **9,046개 (86.144%)**는 리뷰와 정답 상품이 모두 잘리지 않은 쿼리다.
-Top-1000 밖의 실패 465개 중에도 같은 그룹이 440개다.
-이는 쿼리/정답 입력의 직접적인 토큰 손실이 없는 곳에도 개선 과제가 크다는 뜻이다.
-다른 후보 상품을 chunk로 바꾸어 순위가 변하는 효과까지 배제하는 수치는 아니다.
+Of the 10,501 Top-2 top-10 failures, **9,046 (86.144%)** are queries where neither the reviews nor the gold product are truncated.
+Of the 465 failures outside the top 1000, 440 are in the same group.
+So most of the room for improvement lies where no query or gold input tokens are lost.
+These numbers do not rule out rank changes caused by chunking other candidate products.
 
-리뷰 쪽만 바꾸고 상품과 나머지 쿼리 벡터를 그대로 재사용한다면 영향 대상은 983개다.
-그중 현재 top-10 실패는 426개이므로, 이 제한된 TQ 처리의 개발 Recall@10 증가 상한은
-모두 복구해도 **+2.130%p**다. 이는 개선 예측이 아니라 고정된 입력 변경 범위에서의 산술적 상한이다.
-상품 쪽 변경은 모든 쿼리의 후보 순위를 바꿀 수 있어 같은 계산을 적용하지 않는다.
+If only the review side changed and product vectors and the other query vectors were reused, 983 queries would be affected.
+426 of them are current top-10 failures, so the development Recall@10 gain from this limited review-side (TQ) handling is at most **+2.130 pp** even if all were recovered. This is an arithmetic ceiling for a fixed input change, not a prediction.
+Product-side changes can reorder candidates for every query, so the same calculation does not apply.
 
-## Top-2 정답 순위
+## Top-2 gold ranks
 
-| 순위 | 쿼리 수 | 비율 |
+| Rank | Queries | Share |
 |---|---:|---:|
 | 1–10 | 9,499 | 47.495% |
 | 11–100 | 6,988 | 34.940% |
 | 101–1000 | 3,048 | 15.240% |
-| 1000 초과 | 465 | 2.325% |
+| above 1000 | 465 | 2.325% |
 
-## 후속 실험의 우선순위
+## Follow-up priorities
 
-1. 기존 벡터로 Top-3·Top-4 평균을 제한적으로 추가 비교해 리뷰 결합의 선택을 확인한다.
-   Top-1(Max), Top-2, Top-5(평균 벡터와 수학적으로 동일 순위)는 이미 비교했다.
-2. 잘림 처리의 실제 효과는 기존 처리를 대조군으로 하여 긴 리뷰만 chunk 처리(TQ),
-   긴 상품만 처리(TP), 양쪽 처리(TQP)를 같은 4,000개에서 비교한다.
-   전체 카탈로그에서 라벨과 무관하게 긴 상품 모두를 처리해야 한다.
-3. 통합 입력은 concat이 잘리지 않는 13,697개 학습 쿼리의 별도 비교와
-   전체 쿼리의 balanced concat 비교를 통해 입력 구조와 토큰 예산의 효과를 구분한다.
-4. 현재 결과만으로 큰 모델이 필요하다거나 불필요하다고 결론 내리지 않는다.
+1. With the existing vectors, add a limited Top-3/Top-4 mean comparison to settle the review aggregation choice.
+   Top-1 (Max), Top-2 and Top-5 (rank-equivalent to the mean vector) were already compared.
+2. For the real effect of truncation handling, compare against the current handling as control: chunking only long reviews (TQ), only long products (TP), and both (TQP), on the same 4,000 queries.
+   All long products in the full catalog must be handled, independent of labels.
+3. For joint inputs, separate the effect of input structure from token budget with a comparison on the 13,697 train queries whose concatenation is not truncated, and a balanced-concatenation comparison on all queries.
+4. These results alone do not show that a larger model is or is not needed.
 
-## 검증과 재현
+## Verification and reproduction
 
-- 원본 7개, encoder 및 retrieval 산출물 해시와 ID 순서 검증.
-- catalog/train/test의 원래 token_stats가 **모든 항목에서 정확히 일치**.
-- 전체 필드/리뷰의 before·kept 토큰 합과 prefix/special token의 합이
-  전체 길이 및 실제 잘린 길이와 모든 행에서 일치. 제거 토큰 수 총합도 일치.
-- 마지막 SEP를 보존하는 실제 tokenizer 결과를 사용해 끝 토큰을 하나 더 세는 오류를 방지.
-- 관련 dense 검사 13개 통과. 교차 그룹과 정답 순위 bucket의 합이 20,000개와 일치.
-- 테스트 데이터는 길이 통계만 사용했으며 정답 순위·Recall을 계산하지 않았다.
-- 리뷰 원문, 상품 본문, 요약·재작성문은 출력/보고서에 포함하지 않았다.
+- Hashes and ID order of the 7 original files and the encoder and retrieval artifacts were verified.
+- The original token_stats for catalog/train/test **matched exactly on every item**.
+- For every row, the sums of before/kept tokens over fields and reviews plus prefix/special tokens match the full and truncated lengths; total removed tokens also match.
+- The tokenizer's actual output, which keeps the final SEP, was used, so the last token is not double-counted.
+- 13 related dense checks passed; cross groups and gold-rank buckets sum to 20,000.
+- Test data was used for length statistics only; no gold ranks or recall were computed on it.
+- No review text, product text, summaries or rewrites appear in outputs or reports.
 
-```powershell
-& .\.venv\Scripts\python.exe scripts/check_dense_lengths.py
-```
-
-실행에는 기존 encoder/retrieval 산출물과 동일 revision의 로컬 tokenizer가 필요하다.
-[기계 판독 결과](dense_lengths_20261104.json), [실행 summary](../runs/dense_lengths_20261104_v1/summary.json),
-[쿼리별 길이·정답 순위](../runs/dense_lengths_20261104_v1/per_query.csv).
+The script used, `scripts/check_dense_lengths.py`, was removed in the cleanup and remains in the history (before commit `5d73d4f`). It needs the earlier encoder/retrieval artifacts and the local tokenizer at the same revision.
+Machine-readable results (`dense_lengths_20261104.json`, removed in the cleanup), [run summary](../runs/dense_lengths_20261104_v1/summary.json),
+[per-query lengths and gold ranks](../runs/dense_lengths_20261104_v1/per_query.csv).
