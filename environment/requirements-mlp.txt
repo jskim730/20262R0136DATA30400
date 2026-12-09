@@ -1,2 +1,0 @@
-# AWS: retain the kernel's CUDA PyTorch >=2.6. LightGBM is not needed.
-numpy>=1.26,<3

@@ -12,7 +12,7 @@
 | test_queries | 19,858 | 11,893 | 확인 |
 
 ```powershell
-& .\.venv\Scripts\python.exe scripts/preprocess.py
+& .\.venv\Scripts\python.exe scripts/01_preprocess.py
 ```
 
 원본은 data/raw/, 결과는 data/processed/이며 일반 검색/인코딩/학습은 전처리 데이터를 기본으로 읽는다.

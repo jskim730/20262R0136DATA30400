@@ -1,0 +1,11 @@
+# Verified locally with Python 3.12 and PyTorch 2.6.0+cpu (replay, CPU stages, unit tests).
+# Install PyTorch >= 2.6 for your CPU/CUDA platform first; GPU stages keep the kernel's CUDA build.
+numpy==2.5.4
+scipy==1.18.1
+transformers==4.57.1
+tokenizers==0.22.2
+huggingface_hub==0.36.2
+safetensors==0.8.0
+peft==0.17.1
+accelerate==1.15.0
+lightgbm==4.6.0

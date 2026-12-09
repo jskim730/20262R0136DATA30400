@@ -1,4 +1,0 @@
-# Keep the CUDA PyTorch supplied by Colab; PyTorch >= 2.6 is required.
-transformers==4.57.1
-sentencepiece==0.2.1
-protobuf==6.33.0

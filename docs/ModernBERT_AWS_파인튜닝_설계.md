@@ -1,5 +1,7 @@
 # AWS에서 ModernBERT로 리뷰–상품 재정렬 학습
 
+> 개발 당시 기록이다. 본문의 명령과 `src/`·`scripts/` 경로는 정리 전 구조(commit `5d73d4f`) 기준이며, 현재 실행 방법은 [최종 제출 재현 안내](R2_FULL_재현.md)를 따른다.
+
 2026-11-19 · 실험 설계와 [AWS 실행 절차](ModernBERT_AWS_실행.md)
 
 **Contriever Stage 1 epoch 5와 BM25의 RRF Top-100으로 ModernBERT를 검증하고, 기존 LambdaMART를 넘어서는지 확인한다.** 학습 후보는 전체 카탈로그에서 다시 만들고, ModernBERT 단독 점수와 검색 점수 결합, LambdaMART에 ModernBERT logit을 추가한 모델을 비교한다. 같은 ModernBERT 체크포인트에서 Top-200의 추가 효과를 측정한다.

@@ -8,10 +8,10 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from review_matching.bm25 import BM25Config
-from review_matching.bm25_experiment import run_bm25
-from review_matching.encoder_data import file_sha256
-from review_matching.processed_data import ProcessedSource
+from review_matching.common.io import file_sha256
+from review_matching.data.processed import ProcessedSource
+from review_matching.retrieval.bm25 import BM25Config
+from review_matching.retrieval.bm25_run import run_bm25
 
 
 class ProcessedDataTests(unittest.TestCase):
@@ -45,10 +45,10 @@ class ProcessedDataTests(unittest.TestCase):
         self.manifest_digest = file_sha256(path)
 
     def test_verified_processed_data_reaches_shared_bm25(self):
-        with patch('review_matching.processed_data.load_raw_source', side_effect=lambda name:(self.original[name],'raw-digest')):
+        with patch('review_matching.data.processed.load_raw_source', side_effect=lambda name:(self.original[name],'raw-digest')):
             source = ProcessedSource(self.directory, self.manifest_digest)
             self.assertEqual(source('train_gold')[0][0]['reviews'][0]['text'], 'token3\ngood')
-            with patch('review_matching.bm25_experiment.project_path', return_value=self.root / 'runs'):
+            with patch('review_matching.retrieval.bm25_run.project_path', return_value=self.root / 'runs'):
                 output = run_bm25(BM25Config(top_k=10), datasets=('train_gold',), limit=None,
                                   run_id='clean', processed_dir=self.directory,
                                   processed_manifest_sha256=self.manifest_digest)
@@ -76,8 +76,8 @@ class ProcessedDataTests(unittest.TestCase):
             ProcessedSource(self.directory,self.manifest_digest)
 
     def test_no_raw_fallback_when_processed_default_missing(self):
-        with patch('review_matching.processed_data.project_path',return_value=self.root/'missing'), \
-             patch('review_matching.processed_data.load_raw_source') as raw:
+        with patch('review_matching.data.processed.project_path',return_value=self.root/'missing'), \
+             patch('review_matching.data.processed.load_raw_source') as raw:
             with self.assertRaises(FileNotFoundError):
                 ProcessedSource()
             raw.assert_not_called()
@@ -90,7 +90,7 @@ class ProcessedDataTests(unittest.TestCase):
         entry = next(e for e in self.manifest['files'] if e['path']==path.name)
         entry.update(bytes=path.stat().st_size,sha256=file_sha256(path))
         self.write_manifest()
-        with patch('review_matching.processed_data.load_raw_source', side_effect=lambda name:(self.original[name],'raw-digest')):
+        with patch('review_matching.data.processed.load_raw_source', side_effect=lambda name:(self.original[name],'raw-digest')):
             with self.assertRaises(ValueError):
                 ProcessedSource(self.directory,self.manifest_digest)('train_gold')
         with self.assertRaises(ValueError):

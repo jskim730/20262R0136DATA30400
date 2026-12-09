@@ -1,5 +1,7 @@
 # Contriever MaxSim 파인튜닝 실험 설계
 
+> 개발 당시 기록이다. 본문의 명령과 `src/`·`scripts/` 경로는 정리 전 구조(commit `5d73d4f`) 기준이며, 현재 실행 방법은 [최종 제출 재현 안내](R2_FULL_재현.md)를 따른다.
+
 ## 데이터와 분할
 
 - `data/processed/contriever`의 50,000개 상품과 20,000개 라벨 쿼리를 사용한다. 쿼리 하나는 리뷰 5개와 정답 상품 1개로 구성된다. 학습과 평가에서 상품 입력은 기존 `product_text`의 `title`, `store`, `features`, `description` 순서를 사용한다.

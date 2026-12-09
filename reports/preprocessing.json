@@ -1,6 +1,6 @@
 {
   "status": "complete",
-  "created_at_utc": "2026-11-04T15:17:50.388479+00:00",
+  "created_at_utc": "2026-12-09T09:34:34.934380+00:00",
   "policy_name": "review_matching_clean",
   "config": {
     "schema_version": 1,
@@ -1653,16 +1653,17 @@
     }
   },
   "code_sha256": {
-    "src/review_matching/preprocessing_pipeline.py": "a79475c7e821002fd7ce7f67d1f4504561e3b87796f577e288e468b90cce3d05",
-    "src/review_matching/preprocessing.py": "7b1080bf7502e2ca63263e0665cc86e8b9c1f0a6df1249d05e07e9908694eb5f",
-    "src/review_matching/catalog_cleaning.py": "07e8dff36cb4d1cb6b4a1fc686d4e278b1466628b8f39a337bafa2f31f52ba9b",
-    "src/review_matching/tokenizer_cleaning.py": "f9dca58410f4f23cd515a2b8bc083c53005f40d1de2cd1cafcb584d9e97b5251",
-    "src/review_matching/tokenizer_utils.py": "c52b897eb369c7fa12f7326206130f9a876115bd5aca9432b017b2bf2e9c72c7",
-    "src/review_matching/encoder_data.py": "d056274707dcd4a5812903a0e3bdd1762939014482896ec15046d7b0c27a3887",
-    "src/review_matching/paths.py": "bb87d7e84cd056368a120597a3b5150a9f3acbf15a9c2fc2b778b30be2cc2ab3",
-    "src/review_matching/processed_data.py": "93d6f7d7a370c4e7bba64dfd4369a4d7dd55f3d5b7903ca3e9d018e2d6397cf0",
-    "src/review_matching/data_contract.py": "43e72351aa1fab1172f9e38ad0208756067a6d30e79290a249c47c5cb75cffc5",
-    "scripts/preprocess.py": "3555f11c8256b95957ed4645f230fe4cfe0d88d659ac4956823addc82d25f96c"
+    "src/review_matching/data/pipeline.py": "0ef652d654a853438f5a6f47ef85b0f90d0b2a005fe3bf5e16c7c375cd8445cd",
+    "src/review_matching/data/preprocessing.py": "3b24f4af837367b3cc0551b34a110f4128a62218a3b9cf619d22aab581c5ed9f",
+    "src/review_matching/data/catalog_cleaning.py": "39f425b49ef4bc7f748f2b268af8f6407fc693f174dbb858dd04ce485925cd72",
+    "src/review_matching/data/tokenizer_cleaning.py": "ebb92ec11bb5be189686ce402493ede3545ca85dcd5621115ed6024d8e8e080e",
+    "src/review_matching/data/tokenizer.py": "ae60301a992ccc71afaf19c77dc9af0f7cf322648170bc7a0d5f9136cb0cd088",
+    "src/review_matching/data/loading.py": "8424df8f14230ea1ebd07eb8737b80acc39e6cd2596bf1cbe2b98cb89f871594",
+    "src/review_matching/data/processed.py": "1ed6a1c1c6774167e4960e9ef2ab86b080de9230c9a340c6187acf17dfe276ef",
+    "src/review_matching/data/contract.py": "0f4aec6e6f830175e4db3019f478fd2df678fef5f433ef5d4bc3a3a9e40be02d",
+    "src/review_matching/common/io.py": "4d443c39cf84dbed3f25842bee6fa0bb6086c19193c89790b49090a81675dc97",
+    "src/review_matching/common/paths.py": "b3cd9b16fdc1cd7d1abef1ad667fc174f5a940b188377cd05e5bb1de351d44d4",
+    "scripts/01_preprocess.py": "f585aeaa1928497275304f6f9c85f305594547f2689412e466ca33d8877dabff"
   },
   "validation": {
     "original_files_verified_before": 7,

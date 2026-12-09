@@ -6,7 +6,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from review_matching.preprocessing import CleaningConfig, TextCleaner, clean_rows, validate_preservation
+from review_matching.data.preprocessing import clean_rows, CleaningConfig, TextCleaner, validate_preservation
 
 
 class CleaningTests(unittest.TestCase):

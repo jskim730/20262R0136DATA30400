@@ -1,7 +1,0 @@
-{
-  "hybrid_config": "configs/contriever_hybrid.json",
-  "validation_run": "runs/contriever_hybrid_validation_20261117",
-  "graph": {"temperature": 1.0},
-  "bootstrap_seed": 42,
-  "bootstrap_samples": 10000
-}

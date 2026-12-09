@@ -1,8 +1,0 @@
-{
-  "submission_config": "configs/contriever_submission.json",
-  "variants": ["zero_shot", "epoch5", "epoch8"],
-  "review_aggregations": ["top2", "top3", "max", "mean"],
-  "zero_shot_catalog_block": 256,
-  "maxsim_catalog_block": 768,
-  "maxsim_query_block": 8
-}

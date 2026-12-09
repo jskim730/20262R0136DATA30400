@@ -5,7 +5,7 @@
 Their bytes equal the formerly approved development dataset; stable filenames
 now replace version-specific dataset directories. Generated files are Git-ignored.
 
-Run `python scripts/preprocess.py` from the project (or any working directory
+Run `python scripts/01_preprocess.py` from the project (or any working directory
 with an absolute entry-point path). Rules live in `configs/preprocessing.json`.
 First setup: install `environment/requirements-preprocessing.txt` under Python
 3.12 / Unicode 15.0.0 and add `--download-tokenizer` to prepare hash-pinned files.

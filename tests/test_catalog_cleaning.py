@@ -6,7 +6,7 @@ import sys
 import unittest
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"src"))
-from review_matching.catalog_cleaning import CatalogCleaner, normalized
+from review_matching.data.catalog_cleaning import CatalogCleaner, normalized
 
 
 class CatalogCleaningTests(unittest.TestCase):

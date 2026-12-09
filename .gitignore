@@ -5,7 +5,7 @@
 !/data/raw/README.md
 /data/processed/*
 !/data/processed/README.md
-/data/reproduction/
+/data/reproduction*/
 /runs/*
 !/runs/README.md
 /cache/
