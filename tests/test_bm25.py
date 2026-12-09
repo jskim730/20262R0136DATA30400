@@ -14,10 +14,9 @@ from unittest.mock import patch
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from review_matching.bm25 import BM25Config, BM25Index, catalog_text, deterministic_top_k, review_query
-from review_matching.bm25_experiment import recall_metrics, run_bm25, select_query_rows, validate_submission
-from review_matching.bm25_tuning import BM25Tuning, load_search_config, result_order
-from review_matching.bm25_interaction import term_weight
+from review_matching.common.submission import validate_submission
+from review_matching.retrieval.bm25 import BM25Config, BM25Index, catalog_text, deterministic_top_k, review_query
+from review_matching.retrieval.bm25_run import recall_metrics, run_bm25, select_query_rows
 
 
 def catalog(texts):
@@ -26,17 +25,6 @@ def catalog(texts):
 
 
 class BM25Tests(unittest.TestCase):
-    def test_normalized_tf_identity_and_short_document_effect(self):
-        for k in (1.2,2.,4.,8.):
-            for b in (0.,.5,.75,.9,1.):
-                for tf,length in ((1,20),(1,173),(1,500),(5,173),(5,1000)):
-                    expected=tf*(k+1)/(tf+k*(1-b+b*length/173.))
-                    self.assertAlmostEqual(term_weight(tf,length,173.,k,b),expected,places=13)
-            self.assertEqual(term_weight(1,173,173.,k,1.),1)
-        # Even a single occurrence is amplified by larger k when its document is short.
-        self.assertGreater(term_weight(1,20,173.,8.,1.),term_weight(1,20,173.,2.,1.))
-        self.assertLess(term_weight(1,500,173.,8.,1.),term_weight(1,500,173.,2.,1.))
-
     def test_scores_against_independent_scalar_formula(self):
         texts = ["red red box", "blue box", "red", "", "green table"]
         config = BM25Config()
@@ -163,25 +151,6 @@ class BM25Tests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 select_query_rows(rows, ids)
 
-    def test_selection_ties_do_not_depend_on_wall_time(self):
-        first = {"metrics": {"recall@10": .2, "mrr@10": .1}, "key": "a", "seconds": 100}
-        second = {"metrics": {"recall@10": .2, "mrr@10": .1}, "key": "b", "seconds": 1}
-        self.assertLess(result_order(first), result_order(second))
-        first["seconds"], second["seconds"] = 1, 100
-        self.assertLess(result_order(first), result_order(second))
-
-    def test_search_plan_validation(self):
-        values = json.loads((Path(__file__).resolve().parents[1]/'configs/bm25_tuning_search.json').read_text())
-        with tempfile.TemporaryDirectory() as folder:
-            path = Path(folder)/'search.json'
-            path.write_text(json.dumps(values))
-            self.assertEqual(load_search_config(path), values)
-            for changes in ({'screen_size':0}, {'query_weightings':['invalid']},
-                            {'k1_values':[-1]}, {'b_values':[1.1]},
-                            {'high_df_thresholds':[0]}, {'product_field_sets':{'../escape':['title']}}):
-                path.write_text(json.dumps({**values, **changes}))
-                with self.assertRaises(ValueError):
-                    load_search_config(path)
 
     def test_end_to_end_artifacts_and_collision(self):
         products = catalog([f"word{i}" for i in range(12)])
@@ -191,8 +160,8 @@ class BM25Tests(unittest.TestCase):
         data = {"catalog": products, "train_gold": train, "test_queries": test}
         config = BM25Config(top_k=10)
         with tempfile.TemporaryDirectory() as folder:
-            with patch("review_matching.bm25_experiment.project_path", return_value=Path(folder)), \
-                    patch("review_matching.bm25_experiment.load_source", side_effect=lambda name: (data[name], "synthetic")):
+            with patch("review_matching.retrieval.bm25_run.project_path", return_value=Path(folder)), \
+                    patch("review_matching.retrieval.bm25_run.load_source", side_effect=lambda name: (data[name], "synthetic")):
                 output = run_bm25(config, limit=None, run_id="full")
                 report = json.loads((output / "summary.json").read_text())
                 self.assertEqual(report["status"], "complete")
@@ -215,46 +184,6 @@ class BM25Tests(unittest.TestCase):
                     csv.writer(stream).writerows(rows)
                 with self.assertRaises(ValueError):
                     validate_submission(broken, ["t0"], [p["item_id"] for p in products])
-
-    def test_tuning_subset_alignment_and_resume_reuses_completed_runs(self):
-        products = catalog([f"word{i}" for i in range(12)])
-        train = [{"query_id": f"q{i}", "item_id": f"p{i}",
-                  "reviews": [{"text": f"word{i} word{i}"} for _ in range(5)]} for i in range(4)]
-        data = {"catalog": products, "train_gold": train}
-        with tempfile.TemporaryDirectory() as folder:
-            with patch("review_matching.bm25_experiment.project_path", return_value=Path(folder)), \
-                    patch("review_matching.bm25_tuning.project_path", return_value=Path(folder)), \
-                    patch("review_matching.bm25_experiment.load_source", side_effect=lambda name: (data[name], "synthetic")), \
-                    patch("review_matching.bm25_tuning.load_source", side_effect=lambda name: (data[name], "synthetic")):
-                baseline = run_bm25(BM25Config(top_k=10,k1=2.0,b=1.0,query_weighting="log"),
-                                    datasets=("train_gold",), limit=None, run_id="reference")
-                with patch("review_matching.bm25_tuning.run_bm25", wraps=run_bm25) as called:
-                    suite = BM25Tuning(baseline, "toy_suite", screen_size=2, workers=2)
-                    suite.run(through="P1")
-                    calls_after_first = called.call_count
-                    self.assertGreaterEqual(calls_after_first, 4)
-                    self.assertEqual(suite.state["phases"]["P1"]["winner"], "baseline")
-                    self.assertEqual(len(suite.selected_ids), 2)
-                    self.assertEqual(suite.selected, sorted(suite.selected))
-                    for record in suite.state["runs"].values():
-                        self.assertEqual(record["metrics"]["recall@10"], 1)
-                        self.assertEqual(record["metrics"]["queries"], 2 if record["kind"] == "screen" else 4)
-                        self.assertEqual(record["comparison_to_baseline"]["net_hits"], 0)
-                    resumed = BM25Tuning(baseline, "toy_suite", screen_size=2, workers=2)
-                    resumed.run(through="P1")
-                    self.assertEqual(called.call_count, calls_after_first)
-                    self.assertEqual(resumed.state["phases"], suite.state["phases"])
-                    resumed.run(through="P5")
-                    self.assertTrue({"P1","P2","P3","P4","P5","P5A"} <= set(resumed.state["phases"]))
-                    self.assertEqual(resumed.state["current_winner"], "baseline")
-                with self.assertRaises(ValueError):
-                    BM25Tuning(baseline, "toy_suite", screen_size=3)
-                record = next(r for r in suite.state["runs"].values() if r["kind"] == "screen")
-                predictions = Path(folder) / record["run_id"] / "train_gold/top_scores.npy"
-                original = predictions.read_bytes()
-                predictions.write_bytes(original[:-1] + bytes([original[-1] ^ 1]))
-                with self.assertRaises(ValueError):
-                    BM25Tuning(baseline, "toy_suite", screen_size=2)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,76 @@
+{
+  "repository": "jskim730/20262R0136DATA30400",
+  "tag": "reproduction-v1",
+  "levels": {
+    "train": [
+      "data.tar.gz"
+    ],
+    "replay": [
+      "data.tar.gz",
+      "replay_inputs.tar.gz"
+    ],
+    "rescore": [
+      "data.tar.gz",
+      "replay_inputs.tar.gz",
+      "r2_full_checkpoint.tar.gz",
+      "test_sources.tar.gz"
+    ]
+  },
+  "assets": {
+    "data.tar.gz": {
+      "description": "Supplied data (data/raw, verified against data/source_manifest.json) and the processed copies read by every stage (data/processed)",
+      "paths": [
+        "data/raw",
+        "data/processed"
+      ],
+      "exclude": [
+        "data/raw/README.md",
+        "data/processed/README.md"
+      ],
+      "sha256": "e00b1249e37722d4be76a5f1e3838f52f175ecf10fe5499703c85014f4b77813",
+      "bytes": 192736389
+    },
+    "replay_inputs.tar.gz": {
+      "description": "Stage 1 archive, Top-200/Top-500 test candidates, R2_FULL receipts, fusion calibration and R2_FULL test scores",
+      "paths": [
+        "runs/contriever_maxsim_chunk8_eval16_epoch8.tar.gz",
+        "runs/dnew_stage2_rrf_test_candidates",
+        "runs/dnew_stage2_rrf_test_top500_20261203",
+        "runs/dnew_e3_continuation_matched_R2_FULL",
+        "runs/r2full_k10_fusion_calibration_20261203",
+        "runs/dnew_e3_r2full_stage2_test",
+        "runs/dnew_e3_r2full_stage2_test_201_500"
+      ],
+      "sha256": "1d23bc073c6506dd5679d797ee8252d7b0eb55df23f2baa4ecdfc713aff3a66b",
+      "bytes": 222817303
+    },
+    "r2_full_checkpoint.tar.gz": {
+      "description": "R2_FULL epoch 1 ModernBERT checkpoint with its training receipts",
+      "prebuilt": "dist/r2_full_checkpoint.tar.gz",
+      "sha256": "5813c7abda49b27e8b4427ea53edf01e9b5e9d39dec1b4a062be7b773590aa0f",
+      "bytes": 555600454
+    },
+    "test_sources.tar.gz": {
+      "description": "Full-test Contriever rankings and LambdaMART/BM25 assets for rebuilding the Top-500 candidates",
+      "paths": [
+        "runs/contriever_hybrid_kaggle_test_source_20261203",
+        "runs/contriever_hybrid_kaggle_assets_20261117"
+      ],
+      "sha256": "287d72b5539488c7c3a95305258d335267b570368cadba4a4c7d39da40ad8a5c",
+      "bytes": 296771414
+    }
+  },
+  "models": {
+    "rescore": [
+      {
+        "id": "tomaarsen/reranker-msmarco-ModernBERT-base-lambdaloss",
+        "revision": "4590c949adf44d33abcc5e899f7771e1099db27c",
+        "cache_dir": "cache/huggingface/hub",
+        "files": [
+          "*.json",
+          "model.safetensors"
+        ]
+      }
+    ]
+  }
+}

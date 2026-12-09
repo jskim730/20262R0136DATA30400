@@ -8,8 +8,8 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"src"))
-from review_matching.preprocessing_pipeline import Preprocessor
-from review_matching.tokenizer_utils import load_tokenizer
+from review_matching.data.pipeline import Preprocessor
+from review_matching.data.tokenizer import load_tokenizer
 
 
 class RawPipelineTests(unittest.TestCase):

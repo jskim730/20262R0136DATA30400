@@ -6,8 +6,8 @@ import sys
 import unittest
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"src"))
-from review_matching.tokenizer_cleaning import UnkCleaner,unknown_stats
-from review_matching.tokenizer_utils import load_tokenizer,process_texts
+from review_matching.data.tokenizer import load_tokenizer, process_texts
+from review_matching.data.tokenizer_cleaning import UnkCleaner, unknown_stats
 
 
 class TokenizerCleaningTests(unittest.TestCase):

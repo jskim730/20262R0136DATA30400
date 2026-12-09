@@ -1,1 +1,1 @@
-"""Review matching utilities and encoder experiments; retrieval/training are pending."""
+"""Reproduction code for the DATA304 review-to-product matching submission."""

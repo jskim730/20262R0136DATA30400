@@ -11,4 +11,4 @@ because experiment configs use it to locate inputs.
 Copy small, reviewed summaries to `reports/experiments.csv`. Preserve required
 checkpoints and large input artifacts alongside the receipts. See the
 [R2_FULL replay guide](../docs/R2_FULL_재현.md) for the files needed to reproduce
-the Top-500 submission from saved scores.
+the Top-500 submission from saved scores; `python scripts/00_release.py download` fetches them.

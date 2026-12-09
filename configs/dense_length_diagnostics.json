@@ -1,8 +1,0 @@
-{
-  "encoder_run": "runs/encoder_20261103T083317Z_a925aef7",
-  "encoder_artifact_manifest": "runs/encoder_20261103T083317Z_a925aef7.local_import.json",
-  "retrieval_run": "runs/dense_four_20261104_full",
-  "retrieval_summary_sha256": "3b0cc0e744bb0cedc1b7fc8ca518c3de7c03a0385dcaf906b2d878e91c50e70d",
-  "tokenizer_dir": "tmp/e5_tokenizer_pinned",
-  "batch_size": 256
-}

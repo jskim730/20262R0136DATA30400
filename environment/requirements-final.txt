@@ -1,5 +1,0 @@
-# Verified with Python 3.12 and PyTorch 2.6.0+cpu.
-# Install the appropriate PyTorch build separately before these packages.
-numpy==2.5.4
-scipy==1.18.1
-transformers==4.57.1
