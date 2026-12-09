@@ -2,7 +2,7 @@
 # Full training pipeline in dependency order. Run IDs are the ones pinned in configs/.
 # GPU stages (marked) need CUDA; every stage resumes with --resume after an interruption.
 # Retrained checkpoints differ bit-wise from the archived ones (GPU non-determinism), so
-# downstream hash pins in configs/ must be updated to the new artifacts; see docs/R2_FULL_재현.md.
+# downstream hash pins in configs/ must be updated to the new artifacts; see docs/reproduction.md.
 set -euo pipefail
 cd "$(dirname -- "${BASH_SOURCE[0]}")/.."
 py="${PYTHON_BIN:-python}"
