@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # bash scripts/run_final.sh [replay|rescore|retrained] ...   stage 13 (R2_FULL CSV)
-# bash scripts/run_final.sh boundary ...                      stage 14 (boundary post-processing)
+# bash scripts/run_final.sh boundary ...                      stage 14 (Top-30 rescoring)
 set -euo pipefail
 project_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 if [[ "${1:-}" == boundary ]]; then

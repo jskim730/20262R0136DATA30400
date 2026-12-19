@@ -1,4 +1,4 @@
-"""Stage 3d: Top-10 boundary post-processing (QQ, same-leaf, era and review-metadata exchanges)."""
+"""Stage 3d: Top-30 rescoring with QQ, same-leaf, era and review-metadata evidence."""
 
 from pathlib import Path
 import sys

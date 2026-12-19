@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Rebuild the submission CSV.
 #
-#   bash scripts/run_all.sh            # quick (default): archived scores -> R2_FULL CSV -> boundary post-processing
+#   bash scripts/run_all.sh            # quick (default): archived scores -> R2_FULL CSV -> Top-30 rescoring
 #                                      #   -> the exact submitted CSV, CPU, minutes
 #   bash scripts/run_all.sh rescore    # rescore the test candidates with the released R2_FULL checkpoint, GPU
 #   bash scripts/run_all.sh full       # retrain every stage from the source data, several GPUs, days
 #
-# rescore and full end with the R2_FULL CSV (stage 13). The boundary post-processing (stage 14) reads
+# rescore and full end with the R2_FULL CSV (stage 13). The Top-30 rescoring (stage 14) reads
 # archived QQ and same-leaf scores that were computed on the archived R2_FULL scores, so it runs in
 # quick mode only.
 #

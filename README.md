@@ -4,7 +4,7 @@ Each query is a set of five reviews; the task is to return the ten most likely p
 
 | CSV | Kaggle public Recall@10 | SHA-256 |
 |---|---|---|
-| **Final submission**: R2_FULL CSV + Top-10 boundary post-processing (stage 14) | **0.87239** | `ae0bc318b50d03bbb5c4c4155b4bed24d1f1ae5f04cc9e1392df21157d36a431` |
+| **Final submission**: R2_FULL CSV + Top-30 rescoring (stage 14) | **0.87330** | `0e8e6243d4a7067775fb9557f168dca3579b0f9e5ec186188ca47e62c731f1ad` |
 | R2_FULL Top-500 → fusion → column normalization (stage 13) | 0.85768 | `fa1385f4b17493316381c48b5cabafdd11e3bc2ac291c47f6966a5524a513209` |
 
 ## Requirements
@@ -47,7 +47,7 @@ python scripts/13_final_submission.py replay --run-id final_r2full
 python scripts/14_boundary_postprocess.py --run-id final --student-id <student id>
 ```
 
-Output: `runs/<run id>/submission.csv` (and `<student id>_final.csv`), 10 distinct product IDs for each of the 19,858 test queries. Stage 13 stops unless its CSV matches `fa1385f4…`; stage 14 writes `summary.json` with the SHA-256 of each step and stops unless all match, the last one being `ae0bc318…`.
+Output: `runs/<run id>/submission.csv` (and `<student id>_final.csv`), 10 distinct product IDs for each of the 19,858 test queries. Stage 13 stops unless its CSV matches `fa1385f4…`; stage 14 writes `summary.json` and stops unless its CSV matches `0e8e6243…`.
 
 | Mode | Command | Does | Hardware |
 |---|---|---|---|
@@ -67,14 +67,13 @@ data/raw ─ 01 preprocess ─┬─ 02 BM25 ───────────�
                                                                                     │
           11 fusion calibration → 12 Top-500 test scoring → 13 fusion + column normalization → R2_FULL CSV
                                                                                     │
-          14 boundary post-processing (each step changes at most one Top-10 slot per query) → submission.csv
-             1. same-leaf / QQ / root-category decision with a product-era term
-             2. one CE-confirmed bare-product exchange with an updated column competition term
-             3. one reference-for-reference exchange from review metadata (votes, rating, verified, length)
-             4. one bare-for-bare exchange from seller-adjusted review-profile predictions
+          14 Top-30 rescoring → submission.csv
+             one listwise linear model over the Top-30 of the post-QQ score; features: post-QQ score (offset),
+             QQ bonus, same-leaf CE residual, product-era gap, review-metadata match (reference candidates),
+             seller-adjusted review-profile match (bare candidates), root-category share, reference flag, log rank
 ```
 
-Stage 14 inputs: the QQ plan (R2_FULL Top-500 fused scores and the Top-30 positions rescored by a query-to-reference ModernBERT reranker), its logits, paired logits of the original and an adapted R2 for bare Top-30 candidates, and the Contriever category head used to predict the root category of products without training reviews. All of them are numeric arrays pinned by SHA-256 in `configs/boundary_postprocess.json`.
+Stage 14 inputs: the QQ plan (R2_FULL Top-500 fused scores and the Top-30 positions rescored by a query-to-reference ModernBERT reranker), its logits, paired logits of the original and an adapted R2 for bare Top-30 candidates, and the Contriever category head used to predict the root category of products without training reviews. All of them are numeric arrays pinned by SHA-256 in `configs/boundary_postprocess.json`. The rescorer's nine weights, feature means and scales were fitted once on the development split (listwise softmax, ridge 0.001, fit half only) and are pinned in the same config, together with the label-free 5:5 → 3:2 scale of the review-metadata evidence; the development fitting is not part of this repository.
 
 `scripts/run_all.sh full` lists every command in dependency order. Each `scripts/NN_*.py` is a thin entry point to the shared code in `src/review_matching/`; paths resolve from the repository root. `DATA_DIR`, `RAW_DATA_DIR` and `RUNS_DIR` override the default locations.
 

@@ -6,9 +6,10 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from review_matching.postprocess.boundary import BoundaryPairs, ballot, decide, select_exchange
-from review_matching.postprocess.metadata_exchange import Pool, best_exchange, calibration_scale
-from review_matching.postprocess.test_scores import Snapshot, category_prior, center, snapshot
+from review_matching.postprocess.boundary import selected_items
+from review_matching.postprocess.test_scores import category_prior, center, snapshot
+from review_matching.postprocess.unified_rescorer import (FEATURES, Rescorer, Signals, candidate_columns, centered,
+                                                          feature_tensor, top_ten)
 
 
 class BoundaryTest(unittest.TestCase):
@@ -28,50 +29,34 @@ class BoundaryTest(unittest.TestCase):
         result = snapshot(order, top)
         np.testing.assert_array_equal(result.order, [[0, 1, 2, 3, 4, 5, 6, 7, 8, 11, 9, 10]])
 
-    def test_ballot_reports_unique_majority(self):
-        mode, share, unique = ballot(np.array([[1]*9 + [0], [0]*5 + [1]*5]), 2)
-        np.testing.assert_array_equal(mode[:1], [1])
-        np.testing.assert_allclose(share, [.9, .5])
-        np.testing.assert_array_equal(unique, [True, False])
+    def test_centered_only_over_visible(self):
+        visible = np.array([[True, True, True, False]])
+        np.testing.assert_allclose(centered(np.array([[1., 2., 3., 10.]]), visible), [[-1., 0., 1., 0.]])
 
-    def test_decide_prefers_larger_qq_margin_then_root(self):
-        state = Snapshot(np.arange(12)[None].repeat(3, 0), None)
-        original = state.order[:, :10]
-        leaf_top, qq_top, root = (original.copy() for _ in range(3))
-        leaf_top[:, 9], qq_top[:, 0], root[:, 5] = 10, 11, 10
-        result = decide(state, (leaf_top, np.array([1., 2., -1.])), root, (qq_top, np.array([.5, 3., -1.])))
-        np.testing.assert_array_equal(result[:, 9], [10, 9, 9])
-        np.testing.assert_array_equal(result[:, 0], [0, 11, 0])
-        np.testing.assert_array_equal(result[:, 5], [5, 5, 10])
-
-    def test_select_exchange_never_touches_rank_ten_or_references(self):
+    def test_features_mask_reference_and_profile_evidence(self):
         rng = np.random.default_rng(0)
-        q, tail = 50, 20
-        order = np.tile(np.arange(30), (q, 1))
-        reference = rng.random((q, 30)) < .3
-        allowed = ~reference[:, :10, None] & ~reference[:, None, 10:]
-        pairs = BoundaryPairs(order, reference, np.ones((q, 30), bool), allowed,
-                              np.ones((q, 10, tail), bool), rng.normal(size=(q, 10, tail)), None)
-        current = order[:, :10].copy()
-        result = select_exchange(current, pairs)
-        changed = result != current
-        self.assertTrue((changed.sum(1) <= 1).all())
-        self.assertFalse(changed[:, 9].any() or (changed & reference[:, :10]).any())
+        q, n = 20, 40
+        linked = rng.random((q, n)) < .4
+        signals = Signals(rng.normal(size=(q, n)), np.where(linked, rng.random((q, n)), 0.), rng.normal(size=(q, n)),
+                          3*rng.random((q, n)), linked, rng.integers(-1, 4, size=(q, n)))
+        columns = candidate_columns(signals.base, 30)
+        x = feature_tensor(signals, columns, rng.normal(size=columns.shape), rng.normal(size=columns.shape))
+        on = np.take_along_axis(linked, columns, 1)
+        self.assertEqual(x.shape, (q, 30, len(FEATURES)))
+        self.assertTrue((x[..., FEATURES.index("reference_metadata")][~on] == 0).all())
+        self.assertTrue((x[..., FEATURES.index("bare_profile")][on] == 0).all())
+        self.assertTrue((np.diff(x[..., 0], axis=1) <= 0).all())
 
-    def test_best_exchange_takes_the_largest_positive_margin(self):
-        columns = np.arange(13)[None]
-        candidates = Pool(columns, np.zeros((1, 13), int), np.zeros((1, 10, 3)))
-        evidence = np.zeros((1, 13))
-        evidence[0, 3], evidence[0, 11] = -1., 2.
-        allowed = np.ones((1, 10, 3), bool)
-        np.testing.assert_array_equal(best_exchange(candidates, evidence, 1., allowed)[0, 3], 11)
-        np.testing.assert_array_equal(best_exchange(candidates, evidence, 0., allowed), columns[:, :10])
-
-    def test_calibration_scale_recovers_a_linear_scale(self):
+    def test_zero_weight_offset_rescorer_keeps_base_order(self):
         rng = np.random.default_rng(1)
-        full = rng.normal(size=(40, 8))
-        visible = rng.random((40, 8)) < .7
-        self.assertAlmostEqual(calibration_scale(full, .25*full + 3., visible), .25)
+        x = rng.normal(size=(5, 30, len(FEATURES)))
+        x[..., 0] = -np.sort(-rng.normal(size=(5, 30)), axis=1)
+        columns = np.tile(np.arange(30), (5, 1))
+        model = Rescorer(np.zeros(len(FEATURES)), np.ones(len(FEATURES)), np.zeros(len(FEATURES)), True)
+        top = top_ten(columns, model.score(x))
+        np.testing.assert_array_equal(top, columns[:, :10])
+        items = np.arange(5*30).reshape(5, 30)
+        np.testing.assert_array_equal(selected_items(items, top), items[:, :10])
 
 
 if __name__ == "__main__":
