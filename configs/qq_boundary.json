@@ -1,0 +1,30 @@
+{
+  "development": "runs/qq_development_eval",
+  "qq_fusion": "runs/qq_graph_probe_20261215/weights.json",
+  "r2_run": "runs/dnew_e3_continuation_matched_R2",
+  "mining_pool": "runs/dnew_step1_train_e3_20261128_gpu12",
+  "qq_config": "configs/query_label_propagation.json",
+  "seed": 42,
+  "review_split_epoch": 3,
+  "candidate_depth": 500,
+  "qq_depth": 30,
+  "boundary_negative_ranks": [8, 10],
+  "boundary_gold_ranks": [11, 30],
+  "negative_replacements": 2,
+  "training": {
+    "effective_batch_queries": 16,
+    "learning_rate": 0.000005,
+    "weight_decay": 0.01,
+    "warmup_fraction": 0.05,
+    "precision": "float16",
+    "gradient_checkpointing": true,
+    "checkpoint_every": 100
+  },
+  "inference": {
+    "r2_precision": "float16",
+    "qq_precision": "float16",
+    "batch_size": 16,
+    "max_batch_tokens": 8192,
+    "block_size": 1024
+  }
+}

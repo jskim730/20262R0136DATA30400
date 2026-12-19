@@ -1,0 +1,22 @@
+{
+  "split_config": "configs/contriever_maxsim_server.json",
+  "model_config": "configs/reranker_zero_shot.json",
+  "tfidf_config": "configs/review_memory.json",
+  "seed": 42,
+  "mining_block": 128,
+  "training": {
+    "epochs": 2,
+    "group_size": 8,
+    "microbatch_queries": 1,
+    "pair_forward_batch_size": 4,
+    "effective_batch_queries": 16,
+    "learning_rate": 0.00001,
+    "weight_decay": 0.01,
+    "warmup_fraction": 0.05,
+    "precision": "float16",
+    "gradient_checkpointing": true,
+    "checkpoint_every": 50,
+    "log_every": 10
+  },
+  "smoke": {"groups": 4, "max_length": 128, "effective_batch_queries": 2}
+}
