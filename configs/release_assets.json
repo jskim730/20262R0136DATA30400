@@ -62,7 +62,6 @@
     },
     "postprocess_inputs.tar.gz": {
       "description": "QQ plan and logits, same-leaf scores and category head read by the boundary post-processing",
-      "tag": "reproduction-v2",
       "paths": [
         "runs/postprocess_inputs_20261219"
       ],

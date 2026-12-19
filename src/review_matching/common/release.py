@@ -99,10 +99,9 @@ def download(level, source_dir=None, keep=False, force=False):
     names = manifest["levels"][level]
     cache = PROJECT_ROOT / "cache" / "release"
     cache.mkdir(parents=True, exist_ok=True)
+    base = f"https://github.com/{manifest['repository']}/releases/download/{manifest['tag']}"
     for name in names:
         spec = manifest["assets"][name]
-        # A bundle added after the first release names its own release tag.
-        base = f"https://github.com/{manifest['repository']}/releases/download/{spec.get('tag', manifest['tag'])}"
         if not spec.get("sha256"):
             raise ValueError(f"{name} has no recorded checksum; build the release first")
         # The marker records which bundle version was extracted; every stage re-verifies the files it reads.

@@ -21,15 +21,15 @@ python -m pip install -r environment/requirements.txt
 
 ## Inputs
 
-Data, intermediate artifacts and the trained checkpoint are attached to the GitHub Releases [`reproduction-v1`](https://github.com/jskim730/20262R0136DATA30400/releases/tag/reproduction-v1) and [`reproduction-v2`](https://github.com/jskim730/20262R0136DATA30400/releases/tag/reproduction-v2). `scripts/00_release.py download <level>` fetches only the bundles a level needs, checks each against `configs/release_assets.json`, and extracts it into `data/` and `runs/`. Every stage re-verifies the four `data/raw/` files against `data/source_manifest.json` before it starts.
+Data, intermediate artifacts and the trained checkpoint are attached to the GitHub Release [`reproduction-v1`](https://github.com/jskim730/20262R0136DATA30400/releases/tag/reproduction-v1). `scripts/00_release.py download <level>` fetches only the bundles a level needs, checks each against `configs/release_assets.json`, and extracts it into `data/` and `runs/`. Every stage re-verifies the four `data/raw/` files against `data/source_manifest.json` before it starts.
 
-| Bundle | Release | Contents | Needed for |
-|---|---|---|---|
-| `data.tar.gz` | v1 | `data/raw/` source files and `data/processed/` | all levels |
-| `replay_inputs.tar.gz` | v1 | Stage 1 archive, Top-200/500 test candidates, training receipts, fusion calibration, R2_FULL test scores | quick, rescore |
-| `postprocess_inputs.tar.gz` | v2 | QQ plan and logits, same-leaf scores, category head (stage 14 inputs) | quick |
-| `r2_full_checkpoint.tar.gz` | v1 | R2_FULL ModernBERT checkpoint | rescore |
-| `test_sources.tar.gz` | v1 | full-test Contriever rankings, LambdaMART and BM25 assets | rescore |
+| Bundle | Contents | Needed for |
+|---|---|---|
+| `data.tar.gz` | `data/raw/` source files and `data/processed/` | all levels |
+| `replay_inputs.tar.gz` | Stage 1 archive, Top-200/500 test candidates, training receipts, fusion calibration, R2_FULL test scores | quick, rescore |
+| `postprocess_inputs.tar.gz` | QQ plan and logits, same-leaf scores, category head (stage 14 inputs) | quick |
+| `r2_full_checkpoint.tar.gz` | R2_FULL ModernBERT checkpoint | rescore |
+| `test_sources.tar.gz` | full-test Contriever rankings, LambdaMART and BM25 assets | rescore |
 
 Pretrained models are downloaded from the Hugging Face Hub at pinned revisions: `facebook/contriever-msmarco` (`abe8c149…`) and `tomaarsen/reranker-msmarco-ModernBERT-base-lambdaloss` (`4590c949…`).
 
