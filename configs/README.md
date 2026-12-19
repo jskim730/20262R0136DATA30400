@@ -14,6 +14,7 @@ The pipeline reads these files. Keep them byte-identical: several run receipts r
 | 2 ModernBERT B0 | `modernbert_finetune.json`, `reranker_zero_shot.json`, `modernbert_overlap_probe.json` |
 | 2 D_new and scoring | `modernbert_document_expansion.json`, `review_memory.json` |
 | 2 R2 / R2_FULL | `dnew_continuation.json`, `dnew_continuation_full.json` |
-| 3 Final submission | `final_submission.json` |
+| 3 R2_FULL submission | `final_submission.json` |
+| 3 Boundary post-processing | `boundary_postprocess.json` |
 
 Keys ending in `_sha256` pin the artifacts a stage reads. After retraining a GPU stage, `scripts/repin.py <stage>` replaces them with the new artifacts' hashes.

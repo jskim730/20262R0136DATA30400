@@ -1,13 +1,19 @@
 #!/usr/bin/env bash
-# Rebuild the submission CSV (R2_FULL Top-500 -> fusion -> column normalization -> Top-10).
+# Rebuild the submission CSV.
 #
-#   bash scripts/run_all.sh            # quick (default): archived scores -> the exact submitted CSV, CPU, minutes
+#   bash scripts/run_all.sh            # quick (default): archived scores -> R2_FULL CSV -> boundary post-processing
+#                                      #   -> the exact submitted CSV, CPU, minutes
 #   bash scripts/run_all.sh rescore    # rescore the test candidates with the released R2_FULL checkpoint, GPU
 #   bash scripts/run_all.sh full       # retrain every stage from the source data, several GPUs, days
 #
+# rescore and full end with the R2_FULL CSV (stage 13). The boundary post-processing (stage 14) reads
+# archived QQ and same-leaf scores that were computed on the archived R2_FULL scores, so it runs in
+# quick mode only.
+#
 # Environment variables:
 #   STUDENT_ID   also write <STUDENT_ID>_final.csv next to submission.csv (the Kaggle file name)
-#   RUN_ID       output folder under runs/ (default final_<mode>_<timestamp>)
+#   RUN_ID       output folder under runs/ (default final_<mode>_<timestamp>; quick writes the
+#                R2_FULL CSV to <RUN_ID>_r2full)
 #   SCORE_GPUS   visible CUDA indices for ModernBERT scoring, e.g. "0 1" (default "0")
 #   PYTHON_BIN   Python interpreter (default python)
 #
@@ -28,7 +34,8 @@ if [[ -n "${STUDENT_ID:-}" ]]; then final_args+=(--student-id "$STUDENT_ID"); fi
 case "$mode" in
   quick)
     "$py" scripts/00_release.py download replay
-    "$py" scripts/13_final_submission.py replay "${final_args[@]}"
+    "$py" scripts/13_final_submission.py replay --run-id "${run_id}_r2full"
+    "$py" scripts/14_boundary_postprocess.py "${final_args[@]}"
     exit 0 ;;
   rescore)
     "$py" scripts/00_release.py download rescore

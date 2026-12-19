@@ -1,0 +1,72 @@
+{
+  "r2full_submission_sha256": "fa1385f4b17493316381c48b5cabafdd11e3bc2ac291c47f6966a5524a513209",
+  "qq_plan": "runs/postprocess_inputs_20261219/qq",
+  "qq_plan_sha256": {
+    "plan.json": "bab2a81c0d1e6c3a16234e952e95e4b4abe8dbbec7e17547a6e259be44a1acd7",
+    "plan.npz": "7689ebcfdb3875f96dd405677ed09772ef1969d0994085d33107abb98f3e8b7f",
+    "ids.npz": "54f94084565bade67b7140d4963f22fd7cecf6d6c93e7241b59cb1583210a000"
+  },
+  "qq_logits_sha256": "77b64cb5e6c12768da73b3ef5603af6fc0f9b65f1a507f6723a9dc82039b84a4",
+  "qq_fusion": "runs/postprocess_inputs_20261219/qq/fusion.json",
+  "same_leaf_scores": "runs/postprocess_inputs_20261219/same_leaf_scores.zip",
+  "same_leaf_scores_sha256": "c7814112cca4c4d8c80021e00980437e3fa8b643b69f7a090c24eff31e27d9e8",
+  "calibration_run": "runs/r2full_k10_fusion_calibration_20261203",
+  "calibration_sha256": "776074f47ebddf40168bd6a54eb79ca6cc605cbb2500829dd7738db47feb2147",
+  "category_head": "runs/postprocess_inputs_20261219/category_head",
+  "category_head_sha256": {
+    "heads.pt": "bba8c3557a3f9b3fc2b183820b56592051cc31df80ae2b5a8290a6b1a3dd5785",
+    "product_features.npz": "07da34bc06adb3b11056821cfe65c4f19e8d4b7944aad3f2b3ecb30b77f7e61c"
+  },
+  "category_head_settings": "configs/contriever_maxsim_server.json",
+  "category_prior": {
+    "reference_size": 40,
+    "groups": {"large": [190], "small": [20, 35]},
+    "weights": {"large": 1.0, "small": 0.5}
+  },
+  "qq_bonus_weight": 1.5,
+  "boundary_depth": 30,
+  "boundary": {
+    "root_vote_share": 0.9,
+    "root_first_slot": 7,
+    "locked_leaf_strength": 4.0,
+    "leaf_strength": 3.0,
+    "era_weight": 0.3
+  },
+  "era": {
+    "fields": ["title", "title", "store", "features", "description"],
+    "min_df": 3,
+    "max_df": 0.5,
+    "ridge": 1.0,
+    "folds": 4,
+    "seed": 42
+  },
+  "review_order_seed": 42,
+  "reference_exchange": {
+    "seed": 42,
+    "train_rotations": 3,
+    "negative_count": 5,
+    "ridge": 0.01,
+    "helpful_bandwidth": 0.5,
+    "length_bandwidth": 0.7,
+    "categorical_prior_mass": 2.0,
+    "depth": 50,
+    "strength": 0.5,
+    "calibration_rotations": 5,
+    "chunk_pairs": 32768
+  },
+  "profile_exchange": {
+    "seed": 42,
+    "profile_depth": 30,
+    "profile_strength": 0.25,
+    "profile_ridge": 1.0,
+    "profile_solver_tolerance": 0.001,
+    "profile_folds": 4,
+    "store_shrinkage": 5.0,
+    "profile_degrees_of_freedom": 8.0
+  },
+  "expected_sha256": {
+    "step2": "dd190b6cddc70e877b82ce694943954bb99d2f948f2f98545b8dddace7e7dad1",
+    "step3": "ebbf55132d6036aab7aca0ddda70b4883ecf9ebfcea49456c8ae67154c75ccce",
+    "submission": "ae0bc318b50d03bbb5c4c4155b4bed24d1f1ae5f04cc9e1392df21157d36a431"
+  }
+}
