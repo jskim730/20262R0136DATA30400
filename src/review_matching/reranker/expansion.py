@@ -16,12 +16,15 @@ from .expansion_evaluation import read_scores
 from .expansion_inputs import audit_review_boundary, ExpansionPairs, PairEncoder
 from .expansion_scoring import cohort, score_all, subset, train_cohort, write_train_negatives
 from .modernbert import model_settings, tokenizer_files
-from .training import amp, calibrate_microbatch, load_model, train_model
+from .training import amp, calibrate_microbatch, last_epoch, load_model, train_model
 from ..retrieval.stage2_rrf import (load_policy, save_five_review_candidates, save_stage1_dev_candidates,
                                     save_test_candidates)
 
 
 ARM = "D_new"
+# Training arms: (dated attachments on, loss). C_new is D_new's no-attachment control and C_new_bce
+# changes only its loss; both keep D_new's initialization, data, groups, seed and LR schedule.
+ARMS = {"D_new": (True, "listwise_ce"), "C_new": (False, "listwise_ce"), "C_new_bce": (False, "bce")}
 
 
 def config_at(path):
@@ -42,10 +45,17 @@ def config_at(path):
 
 
 def train(cfg, args, retrieval, output, runtime):
-    """Train D_new: the public ModernBERT reranker with dated training-review attachments."""
+    """Train D_new (dated training-review attachments) or a no-attachment control arm."""
     base = cfg["base"]
+    expand, loss = ARMS[args.arm]
     settings = deepcopy(base["training"])
     settings.update(cfg["main"])
+    # Keys are added only when they differ from D_new's, so archived D_new receipts stay identical.
+    if loss != "listwise_ce":
+        settings["loss"] = loss
+    if args.stop_after_epoch:
+        settings["stop_after_epoch"] = args.stop_after_epoch
+        last_epoch(settings)
     if args.smoke:
         settings["epochs"], settings["effective_batch_queries"] = 1, 2
         settings["microbatch_queries"] = 1
@@ -65,8 +75,8 @@ def train(cfg, args, retrieval, output, runtime):
     model, tokenizer = load_model(spec, cache, device, args.offline, settings["gradient_checkpointing"])
     probabilities = cfg["query_review_probabilities"]
     encoder = PairEncoder(tokenizer, retrieval.data.train, retrieval.data.catalog, retrieval.stage1["product_fields"],
-                          retrieval.data.train, spec["max_length"], cfg["reference_token_limit"], True)
-    pairs = ExpansionPairs(retrieval, train_rows, negatives, encoder, probabilities, True)
+                          retrieval.data.train, spec["max_length"], cfg["reference_token_limit"], expand)
+    pairs = ExpansionPairs(retrieval, train_rows, negatives, encoder, probabilities, expand)
     calibration = None
     options = None
     if args.auto_microbatch:
@@ -76,11 +86,11 @@ def train(cfg, args, retrieval, output, runtime):
         else:
             calibration = calibrate_microbatch(model, pairs, settings, options, base["seed"], device)
             settings["microbatch_queries"] = calibration["microbatch_queries"]
-    receipt = {"mode": "train", "arm": ARM, "smoke": args.smoke, "model": spec, "training": settings,
+    receipt = {"mode": "train", "arm": args.arm, "smoke": args.smoke, "model": spec, "training": settings,
                "seed": base["seed"], "runtime": runtime, "mining_sha256": mining_sha,
                "queries": train_rows.tolist(), "retrieval": retrieval.identity,
                "initialization": {"model_revision": spec["revision"]},
-               "dates": True, "attach": True, "review_limit": cfg["reference_token_limit"],
+               "dates": expand, "attach": expand, "review_limit": cfg["reference_token_limit"],
                "probabilities": probabilities, "tokenizer_sha256": tokenizer_files(tokenizer), "audit": audit,
                "config_sha256": cfg["sha256"], "code_sha256": cfg["code_sha256"], "auto_microbatch": options}
     run_folder(output, receipt, args.resume)
@@ -90,7 +100,7 @@ def train(cfg, args, retrieval, output, runtime):
         train_model(model, pairs, settings, base["seed"], device, output, fingerprint(receipt), args.resume)
     else:
         result = read_json(output/"summary.json")
-        if result["identity"] != fingerprint(receipt) or len(result["epochs"]) != settings["epochs"]:
+        if result["identity"] != fingerprint(receipt) or len(result["epochs"]) != last_epoch(settings):
             raise ValueError("Completed run differs from execution receipt")
         check_hashes(output, {row["file"]: row["sha256"] for row in result["epochs"]})
 
@@ -167,11 +177,17 @@ def main():
     parser.add_argument("--stage2-probe-run", help="Stage 2 RRF dev probe run (score-overlap-probes)")
     parser.add_argument("--stage2-five-run", help="Five-review dev snapshot from prepare-stage2-five")
     parser.add_argument("--stage2-test-run", help="Test candidate snapshot from prepare-stage2-test")
+    parser.add_argument("--test-query-subset",
+                        help="npz with sorted query_rows: score only these test queries (canary scoring)")
     parser.add_argument("--test-source-run", help="Completed Contriever hybrid test run with all search caches")
     parser.add_argument("--run-id", required=True)
     parser.add_argument("--train-run")
     parser.add_argument("--mining-run")
     parser.add_argument("--epoch", type=int)
+    parser.add_argument("--arm", choices=tuple(ARMS), default=ARM,
+                        help="Training arm: D_new, its no-attachment control C_new, or C_new with pointwise BCE")
+    parser.add_argument("--stop-after-epoch", type=int,
+                        help="Stop training after this epoch; the LR schedule still spans the configured epochs")
     parser.add_argument("--kind", choices=("probe", "five", "test", "train"), default="probe")
     parser.add_argument("--half", choices=("fit", "assessment", "all"), default="all")
     parser.add_argument("--device", default="cpu")
@@ -200,9 +216,12 @@ def main():
         parser.error("Stage 2 test candidates are for test scoring")
     if args.test_source_run and args.mode != "prepare-stage2-test":
         parser.error("--test-source-run is for prepare-stage2-test")
-    if any(value is not None and value < 1 for value in (args.epoch, args.batch_size, args.cpu_threads,
+    if any(value is not None and value < 1 for value in (args.epoch, args.stop_after_epoch, args.batch_size,
+                                                         args.cpu_threads,
                                                          args.microbatch_queries, args.calibration_updates)):
         parser.error("Epochs, batch sizes and threads must be positive")
+    if (args.arm != ARM or args.stop_after_epoch) and args.mode != "train":
+        parser.error("--arm and --stop-after-epoch are training options")
     if args.half != "all" and args.kind != "probe":
         parser.error("Only probes have fit and assessment halves")
     if args.kind == "train" and (args.mode != "score" or args.precision not in (None, "float32")):
@@ -230,6 +249,10 @@ def main():
         cfg["stage2_probe_run"], cfg["stage2_five_run"] = args.stage2_probe_run, args.stage2_five_run
     if args.stage2_test_run:
         cfg["stage2_test_run"] = args.stage2_test_run
+    if args.test_query_subset:
+        if not (args.mode == "score" and args.kind == "test" and args.stage2_test_run):
+            parser.error("--test-query-subset is for score --kind test with --stage2-test-run")
+        cfg["test_query_subset"] = args.test_query_subset
     runtime = {"torch": str(torch.__version__), "transformers": transformers.__version__, "device": str(device),
                "device_name": torch.cuda.get_device_name(device) if device.type == "cuda" else "CPU",
                "cuda": torch.version.cuda, "threads": args.cpu_threads,

@@ -20,7 +20,13 @@ def review_bundles(item_id, seed):
     return ((a, b), (c, d), (e, a))
 
 
-def training_group(negatives, gold, query, epoch, seed, settings, bank, probabilities, attach):
+def training_group(negatives, gold, query, epoch, seed, settings, bank, probabilities, attach, bundles_for=None):
+    """One shuffled training group: (items, gold position, query review indices, references, attachable count).
+
+    `bundles_for(item)` (overlap-aware arm A1): when the query keeps all five reviews (k = 5), each
+    attachable negative carries one of its three seeded 2-review test bundles; the gold stays bare
+    because its product has no other reviews. Without it, k = 5 groups have no attachments (R2).
+    """
     rng = np.random.default_rng(np.random.SeedSequence([seed, epoch, int(query)]))
     sampled = [gold]
     # Same buckets, deep fallback and random draws as modernbert_training.sample_group.
@@ -44,6 +50,11 @@ def training_group(negatives, gold, query, epoch, seed, settings, bank, probabil
         for i, item in enumerate(rows[1:], 1):
             if eligible[i - 1]:
                 references[i] = tuple(stream(seed, epoch, query, 4, item).permutation(5)[:5-k])
+    elif attach and bundles_for is not None:
+        for i, item in enumerate(rows[1:], 1):
+            if eligible[i - 1]:
+                bundles = bundles_for(int(item))
+                references[i] = tuple(bundles[int(stream(seed, epoch, query, 5, item).integers(len(bundles)))])
     perm = rng.permutation(len(rows))
     return rows[perm], int(np.flatnonzero(perm == 0).item()), tuple(order[:k]), [
         references[i] for i in perm

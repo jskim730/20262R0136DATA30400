@@ -1,9 +1,10 @@
-"""Training groups for the R2 / R2_FULL continuation of D_new."""
+"""Training groups for the R2 / R2_FULL continuation of D_new and the overlap-aware arms (A0-A3)."""
 
 import numpy as np
 import torch
 
 from .expansion_inputs import record_profile, stream, training_group
+from .overlap_loss import OverlapAuxiliary
 
 
 def remine(negatives, hard, query, epoch, seed, settings):
@@ -32,7 +33,7 @@ class ContinuationPairs:
     """R2 groups: D_new's own top wrong answers replace the first RRF negative bucket."""
 
     def __init__(self, retrieval, train_rows, negatives, encoder, probabilities, hard, *,
-                 pad_to_limit=False, reference_rows=None, active=None):
+                 pad_to_limit=False, reference_rows=None, active=None, bundles_for=None, overlap=None):
         self.train_rows, self.negatives, self.hard = train_rows, negatives, hard
         self.train = np.arange(len(train_rows)) if active is None else active
         self.gold = retrieval.gold[train_rows]
@@ -42,13 +43,20 @@ class ContinuationPairs:
         owners = retrieval.train if reference_rows is None else np.asarray(reference_rows)
         self.bank[retrieval.gold[owners]] = owners
         self.encoder, self.probabilities, self.pad_to_limit = encoder, probabilities, pad_to_limit
+        # A1/A3: k = 5 groups attach one seeded test bundle to attachable negatives.
+        self.bundles_for = bundles_for
+        # A2/A3: Δ auxiliary loss ({"weight": λ, "top_negatives": n}); None keeps the R2 objective.
+        self.auxiliary_loss = (OverlapAuxiliary(self, overlap["weight"], overlap["top_negatives"])
+                               if overlap else None)
+        self.last_specs = []
 
     def row(self, pos, settings, epoch, seed):
         query, rows = int(self.train_rows[pos]), self.negatives[pos]
         # Dev rows come from a Top-200 snapshot with the own gold removed and -1 padding at the end.
         rows = remine(rows[rows >= 0], self.hard[pos], query, epoch, seed, settings)
         items, target, chosen, refs, m = training_group(
-            rows, self.gold[pos], query, epoch, seed, settings, self.bank, self.probabilities, True)
+            rows, self.gold[pos], query, epoch, seed, settings, self.bank, self.probabilities, True,
+            self.bundles_for)
         specs = []
         for j, (item, ref) in enumerate(zip(items, refs, strict=True)):
             owner = int(self.bank[item]) if ref else -1
@@ -71,7 +79,7 @@ class ContinuationPairs:
             clipped[int(not gold)] += any(original > kept for original, kept, _ in segments)
             profiles.append(("positive" if gold else "negative", len(specs[i][-1]), segments))
             encoded.append(tokens)
-        self.last_profiles, self.last_groups = profiles, groups
+        self.last_profiles, self.last_groups, self.last_specs = profiles, groups, specs
         pad_to_limit |= self.pad_to_limit
         batch = self.encoder.tokenizer.pad(encoded, padding="max_length" if pad_to_limit else True,
                                            max_length=self.encoder.length if pad_to_limit else None,

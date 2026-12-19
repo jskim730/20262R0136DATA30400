@@ -69,10 +69,11 @@ def rank_fusion_strengths(items, scores, size, fusion_t, strengths):
 
 
 def full_checkpoint(train_run, options):
-    """Return the epoch-1 SHA of a completed, non-smoke R2_FULL training run."""
+    """Return the epoch-1 SHA of a completed, non-smoke full-data training run (R2_FULL unless the
+    options name another full arm, e.g. A3_FULL)."""
     folder = resolve(train_run)
     receipt, summary = (read_json(folder / name) for name in ("execution.json", "summary.json"))
-    if (receipt["arm"] != "R2_FULL" or receipt["smoke"] or summary["identity"] != fingerprint(receipt)
+    if (receipt["arm"] != options.get("full_arm", "R2_FULL") or receipt["smoke"] or summary["identity"] != fingerprint(receipt)
             or receipt["plan"]["groups"] != options["queries"] or summary["steps"] != options["updates"]
             or receipt["reference_bank"] != "train_and_dev" or len(summary["epochs"]) != 1):
         raise ValueError("Pass the completed full-data training run")
@@ -82,13 +83,15 @@ def full_checkpoint(train_run, options):
 def calibrate(cfg, retrieval, options, fit_scores, assessment_scores):
     """Logistic fusion on the 45% overlap view of all 2,000 dev probes; temperatures on the fit half."""
     dev = dataset(cfg, retrieval, "probe", "all", False)
+    if not options.get("proxy_dev_checkpoint_sha256"):
+        raise ValueError("Register the proxy checkpoint SHA-256 (the 18k arm's epoch 1) before calibrating")
     parts, receipts, hashes = [], [], []
     for half, path in (("fit", fit_scores), ("assessment", assessment_scores)):
         cohort = dataset(cfg, retrieval, "probe", half, False)
         values, receipt, summary = read_scores(path, cfg, cohort, "probe", half, retrieval)
         if (receipt["arm"] != options["proxy_dev_arm"] or receipt["epoch"] != 1
                 or receipt["checkpoint_sha256"] != options["proxy_dev_checkpoint_sha256"]):
-            raise ValueError("Proxy dev scores must come from the registered R2 checkpoint")
+            raise ValueError(f"Proxy dev scores must come from the registered {options['proxy_dev_arm']} checkpoint")
         parts.append(values)
         receipts.append(receipt)
         hashes.append(summary["artifact_sha256"]["scores.npz"])

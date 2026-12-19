@@ -77,10 +77,22 @@ def stage2_test_cohort(cfg, retrieval, smoke):
                 or saved["catalog_ids"].tolist() != retrieval.data.catalog_ids
                 or not valid_rows(rows, summary["queries"], summary["depth"], len(retrieval.data.catalog))):
             raise ValueError("Stage 2 test candidates differ from the pinned query or catalog order")
-    if smoke:
-        rows = rows[:24, :cfg["smoke_depth"]]
     source = fingerprint([summary["stage2_rrf"], summary["artifact_sha256"][path.name], smoke])
-    return Cohort(np.arange(len(rows)), rows, None, source, {}, np.zeros(len(rows), bool))
+    indices = np.arange(len(rows))
+    if cfg.get("test_query_subset"):
+        # A fixed subset of test queries (e.g. the overlap-aware canaries); the subset file's hash
+        # enters the source, so scores of different subsets never mix.
+        subset_path = resolve(cfg["test_query_subset"])
+        with np.load(subset_path, allow_pickle=False) as saved:
+            keep = np.asarray(saved["query_rows"])
+        if (keep.ndim != 1 or not len(keep) or (np.diff(keep) <= 0).any() or keep[0] < 0
+                or keep[-1] >= len(rows)):
+            raise ValueError("The test query subset must hold sorted, unique, valid query rows")
+        indices, rows = keep, rows[keep]
+        source = fingerprint([source, file_sha256(subset_path)])
+    if smoke:
+        indices, rows = indices[:24], rows[:24, :cfg["smoke_depth"]]
+    return Cohort(indices, rows, None, source, {}, np.zeros(len(rows), bool))
 
 
 def cohort(cfg, retrieval, kind, smoke):

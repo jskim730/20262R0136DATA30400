@@ -33,9 +33,9 @@ def score_block(model, tokenizer, queries, documents, max_length, batch_size, de
     return scores
 
 
-def load_reranker(snapshot, dtype, device):
+def load_reranker(snapshot, dtype, device, **model_options):
     model = AutoModelForSequenceClassification.from_pretrained(
-        snapshot, local_files_only=True, dtype=dtype)
+        snapshot, local_files_only=True, dtype=dtype, **model_options)
     if (model.config.model_type == "modernbert" and device.type == "cuda"
             and torch.cuda.get_device_capability(device)[0] < 7):
         # ModernBERT can select Triton even when the CUDA device predates Volta.
