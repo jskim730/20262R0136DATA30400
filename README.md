@@ -1,6 +1,6 @@
 # DATA304 Final Project — Review-to-Product Matching
 
-Each query is a set of five reviews; the task is to return the ten most likely products from a 50,000-item catalog (Recall@10). This repository holds only what is needed to rebuild the submission CSV from the same inputs.
+Each query is a set of five reviews; the task is to return the ten most likely products from a 50,000-item catalog (Recall@10). This repository holds the code that trains every stage and the commands that rebuild the submission CSV from the same inputs.
 
 | CSV | Kaggle public Recall@10 | SHA-256 |
 |---|---|---|
@@ -31,7 +31,7 @@ Data, intermediate artifacts and the trained checkpoint are attached to the GitH
 | `r2_full_checkpoint.tar.gz` | R2_FULL ModernBERT checkpoint | rescore |
 | `test_sources.tar.gz` | full-test Contriever rankings, LambdaMART and BM25 assets | rescore |
 
-Pretrained models are downloaded from the Hugging Face Hub at pinned revisions: `facebook/contriever-msmarco` (`abe8c149…`) and `tomaarsen/reranker-msmarco-ModernBERT-base-lambdaloss` (`4590c949…`).
+Pretrained models are downloaded from the Hugging Face Hub at pinned revisions: `facebook/contriever-msmarco` (`abe8c149…`) and `tomaarsen/reranker-msmarco-ModernBERT-base-lambdaloss` (`4590c949…`). Preprocessing (stage 01) loads only the tokenizer vocabulary of `intfloat/e5-base-v2` to find unknown-token positions; no E5 model weights are used.
 
 ## Reproduce
 
@@ -97,11 +97,12 @@ data/                 source_manifest.json; raw and processed data come from the
 environment/          dependency pins
 runs/                 run artifacts (not in Git)
 scripts/              00_release.py … 17_same_leaf_r2.py, qq_top30_*.py, repin.py, run_all.sh, run_final.sh
-src/review_matching/  common, data, retrieval, reranker, postprocess
+src/review_matching/  common, data, retrieval, reranker, postprocess; analysis (helpers used by the same-leaf preparation),
+                      legacy (pre-refactor modules used to train the category head)
 tests/                unit tests on synthetic data: python -m unittest discover -s tests
 ```
 
 ## Rules followed
 
 - No review text is sent to external LLMs or APIs; all models run locally.
-- Test labels are never used. Column normalization and the competition terms use only the score matrix of the test queries (unsupervised use of test queries was approved by the instructor).
+- Test labels are never used. Column normalization and the stage 14 rescorer use only the test queries' scores and reviews, never labels (unsupervised use of test queries was approved by the instructor).
