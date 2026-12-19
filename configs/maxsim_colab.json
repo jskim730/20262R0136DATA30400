@@ -1,0 +1,16 @@
+{
+  "seed": 42,
+  "lora_run": "runs/lora_e5_large_category_warm_full_05",
+  "embedding_run": "runs/lora_e5_large_category_warm_full_05_embeddings",
+  "candidate_count": 100,
+  "candidate_query_batch": 32,
+  "pilot_queries": 200,
+  "smoke_queries": 2,
+  "cpu_threads": 4,
+  "encoder_batch": 16,
+  "tokenize_batch": 512,
+  "score_products_batch": 16,
+  "checkpoint_queries": 20,
+  "precision": "float16",
+  "bootstrap_samples": 10000
+}
