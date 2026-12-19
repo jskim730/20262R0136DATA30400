@@ -1,0 +1,17 @@
+{
+  "baseline_config": "configs/final_postprocess.json",
+  "baseline_csv": "runs/final_postprocess_086826_replay/submission.csv",
+  "baseline_receipt": "runs/final_postprocess_086826_replay/summary.json",
+  "baseline_sha256": "dd190b6cddc70e877b82ce694943954bb99d2f948f2f98545b8dddace7e7dad1",
+  "seed": 42,
+  "train_rotations": 3,
+  "negative_count": 5,
+  "ridge": 0.01,
+  "helpful_bandwidth": 0.5,
+  "length_bandwidth": 0.7,
+  "categorical_prior_mass": 2.0,
+  "depth": 50,
+  "strength": 0.5,
+  "calibration_rotations": 5,
+  "chunk_pairs": 32768
+}

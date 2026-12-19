@@ -1,0 +1,16 @@
+{
+  "replay": "configs/r2_qq_errors.json",
+  "test_root": "runs/qq_top30_full_test_20261215",
+  "control_csv": "runs/qq_category_followup_20261218/large_1_small_05.csv",
+  "control_sha256": "b0aeabceaa8b12d6c3a95e73f8222299ee97fa3d1466efc23ddfda9795cdff79",
+  "category": {
+    "reference_size": 40,
+    "scale": 0.5,
+    "groups": {"large": [190], "small": [20, 35], "both": [20, 35, 190]},
+    "paired_scales": {"incumbent": {"large": 1.0, "small": 0.5}}
+  },
+  "confidence_mix": 0.5,
+  "qq_weights": [0.5, 1.5],
+  "qq_signed_weight": 1.5,
+  "column_strengths": [2.5, 3.5]
+}

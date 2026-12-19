@@ -1,0 +1,14 @@
+{
+  "qq_config": "configs/qq_postprocess_086514.json",
+  "dev_run": "runs/r2_same_leaf_colab_20261217",
+  "test_packet": "runs/r2_same_leaf_top30_kaggle_20261218/packet",
+  "leaf_receipt": "runs/r2_same_leaf_top30_kaggle_20261218/rank10_diagnostics/summary.json",
+  "root_receipt": "runs/r2_same_leaf_top30_kaggle_20261218/root_category_submissions/summary.json",
+  "root_variant": "top10_one_from_rank8_vote0.9_pool30",
+  "control_public_score": 0.86564,
+  "control_sha256": "d922798b314ba8638673fff9654f98d49942fdcda8f05892e922a49ee24a02cb",
+  "boundary_depth": 30,
+  "same_leaf_strength": 3.0,
+  "root_vote_share": 0.9,
+  "root_first_slot": 7
+}

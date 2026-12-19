@@ -1,0 +1,19 @@
+{
+  "era_config": "configs/postprocess_bare_era.json",
+  "selected_policy": "frozen_refs",
+  "era_weight": 0.3,
+  "score_return": "runs/r2_same_leaf_top30_kaggle_20261218/return_archive.zip",
+  "result_record": "runs/postprocess_bare_era_frozen_refs_20261218/summary.json",
+  "strength_result_record": "runs/postprocess_latest_strengths_20261218/summary.json",
+  "strength_variant": "pairwise_3x",
+  "pairwise_strength": 3.0,
+  "boundary_result_record": "runs/latest_boundary_expansion_20261218/summary.json",
+  "boundary_variant": "all_earlier_ce_confirmed",
+  "boundary_max_swaps": 1,
+  "boundary_min_margin": 0.0,
+  "competition_result_record": "runs/postprocess_exchange_size_20261218/summary.json",
+  "competition_variant": "c1_m0_competition1",
+  "competition_mix": 1.0,
+  "public_recall_at_10": 0.86826,
+  "submission_sha256": "dd190b6cddc70e877b82ce694943954bb99d2f948f2f98545b8dddace7e7dad1"
+}

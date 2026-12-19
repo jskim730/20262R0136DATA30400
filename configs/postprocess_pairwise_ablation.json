@@ -1,0 +1,9 @@
+{
+  "redesign_config": "configs/postprocess_redesign.json",
+  "control_run": "runs/postprocess_redesign_20261218",
+  "control_variant": "04_pairwise_residual",
+  "control_public_score": 0.86594,
+  "control_sha256": "b10bfc357355b0dd58e369ccbf3f7a23ab19e21e166cf54a0f55e070953e0b20",
+  "strengths": [1.0, 2.0, 4.0],
+  "local_null_strength": 0.0
+}

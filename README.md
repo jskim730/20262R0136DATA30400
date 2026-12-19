@@ -30,6 +30,7 @@ Data, intermediate artifacts and the trained checkpoint are attached to the GitH
 | `postprocess_inputs.tar.gz` | QQ plan and logits, same-leaf scores, category head (stage 14 inputs) | quick |
 | `r2_full_checkpoint.tar.gz` | R2_FULL ModernBERT checkpoint | rescore |
 | `test_sources.tar.gz` | full-test Contriever rankings, LambdaMART and BM25 assets | rescore |
+| `fit_inputs.tar.gz` | development-split QQ and same-leaf logits, packets and receipts for the stage 14 rescorer fit | fit |
 
 Pretrained models are downloaded from the Hugging Face Hub at pinned revisions: `facebook/contriever-msmarco` (`abe8c149…`) and `tomaarsen/reranker-msmarco-ModernBERT-base-lambdaloss` (`4590c949…`). Preprocessing (stage 01) loads only the tokenizer vocabulary of `intfloat/e5-base-v2` to find unknown-token positions; no E5 model weights are used.
 
@@ -85,7 +86,14 @@ data/raw ─ 01 preprocess ─┬─ 02 BM25 ───────────�
              seller-adjusted review-profile match (bare candidates), root-category share, reference flag, log rank
 ```
 
-Stage 14 inputs: the QQ plan (R2_FULL Top-500 fused scores and the Top-30 positions rescored by a query-to-reference ModernBERT reranker), its logits, paired logits of the original and an adapted R2 for bare Top-30 candidates, and the Contriever category head used to predict the root category of products without training reviews. All of them are numeric arrays pinned by SHA-256 in `configs/boundary_postprocess.json`. The rescorer's nine weights, feature means and scales were fitted once on the development split (listwise softmax, ridge 0.001, fit half only) and are pinned in the same config, together with the label-free 5:5 → 3:2 scale of the review-metadata evidence. The fitting code is `scripts/18_fit_rescorer.py` (`configs/unified_rescorer.json`, `src/review_matching/analysis/unified_rescorer.py`); it needs development-split QQ and same-leaf logits (`--dev-scores`) that are not in the Release, so it is included as code and was not rerun here.
+Stage 14 inputs: the QQ plan (R2_FULL Top-500 fused scores and the Top-30 positions rescored by a query-to-reference ModernBERT reranker), its logits, paired logits of the original and an adapted R2 for bare Top-30 candidates, and the Contriever category head used to predict the root category of products without training reviews. All of them are numeric arrays pinned by SHA-256 in `configs/boundary_postprocess.json`. The rescorer's nine weights, feature means and scales were fitted once on the development split (listwise softmax, ridge 0.001, fit half only) and are pinned in the same config, together with the label-free 5:5 → 3:2 scale of the review-metadata evidence. The fitting code is `scripts/18_fit_rescorer.py` (`configs/unified_rescorer.json`, `src/review_matching/analysis/unified_rescorer.py`); its inputs are `fit_inputs.tar.gz`:
+
+```bash
+python scripts/00_release.py download fit
+python scripts/18_fit_rescorer.py --dev-scores runs/rescorer_dev_scores --run-id rescorer_fit
+```
+
+This refits the weights on the development split and writes the same test CSV (`0e8e6243…`).
 
 `scripts/run_all.sh full` lists every command in dependency order. Each `scripts/NN_*.py` is a thin entry point to the shared code in `src/review_matching/`; paths resolve from the repository root. `DATA_DIR`, `RAW_DATA_DIR` and `RUNS_DIR` override the default locations.
 

@@ -1,0 +1,9 @@
+{
+  "pairwise_config": "configs/postprocess_pairwise_ablation.json",
+  "era_config": "configs/qq_transfer.json",
+  "control_run": "runs/postprocess_pairwise_ablation_20261218",
+  "control_variant": "strength_4x",
+  "control_public_score": 0.86614,
+  "control_sha256": "a561246306ad7d8b1e48d5125586f0f4a3407d103859f7bbd1951b617fbf0fd3",
+  "control_leaf_strength": 4.0
+}

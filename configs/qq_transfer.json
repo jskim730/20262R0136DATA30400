@@ -1,0 +1,15 @@
+{
+  "replay": "configs/r2_qq_errors.json",
+  "test_root": "runs/qq_top30_full_test_20261215",
+  "seed": 42,
+  "era": {
+    "fields": ["title", "title", "store", "features", "description"],
+    "min_df": 3,
+    "max_df": 0.5,
+    "ridge": 1.0,
+    "folds": 4,
+    "strengths": [0, 0.15, 0.3, 0.5, 0.75, 1.0]
+  },
+  "category": {"reference_size": 40, "weights": [0.5, 1.0, 1.5]},
+  "competition": {"rounds": 12, "damping": 0.5, "temperature_range": [0.45, 2.0]}
+}

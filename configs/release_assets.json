@@ -15,6 +15,10 @@
       "replay_inputs.tar.gz",
       "r2_full_checkpoint.tar.gz",
       "test_sources.tar.gz"
+    ],
+    "fit": [
+      "data.tar.gz",
+      "fit_inputs.tar.gz"
     ]
   },
   "assets": {
@@ -67,6 +71,52 @@
       ],
       "sha256": "0a14ed68d63d0557f9d49f78a547919bea460d88b0ae3cb3eb3b1aaf2172573e",
       "bytes": 262515727
+    },
+    "fit_inputs.tar.gz": {
+      "description": "Development-split QQ and same-leaf logits, packets and receipts read by scripts/18_fit_rescorer.py",
+      "paths": [
+        "runs/aikusrv03_report_evidence_20261204/contriever_category_head_20261119/runs/contriever_category_head_full/execution.json",
+        "runs/aikusrv03_report_evidence_20261204/contriever_category_head_20261119/runs/contriever_category_head_full/heads.pt",
+        "runs/aikusrv03_report_evidence_20261204/contriever_category_head_20261119/runs/contriever_category_head_full/product_features.npz",
+        "runs/aikusrv03_report_evidence_20261204/contriever_category_head_20261119/runs/contriever_category_head_full/query_features.npz",
+        "runs/final_postprocess_086826_replay/summary.json",
+        "runs/metadata_followup_087219_hard_gated_20261219/summary.json",
+        "runs/metadata_followup_candidates_087219_20261219/bare_profile_ce_confirmed.csv",
+        "runs/postprocess_latest_strengths_20261218/summary.json",
+        "runs/qq_boundary_dev_20261216/labels.npz",
+        "runs/qq_boundary_dev_20261216/packet/development.npz",
+        "runs/qq_boundary_dev_20261216/packet/plan.json",
+        "runs/qq_boundary_final_rank_audit_20261216/dev_old_0.npz",
+        "runs/qq_boundary_final_rank_audit_20261216/dev_old_1.npz",
+        "runs/qq_boundary_final_rank_audit_20261216/summary.json",
+        "runs/qq_boundary_final_rank_audit_20261216/tail.npz",
+        "runs/qq_boundary_return_20261216/predictions.json",
+        "runs/qq_boundary_return_20261216/predictions.npz",
+        "runs/qq_graph_probe_20261215/weights.json",
+        "runs/qq_top30_full_test_20261215/colab_1rotation/r2full_top500_qq_top30_1rotation.csv",
+        "runs/qq_top30_full_test_20261215/colab_1rotation/rotation_01.json",
+        "runs/qq_top30_full_test_20261215/colab_1rotation/rotation_01.npz",
+        "runs/qq_top30_full_test_20261215/colab_1rotation/submission_1rotation.json",
+        "runs/qq_top30_full_test_20261215/pilot_plan.npz",
+        "runs/qq_top30_full_test_20261215/plan.json",
+        "runs/qq_top30_full_test_20261215/qq_zero_control/r2full_top500_qq_top30_qq_zero_control.csv",
+        "runs/qq_top30_full_test_20261215/qq_zero_control/summary.json",
+        "runs/qq_top30_full_test_20261215/review_tokens.npz",
+        "runs/qq_top30_full_test_20261215/submission_ids.npz",
+        "runs/r2_same_leaf_colab_20261217/dev_delta_diagnostic.json",
+        "runs/r2_same_leaf_colab_20261217/packet/evaluate.npz",
+        "runs/r2_same_leaf_colab_20261217/packet/plan.json",
+        "runs/r2_same_leaf_top30_kaggle_20261218/packet/coordinates.npz",
+        "runs/r2_same_leaf_top30_kaggle_20261218/packet/plan.json",
+        "runs/r2_same_leaf_top30_kaggle_20261218/rank10_diagnostics/summary.json",
+        "runs/r2_same_leaf_top30_kaggle_20261218/return_archive.zip",
+        "runs/r2full_k10_fusion_calibration_20261203/r2full_dev.json",
+        "runs/reference_metadata_086826_20261219/summary.json",
+        "runs/rescorer_dev_scores/dev_new_0.npz",
+        "runs/rescorer_dev_scores/dev_old_0.npz"
+      ],
+      "sha256": "5e568e7225a27cb428ea71083c3c99deebc16aa4fc616b7bdeb9114aecf0aac2",
+      "bytes": 377745380
     }
   },
   "models": {
