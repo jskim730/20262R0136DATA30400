@@ -135,7 +135,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     get = commands.add_parser("download", help="Fetch, verify and extract the bundles for a reproduction level")
-    get.add_argument("level", nargs="?", default="replay", choices=("replay", "rescore", "train"))
+    get.add_argument("level", nargs="?", default="replay", choices=("replay", "rescore", "train", "fit"))
     get.add_argument("--source-dir", help="Read bundles from this folder instead of GitHub (offline copy)")
     get.add_argument("--keep", action="store_true", help="Keep the downloaded archives under cache/release/")
     get.add_argument("--force", action="store_true", help="Fetch and extract again even if already extracted")
