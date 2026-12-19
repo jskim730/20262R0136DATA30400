@@ -139,7 +139,7 @@ def reuse_mining_pool(source, destination, identity, bm25_identity, config, data
     initial = torch.load(source / "weights_initial.pt", map_location="cpu", weights_only=True)
     if initial["contract"] != model_contract(config, data.identity):
         raise ValueError("Source mining model contract differs")
-    # The legacy pool key contains its own run identity, including the old optimizer settings.
+    # The pool is keyed by the source run's identity (its own optimizer settings included), not this run's.
     source_identity = fingerprint([initial["identity"], bm25_identity, "mining"])
     depth = min(config["stage2"]["source_depth"], len(data.catalog))
     widths = {"top_rows": depth, "hybrid_rows": min(2 * depth, len(data.catalog)),

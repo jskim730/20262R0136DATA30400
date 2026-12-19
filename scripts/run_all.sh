@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Reproduce the final Kaggle submission (R2_FULL Top-500, Kaggle public Recall@10 0.85768).
+# Rebuild the submission CSV (R2_FULL Top-500 -> fusion -> column normalization -> Top-10).
 #
 #   bash scripts/run_all.sh            # quick (default): archived scores -> the exact submitted CSV, CPU, minutes
 #   bash scripts/run_all.sh rescore    # rescore the test candidates with the released R2_FULL checkpoint, GPU
