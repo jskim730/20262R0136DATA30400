@@ -1,0 +1,11 @@
+{
+  "description": "Pre-registered: one listwise linear Top-D rescorer replaces era swap, bare exchange, reference-metadata exchange and bare-profile exchange. Arms are chosen by fit hits only (ties: offset first, then larger ridge). Export only if the chosen arm's assessment hits are >= the replayed 0.87239 chain on the same development rows. One public submission.",
+  "profile_config": "configs/metadata_followup_087219.json",
+  "development_receipt": "runs/metadata_followup_087219_hard_gated_20261219/summary.json",
+  "incumbent_csv": "runs/metadata_followup_candidates_087219_20261219/bare_profile_ce_confirmed.csv",
+  "incumbent_sha256": "ae0bc318b50d03bbb5c4c4155b4bed24d1f1ae5f04cc9e1392df21157d36a431",
+  "depth": 30,
+  "ridges": [0.1, 0.01, 0.001],
+  "offset_arms": [true, false],
+  "threads": 4
+}

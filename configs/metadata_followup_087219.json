@@ -1,0 +1,14 @@
+{
+  "incumbent_run": "runs/reference_metadata_086826_20261219",
+  "incumbent_sha256": "ebbf55132d6036aab7aca0ddda70b4883ecf9ebfcea49456c8ae67154c75ccce",
+  "reference_config": "configs/reference_metadata_086826.json",
+  "reference_depth": 100,
+  "profile_depth": 30,
+  "profile_strength": 0.25,
+  "profile_ridge": 1.0,
+  "profile_solver_tolerance": 0.001,
+  "profile_folds": 4,
+  "store_shrinkage": 5.0,
+  "profile_degrees_of_freedom": 8.0,
+  "seed": 42
+}
