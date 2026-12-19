@@ -7,8 +7,7 @@
 /colab/
 /kaggle/
 /notebooks/
-/reports/*
-!/reports/dnew_r2full_kaggle_20261204.json
+/reports/
 *.ipynb
 
 # Supplied originals and generated data stay outside Git.
@@ -63,7 +62,7 @@ dist/
 Thumbs.db
 desktop.ini
 
-# LaTeX intermediates; final reports/PDFs remain eligible for Git.
+# LaTeX intermediates.
 *.aux
 *.bbl
 *.blg

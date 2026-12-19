@@ -84,7 +84,6 @@ Stage 14 inputs: the QQ plan (R2_FULL Top-500 fused scores and the Top-30 positi
 configs/              stage settings and pinned artifact hashes (keep byte-identical)
 data/                 source_manifest.json; raw and processed data come from the Release
 environment/          dependency pins
-reports/              dnew_r2full_kaggle_20261204.json: expected input/output hashes read by stage 13
 runs/                 run artifacts (not in Git)
 scripts/              00_release.py … 14_boundary_postprocess.py, repin.py, run_all.sh, run_final.sh
 src/review_matching/  common, data, retrieval, reranker, postprocess

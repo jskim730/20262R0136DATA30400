@@ -56,8 +56,7 @@ def rescore(args, options, expansion, head_run, tail_run, epoch):
 
 
 def export(output, args, options):
-    result_record = read_json(resolve(options["result_record"]))
-    result = result_record["submissions"][options["result_id"]]
+    expected = options["expected"]
     cfg = config_at(options["document_expansion_config"])
     cfg["stage2_rrf"] = load_policy(options["stage2_rrf_config"])
     seed_runtime(cfg["base"]["seed"], args.cpu_threads)
@@ -66,7 +65,7 @@ def export(output, args, options):
 
     archived = resolve(options["calibration_run"])
     if (file_sha256(archived / "r2full_dev.json") != options["calibration_sha256"]
-            or result_record["calibration"]["fusion_method"] != METHOD):
+            or expected["fusion_method"] != METHOD):
         raise ValueError("Archived fusion calibration differs from the final R2_FULL run")
     calibration = resolve(args.calibration_run) if args.calibration_run else archived
     calibration_sha = file_sha256(calibration / "r2full_dev.json")
@@ -79,11 +78,11 @@ def export(output, args, options):
         if not same:
             raise ValueError("Recomputed fusion calibration differs from the archived R2_FULL calibration")
     retrained = args.mode == "retrained"
-    if not retrained and not np.isclose(fusion_temperature, result["column_norm_temperature"], rtol=1e-9, atol=0):
+    if not retrained and not np.isclose(fusion_temperature, expected["column_norm_temperature"], rtol=1e-9, atol=0):
         raise ValueError("Column normalization temperature differs from the selected submission")
     train_options = read_json(resolve(options["training_config"]))["full_data"]
     checkpoint = full_checkpoint(options["train_run"], train_options)
-    if not retrained and checkpoint != result_record["checkpoint_sha256"]:
+    if not retrained and checkpoint != expected["checkpoint_sha256"]:
         raise ValueError("Use the checkpoint corresponding to the selected submission")
 
     expansion = options["expansion"]
@@ -91,7 +90,7 @@ def export(output, args, options):
         candidate_run = run_directory(f"{args.run_id}_candidates")
         if not (candidate_run / "expansion.json").is_file():
             prepare = [
-                "prepare", "--run-id", candidate_run.name, "--depth", result["candidate_depth"],
+                "prepare", "--run-id", candidate_run.name, "--depth", expected["candidate_depth"],
                 "--config", options["document_expansion_config"],
                 "--stage2-rrf-config", options["stage2_rrf_config"],
                 "--base-candidates", options["base_candidates"], "--test-source-run", args.test_source_run,
@@ -103,26 +102,26 @@ def export(output, args, options):
         expansion = candidate_run
     base, wide, tail, base_cfg, tail_cfg = load_expansion(
         cfg, retrieval, SimpleNamespace(base_candidates=options["base_candidates"], expansion=expansion))
-    expected = result_record["score_inputs"]
-    if (wide.rows.shape != (result_record["queries"], result["candidate_depth"])
+    inputs = expected["score_inputs"]
+    if (wide.rows.shape != (expected["queries"], expected["candidate_depth"])
             or not retrained and (base.source, wide.source, tail.source) != (
-                expected["top200"]["candidate_source"], expected["top500_candidate_source"],
-                expected["201_500"]["candidate_source"])):
+                inputs["top200"]["candidate_source"], inputs["top500_candidate_source"],
+                inputs["201_500"]["candidate_source"])):
         raise ValueError("Candidate order, depth or query count differs from the selected submission")
 
     head_run, tail_run = resolve(options["base_scores"]), resolve(options["tail_scores"])
     if args.mode == "rescore":
         head_run = run_directory(f"{args.run_id}_top200")
         tail_run = run_directory(f"{args.run_id}_tail")
-        rescore(args, options, expansion, head_run, tail_run, result_record["epoch"])
+        rescore(args, options, expansion, head_run, tail_run, expected["epoch"])
     head, first, head_sha = read_part(head_run, base_cfg, base, retrieval)
     extra, second, tail_sha = read_part(tail_run, tail_cfg, tail, retrieval)
     shared = ("arm", "epoch", "checkpoint_sha256", "tokenizer_sha256", "settings", "code_sha256")
     if ((first["arm"], first["epoch"], first["checkpoint_sha256"], first["settings"]) !=
-            (result_record["arm"], result_record["epoch"], checkpoint, cfg["scoring"])
+            (expected["arm"], expected["epoch"], checkpoint, cfg["scoring"])
             or any(first[key] != second[key] for key in shared)):
         raise ValueError("Head and tail must use the selected checkpoint and matching FP32 settings")
-    if args.mode == "replay" and (head_sha, tail_sha) != (expected["top200"]["sha256"], expected["201_500"]["sha256"]):
+    if args.mode == "replay" and (head_sha, tail_sha) != (inputs["top200"]["sha256"], inputs["201_500"]["sha256"]):
         raise ValueError("Replay requires the archived scores used in the selected submission")
 
     query_ids, evidence = test_evidence(cfg, retrieval, wide)
@@ -130,7 +129,7 @@ def export(output, args, options):
     scores = fused(features, fit)
     del features
     catalog_ids = retrieval.data.catalog_ids
-    strength = result["column_norm_strength"]
+    strength = expected["column_norm_strength"]
     ranked, = rank_fusion_strengths(rows, scores, len(catalog_ids), fusion_temperature, [strength]).values()
 
     with TemporaryDirectory(dir=output.parent) as scratch:
@@ -139,13 +138,13 @@ def export(output, args, options):
         csv_path = staged / "submission.csv"
         write_submission(csv_path, query_ids, catalog_ids, ranked)
         digest = file_sha256(csv_path)
-        expected_digest = result["submission_sha256"]
+        expected_digest = expected["submission_sha256"]
         matches = digest == expected_digest
         if args.mode == "replay" and not matches:
             raise ValueError(f"Replay CSV checksum mismatch: expected {expected_digest}, got {digest}")
         save_json(staged / "summary.json", {
-            "mode": args.mode, "result_id": options["result_id"], "queries": len(query_ids),
-            "candidate_depth": result["candidate_depth"], "candidate_source": wide.source,
+            "mode": args.mode, "queries": len(query_ids),
+            "candidate_depth": expected["candidate_depth"], "candidate_source": wide.source,
             "checkpoint_sha256": checkpoint, "calibration_sha256": calibration_sha,
             "score_sha256": {"top200": head_sha, "201_500": tail_sha},
             "fusion_method": METHOD, "column_norm_temperature": fusion_temperature, "column_norm_strength": strength,
