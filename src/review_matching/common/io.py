@@ -5,12 +5,13 @@ import json
 from pathlib import Path
 
 import numpy as np
-import torch
 
 from .paths import PROJECT_ROOT
 
 
 def save_checkpoint(path, value):
+    import torch  # Lazy: numpy-only post-processing imports this module on machines without PyTorch.
+
     path = Path(path)
     temporary = path.with_suffix(path.suffix + ".tmp")
     torch.save(value, temporary)

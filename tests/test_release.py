@@ -39,7 +39,10 @@ class ReleaseTest(unittest.TestCase):
             self.assertTrue(spec.get("prebuilt") or all(p.split("/")[0] in release.ALLOWED_ROOTS for p in spec["paths"]))
 
     def test_bundle_is_deterministic(self):
-        with tempfile.TemporaryDirectory(dir=release.PROJECT_ROOT / "cache") as folder:
+        # write_bundle stores paths relative to the project root, so the scratch folder must live inside it.
+        cache = release.PROJECT_ROOT / "cache"
+        cache.mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=cache) as folder:
             root = Path(folder)
             (root / "a.txt").write_bytes(b"alpha")
             files = [root / "a.txt"]

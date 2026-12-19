@@ -1,3 +1,4 @@
+# Requires Python 3.12 (numpy 2.5.4 and scipy 1.18.1 need >=3.12).
 # Verified locally with Python 3.12 and PyTorch 2.6.0+cpu (replay, CPU stages, unit tests).
 # Install PyTorch >= 2.6 for your CPU/CUDA platform first; GPU stages keep the kernel's CUDA build.
 numpy==2.5.4

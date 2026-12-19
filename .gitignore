@@ -1,6 +1,18 @@
+# This repository holds only what rebuilds the submission CSV.
+# Development notes, analyses, report sources and past submissions stay outside Git.
+/AGENTS.md
+/CLAUDE.md
+/docs/
+/review/
+/colab/
+/kaggle/
+/notebooks/
+/reports/*
+!/reports/dnew_r2full_kaggle_20261204.json
+*.ipynb
+
 # Supplied originals and generated data stay outside Git.
-/reference/*
-!/reference/README.md
+/reference/
 /data/raw/*
 !/data/raw/README.md
 /data/processed/*

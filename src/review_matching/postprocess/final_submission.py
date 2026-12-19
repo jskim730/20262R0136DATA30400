@@ -1,4 +1,12 @@
-"""Reproduce the selected R2_FULL submission from archived or fresh scores."""
+"""Reproduce the selected R2_FULL submission from archived or fresh scores.
+
+Modes:
+  replay     archived test scores -> the exact submitted CSV (SHA-256 must match)
+  rescore    the archived R2_FULL checkpoint scores the test candidates again on this machine
+  retrained  scores from a full retraining (`run_all.sh full`); the checkpoint, calibration and
+             candidates are new, so only their internal consistency is checked, not identity with
+             the submitted run
+"""
 
 import argparse
 from pathlib import Path
@@ -6,6 +14,8 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
+
+import shutil
 
 import numpy as np
 import torch
@@ -68,11 +78,12 @@ def export(output, args, options):
                    for a, b in zip((*fit, ce_temperature, fusion_temperature), (*reference[0], *reference[1:])))
         if not same:
             raise ValueError("Recomputed fusion calibration differs from the archived R2_FULL calibration")
-    if not np.isclose(fusion_temperature, result["column_norm_temperature"], rtol=1e-9, atol=0):
+    retrained = args.mode == "retrained"
+    if not retrained and not np.isclose(fusion_temperature, result["column_norm_temperature"], rtol=1e-9, atol=0):
         raise ValueError("Column normalization temperature differs from the selected submission")
     train_options = read_json(resolve(options["training_config"]))["full_data"]
     checkpoint = full_checkpoint(options["train_run"], train_options)
-    if checkpoint != result_record["checkpoint_sha256"]:
+    if not retrained and checkpoint != result_record["checkpoint_sha256"]:
         raise ValueError("Use the checkpoint corresponding to the selected submission")
 
     expansion = options["expansion"]
@@ -94,7 +105,7 @@ def export(output, args, options):
         cfg, retrieval, SimpleNamespace(base_candidates=options["base_candidates"], expansion=expansion))
     expected = result_record["score_inputs"]
     if (wide.rows.shape != (result_record["queries"], result["candidate_depth"])
-            or (base.source, wide.source, tail.source) != (
+            or not retrained and (base.source, wide.source, tail.source) != (
                 expected["top200"]["candidate_source"], expected["top500_candidate_source"],
                 expected["201_500"]["candidate_source"])):
         raise ValueError("Candidate order, depth or query count differs from the selected submission")
@@ -140,23 +151,30 @@ def export(output, args, options):
             "fusion_method": METHOD, "column_norm_temperature": fusion_temperature, "column_norm_strength": strength,
             "submission_sha256": digest, "expected_submission_sha256": expected_digest, "matches_reference": matches,
         })
+        if args.student_id:
+            shutil.copyfile(csv_path, staged / f"{args.student_id}_final.csv")
         staged.rename(output)
     print(f"{output / 'submission.csv'}\nSHA-256: {digest}\nMatches reference: {matches}")
+    if args.student_id:
+        print(f"Kaggle file: {output / (args.student_id + '_final.csv')}")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=("replay", "rescore"))
+    parser.add_argument("mode", choices=("replay", "rescore", "retrained"))
     parser.add_argument("--run-id", required=True, help="Unique name for the output under runs/")
     parser.add_argument("--cpu-threads", type=int, default=4)
     parser.add_argument("--score-gpus", type=int, nargs="+", help="Visible CUDA indices for rescore, default CPU")
     parser.add_argument("--calibration-run", help="Recomputed fusion calibration run, default the archived one")
     parser.add_argument("--test-source-run", help="Rebuild Top-500 from a completed hybrid test rank cache before rescoring")
+    parser.add_argument("--student-id", help="Also write <student-id>_final.csv, the Kaggle file name")
     args = parser.parse_args()
     if args.cpu_threads < 1:
         parser.error("--cpu-threads must be positive")
-    if args.mode == "replay" and (args.score_gpus or args.test_source_run):
+    if args.mode != "rescore" and (args.score_gpus or args.test_source_run):
         parser.error("--score-gpus and --test-source-run require rescore")
+    if args.student_id is not None and not args.student_id.isalnum():
+        parser.error("--student-id must be letters and digits only")
     if args.score_gpus and (len(set(args.score_gpus)) != len(args.score_gpus)
                             or min(args.score_gpus) < 0 or max(args.score_gpus) >= torch.cuda.device_count()):
         parser.error("--score-gpus requires distinct visible CUDA indices")

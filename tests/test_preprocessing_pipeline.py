@@ -17,7 +17,11 @@ class RawPipelineTests(unittest.TestCase):
     def setUpClass(cls):
         root=Path(__file__).resolve().parents[1]
         cls.config=json.loads((root/'configs/preprocessing.json').read_text(encoding='utf-8'))
-        cls.processor=Preprocessor(cls.config,load_tokenizer(cls.config['tokenizer_cleaning']))
+        try:
+            tokenizer=load_tokenizer(cls.config['tokenizer_cleaning'])
+        except FileNotFoundError as error:
+            raise unittest.SkipTest(f"{error} (needs network once)")
+        cls.processor=Preprocessor(cls.config,tokenizer)
 
     def test_raw_catalog_composes_html_dedup_and_units_in_order(self):
         raw=[{'item_id':'p0','title':'Thermometer 25℃','store':'Brand',

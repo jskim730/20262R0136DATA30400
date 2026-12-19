@@ -15,7 +15,10 @@ class TokenizerCleaningTests(unittest.TestCase):
     def setUpClass(cls):
         root = Path(__file__).resolve().parents[1]
         cls.config = json.loads((root/"configs/preprocessing.json").read_text(encoding="utf-8"))["tokenizer_cleaning"]
-        cls.tokenizer = load_tokenizer(cls.config)
+        try:
+            cls.tokenizer = load_tokenizer(cls.config)
+        except FileNotFoundError as error:
+            raise unittest.SkipTest(f"{error} (needs network once)")
         cls.cleaner = UnkCleaner(cls.tokenizer,cls.config)
 
     def test_unit_normalization_preserves_numeric_value_and_unit(self):

@@ -94,7 +94,7 @@ def extract(archive_path):
             temporary.replace(path)
 
 
-def download(level, source_dir=None, keep=False):
+def download(level, source_dir=None, keep=False, force=False):
     manifest = read_json(resolve(MANIFEST))
     names = manifest["levels"][level]
     cache = PROJECT_ROOT / "cache" / "release"
@@ -104,9 +104,15 @@ def download(level, source_dir=None, keep=False):
         spec = manifest["assets"][name]
         if not spec.get("sha256"):
             raise ValueError(f"{name} has no recorded checksum; build the release first")
+        # The marker records which bundle version was extracted; every stage re-verifies the files it reads.
+        marker = cache / f"{name}.extracted"
+        if not force and marker.is_file() and marker.read_text(encoding="utf-8").strip() == spec["sha256"]:
+            print(f"Already extracted {name} (use --force to fetch again)", flush=True)
+            continue
         archive = fetch(name, spec, f"{base}/{name}", cache, source_dir)
         if spec.get("extract", True):
             extract(archive)
+            marker.write_text(spec["sha256"] + "\n", encoding="utf-8")
             print(f"Extracted {name}", flush=True)
             if not keep:
                 archive.unlink()
@@ -132,13 +138,14 @@ def main():
     get.add_argument("level", nargs="?", default="replay", choices=("replay", "rescore", "train"))
     get.add_argument("--source-dir", help="Read bundles from this folder instead of GitHub (offline copy)")
     get.add_argument("--keep", action="store_true", help="Keep the downloaded archives under cache/release/")
+    get.add_argument("--force", action="store_true", help="Fetch and extract again even if already extracted")
     make = commands.add_parser("build", help="Maintainer: pack bundles and record their checksums")
     make.add_argument("--output", default="dist/release")
     make.add_argument("names", nargs="*", help="Bundles to rebuild, default all")
     args = parser.parse_args()
     try:
         if args.command == "download":
-            download(args.level, args.source_dir, args.keep)
+            download(args.level, args.source_dir, args.keep, args.force)
         else:
             build(resolve(args.output), args.names)
     except (OSError, ValueError, KeyError, tarfile.TarError) as error:
