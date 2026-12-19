@@ -55,7 +55,19 @@ Output: `runs/<run id>/submission.csv` (and `<student id>_final.csv`), 10 distin
 | rescore | `SCORE_GPUS="0 1" bash scripts/run_all.sh rescore` | rescore all Top-500 candidates with the released checkpoint, then stage 13; the hash match is recorded in `summary.json` | GPU |
 | full | `bash scripts/run_all.sh full` | retrain stages 01–13 from `data/raw/` in a fresh clone; `scripts/repin.py` writes new checkpoint hashes to `configs/` | several GPUs, days |
 
-`rescore` and `full` end at the stage 13 CSV. Stage 14 reads QQ and same-leaf logits that were computed on the archived R2_FULL scores, and this repository does not retrain the QQ reranker, the adapted same-leaf R2 or the category head; their archived outputs are the stage 14 inputs. GPU training is not bit-identical across devices, so `full` produces a new CSV; `quick` is the exact reproduction.
+`rescore` and `full` end at the stage 13 CSV. Stage 14 reads QQ and same-leaf logits that were computed on the archived R2_FULL scores; the archived outputs are the stage 14 inputs (`postprocess_inputs.tar.gz`). GPU training is not bit-identical across devices, so `full` produces a new CSV; `quick` is the exact reproduction.
+
+### Training code for the stage 14 inputs
+
+These models were trained on Colab, Kaggle (2× T4) and a GPU server; the code is the code that produced the archived inputs, but this repository has not rerun it end to end.
+
+| Input | Entry points | Output |
+|---|---|---|
+| QQ reranker (ModernBERT, query-to-reference pairs) | `scripts/15_qq_reranker.py` (`torchrun --nproc-per-node 2`), then `scripts/qq_top30_pilot.py`, `scripts/qq_top30_full.py` (plan, scoring, export), `scripts/qq_top30_kaggle.py` (extra rotations) | `qq/plan.json`, `plan.npz`, `ids.npz`, `logits.npz` |
+| Category head (Contriever, frozen) | `scripts/16_category_head.py --config configs/contriever_category_head.json` (pre-refactor code in `src/review_matching/legacy/`) | `category_head/heads.pt`, `product_features.npz` |
+| Same-leaf adapted R2 | `scripts/17_same_leaf_prepare.py`, then `scripts/17_same_leaf_r2.py` (`torchrun --nproc-per-node 2`) | `same_leaf_scores.zip` |
+
+Each script prints its options with `--help`.
 
 ## Pipeline
 
@@ -84,7 +96,7 @@ configs/              stage settings and pinned artifact hashes (keep byte-ident
 data/                 source_manifest.json; raw and processed data come from the Release
 environment/          dependency pins
 runs/                 run artifacts (not in Git)
-scripts/              00_release.py … 14_boundary_postprocess.py, repin.py, run_all.sh, run_final.sh
+scripts/              00_release.py … 17_same_leaf_r2.py, qq_top30_*.py, repin.py, run_all.sh, run_final.sh
 src/review_matching/  common, data, retrieval, reranker, postprocess
 tests/                unit tests on synthetic data: python -m unittest discover -s tests
 ```
