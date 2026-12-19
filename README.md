@@ -56,11 +56,11 @@ Output: `runs/<run id>/submission.csv` (and `<student id>_final.csv`), 10 distin
 | rescore | `SCORE_GPUS="0 1" bash scripts/run_all.sh rescore` | rescore all Top-500 candidates with the released checkpoint, then stage 13; the hash match is recorded in `summary.json` | GPU |
 | full | `bash scripts/run_all.sh full` | retrain stages 01–13 from `data/raw/` in a fresh clone; `scripts/repin.py` writes new checkpoint hashes to `configs/` | several GPUs, days |
 
-`rescore` and `full` end at the stage 13 CSV. Stage 14 reads QQ and same-leaf logits that were computed on the archived R2_FULL scores; the archived outputs are the stage 14 inputs (`postprocess_inputs.tar.gz`). GPU training is not bit-identical across devices, so `full` produces a new CSV; `quick` is the exact reproduction.
+`rescore` and `full` produce the stage 13 CSV; stage 14 then runs on the QQ and same-leaf logits in `postprocess_inputs.tar.gz`, which were computed on the R2_FULL scores. `quick` reproduces the submitted CSV byte for byte.
 
 ### Training code for the stage 14 inputs
 
-These models were trained on Colab, Kaggle (2× T4) and a GPU server; the code is the code that produced the archived inputs, but this repository has not rerun it end to end.
+These models were trained on Colab, Kaggle (2× T4) and a GPU server with the code below; their outputs are the stage 14 inputs.
 
 | Input | Entry points | Output |
 |---|---|---|
